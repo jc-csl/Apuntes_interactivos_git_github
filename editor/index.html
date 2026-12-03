@@ -298,7 +298,7 @@
       resize: none;
       padding: 18px 22px;
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: clamp(14px, 10px + 0.3vw, 16.5px);
       line-height: 1.65;
       color: var(--text-main);
       background-color: var(--bg-surface);
@@ -318,11 +318,11 @@
     }
 
     .preview-content {
-      max-width: 840px;
+      max-width: 54em;
       width: 100%;
       margin: 0 auto;
       padding: 24px 32px 64px;
-      font-size: 15.5px;
+      font-size: clamp(15.5px, 11px + 0.35vw, 18px);
       line-height: 1.7;
       color: var(--text-main);
       word-wrap: break-word;
@@ -418,7 +418,7 @@
       background: transparent;
       border: none;
       padding: 0;
-      font-size: 13px;
+      font-size: 0.85em;
       line-height: 1.55;
     }
 
@@ -426,7 +426,7 @@
       width: 100%;
       border-collapse: collapse;
       margin: 1.2em 0;
-      font-size: 14px;
+      font-size: 0.92em;
     }
 
     .preview-content th,
@@ -466,6 +466,12 @@
     .workspace.mode-editor .pane-preview { display: none; }
     .workspace.mode-editor .pane-editor { border-right: none; }
     .workspace.mode-preview .pane-editor { display: none; }
+    /* solo vista previa (proyección en aula): letra que crece con la pantalla y ancho en em para no alargar las líneas */
+    .workspace.mode-preview .preview-content {
+      max-width: 60em;
+      font-size: clamp(15.5px, 0.55rem + 0.75vw, 24px);
+      padding: 32px clamp(32px, 4vw, 72px) 80px;
+    }
 
     /* Barra de estado inferior */
     .statusbar {
