@@ -241,7 +241,12 @@ pre.txt .cf{color:var(--bad)}
 .graphbox svg{width:100%;height:auto;display:block}
 .gcap{font-size:.95rem;margin-top:.5em;min-height:3em}
 /* antes → después de una fusión (merge, rebase, cherry-pick…) */
-.ba{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;margin:1.2em 0 .4em}
+.ba{margin:1.2em 0 .4em}
+.ba-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px}
+.ba-row+.ba-step{margin-top:1.6em;padding-top:1.2em;border-top:1px solid var(--line)}
+.ba-step{display:flex;align-items:baseline;gap:.8em;margin:0 0 .6em}
+.ba-step>b{font:700 .8rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.ba-step code{white-space:pre!important}
 .ba figure{flex:1 1 300px;margin:0;min-width:0}
 .ba figcaption{font:700 .8rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:.3em}
 .ba .graphbox svg{max-height:15rem}
@@ -3321,10 +3326,15 @@ const BA={
   antes:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'color',-32,'b']]},
   despues:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az'],[4,310,130,'M','m','morado']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main',-32,'h'],[3,'color',-32,'b']]},
   nota:'Rojo (Ro) y Azul (Az) cambian la misma línea: el merge se para, lo resuelves a mano (<code>color: morado</code>) y el commit de merge M lo cierra.'},
-'e-conf-version':{cmd:'git merge color (--theirs) · git merge -X ours verde',
-  antes:{n:[[1,60,165,'In'],[2,180,165,'Ro'],[3,180,95,'Az'],[4,180,25,'Ve']],e:[[1,2],[1,3],[1,4]],l:[[2,'HEAD → main',34,'h'],[3,'color',-32,'b'],[4,'verde',-32,'b']]},
-  despues:{n:[[1,60,165,'In'],[2,180,165,'Ro'],[3,180,95,'Az'],[4,180,25,'Ve'],[5,300,165,'M1','m','azul'],[6,420,165,'M2','m','azul']],e:[[1,2],[1,3],[1,4],[2,5],[3,5],[5,6],[4,6]],l:[[6,'HEAD → main',-32,'h'],[3,'color',-32,'b'],[4,'verde',-32,'b']]},
-  nota:'M1: en el conflicto gana la versión entera de <code>color</code> (<code>--theirs</code>). M2: con <code>-X ours</code> gana <code>main</code> en las líneas en conflicto, pero entra <code>verde.txt</code>.'},
+'e-conf-version':{pasos:[
+ {cmd:'git merge color → git checkout --theirs estilo.txt → git add estilo.txt && git commit --no-edit',
+  antes:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'color',-32,'b']]},
+  despues:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az'],[5,300,130,'M1','m','azul']],e:[[1,2],[1,3],[2,5],[3,5]],l:[[5,'HEAD → main',-32,'h'],[3,'color',-32,'b']]},
+  nota:'Rojo (Ro) y Azul (Az) chocan en <code>estilo.txt</code>. Con <code>--theirs</code> te quedas con la versión <b>entera</b> de <code>color</code>: el commit de merge M1 deja <code>color: azul</code>.'},
+ {cmd:'git merge -X ours --no-edit verde',
+  antes:{n:[[1,60,130,'In'],[2,160,130,'Ro'],[3,160,55,'Az'],[5,260,130,'M1','m'],[4,160,205,'Ve']],e:[[1,2],[1,3],[2,5],[3,5],[1,4]],l:[[5,'HEAD → main',-32,'h'],[3,'color',-32,'b'],[4,'verde',34,'b']]},
+  despues:{n:[[1,60,130,'In'],[2,160,130,'Ro'],[3,160,55,'Az'],[5,260,130,'M1','m'],[4,160,205,'Ve'],[6,370,130,'M2','m','azul']],e:[[1,2],[1,3],[2,5],[3,5],[1,4],[5,6],[4,6]],l:[[6,'HEAD → main',-32,'h'],[3,'color',-32,'b'],[4,'verde',34,'b']]},
+  nota:'Con <code>-X ours</code>, en las líneas en conflicto gana <code>main</code> (sigue <code>color: azul</code>) y lo que no choca entra igual: <code>verde.txt</code>. El commit de merge M2 une <code>main</code> y <code>verde</code>.'}]},
 'e-conf-pull':{cmd:'git pull → resolver → git commit → git push',
   antes:{n:[[1,60,130,'LI'],[2,180,130,'Bñ'],[3,180,55,'An']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
   despues:{n:[[1,60,130,'LI'],[2,180,130,'Bñ'],[3,180,55,'An'],[4,310,130,'M','m','2 padres']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main · origin/main',-32,'h']]},
@@ -3356,10 +3366,13 @@ function baView(states){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const grow=(a,b,c,d)
   return [x0-6,y0-6,x1-x0+12,y1-y0+12].map(Math.round).join(' '); }
 function gBA(){ EX.forEach(s=>{ const d=BA[s.id]; if(!d) return;
   let host=s.querySelector('.ba'); if(!host){ host=document.createElement('div'); host.className='ba'; const slot=s.querySelector('[data-ba]'); if(slot) slot.replaceWith(host); else s.querySelector('.cols').after(host); }
-  const vb=baView([d.antes,d.despues]), w=+vb.split(' ')[2], fig=(t,lab)=>`<figure style="flex:1 1 ${Math.round(w*.85)}px;max-width:${Math.round(w*1.2)}px"><figcaption>${t}</figcaption><div class="graphbox"><svg viewBox="${vb}" role="img" aria-label="${lab}"></svg></div></figure>`;
-  host.innerHTML=fig('Antes','Grafo de commits antes de '+esc(d.cmd))+`<div class="ba-cmd"><span aria-hidden="true">→</span><code>${esc(d.cmd).replace(/ → /g,'\n→ ').replace(/ &amp;&amp; /g,' &amp;&amp;\n').replace(/  \(/g,'\n(')}</code></div>`+fig('Después','Grafo de commits después de '+esc(d.cmd))+(d.nota?`<p class="ba-note">${d.nota}</p>`:'');
-  const [a,b]=host.querySelectorAll('svg');
-  [[a,d.antes],[b,d.despues]].forEach(([svg,st])=>graph(svg,st.n.map(([id,x,y,label,k,sub])=>({id,x,y,label,sub,kind:k==='m'?'m':k==='new'?'new':undefined,ghost:k==='g'})),st.e,st.l)); }); }
+  const rows=d.pasos||[d], fmt=c=>esc(c).replace(/ → /g,'\n→ ').replace(/ &amp;&amp; /g,' &amp;&amp;\n').replace(/  \(/g,'\n(');
+  host.innerHTML=rows.map((r,i)=>{ const vb=baView([r.antes,r.despues]), w=+vb.split(' ')[2],
+      fig=(t,lab)=>`<figure style="flex:1 1 ${Math.round(w*.85)}px;max-width:${Math.round(w*1.2)}px"><figcaption>${t}</figcaption><div class="graphbox"><svg viewBox="${vb}" role="img" aria-label="${lab}"></svg></div></figure>`;
+    return (d.pasos?`<p class="ba-step"><b>Paso ${i+1}</b><code>${fmt(r.cmd)}</code></p>`:'')+`<div class="ba-row">`+fig('Antes','Grafo de commits antes de '+esc(r.cmd))
+      +`<div class="ba-cmd"><span aria-hidden="true">→</span>${d.pasos?'':`<code>${fmt(r.cmd)}</code>`}</div>`+fig('Después','Grafo de commits después de '+esc(r.cmd))+(r.nota?`<p class="ba-note">${r.nota}</p>`:'')+'</div>'; }).join('');
+  const svgs=host.querySelectorAll('svg');
+  rows.forEach((r,i)=>[[svgs[2*i],r.antes],[svgs[2*i+1],r.despues]].forEach(([svg,st])=>graph(svg,st.n.map(([id,x,y,label,k,sub])=>({id,x,y,label,sub,kind:k==='m'?'m':k==='new'?'new':undefined,ghost:k==='g'})),st.e,st.l))); }); }
 
 /* ══ simulador de zonas (3 diapositivas) ══
    Un proyecto con un único archivo. Cada acción = un comando: se explica qué zona cambia y se muestra el comando real. */
