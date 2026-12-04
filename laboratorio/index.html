@@ -56,8 +56,8 @@ caption{background:var(--accent);color:var(--on-accent);font-weight:600;padding:
 .btn.primary:hover{background:var(--accent-dk);border-color:var(--accent-dk)}
 .btn.small{font-size:.85rem;padding:.3em .7em}
 .btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.layout{display:grid;grid-template-columns:340px minmax(0,1fr)}
-.sidebar{position:sticky;top:3.5rem;height:calc(100vh - 3.5rem);overflow:auto;padding:18px 14px 40px 20px;border-right:1px solid var(--line);font-size:.92rem}
+.layout{display:grid;grid-template-columns:390px minmax(0,1fr)}
+.sidebar{position:sticky;top:3.5rem;height:calc(100vh - 3.5rem);overflow:auto;padding:18px 14px 40px 20px;border-right:1px solid var(--line);font-size:.85rem}
 .sidebar ol{list-style:none;margin:0;padding:0}
 .sidebar .u{margin-bottom:10px}
 .sidebar .u>a{display:flex;gap:8px;font-family:var(--f-display);font-weight:700;color:var(--ink);text-decoration:none;padding:6px 8px;border-radius:4px}
@@ -240,6 +240,15 @@ pre.txt .cf{color:var(--bad)}
 .graphbox{background:var(--surface-2);border-radius:12px;padding:10px}
 .graphbox svg{width:100%;height:auto;display:block}
 .gcap{font-size:.95rem;margin-top:.5em;min-height:3em}
+/* antes → después de una fusión (merge, rebase, cherry-pick…) */
+.ba{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;margin:1.2em 0 .4em}
+.ba figure{flex:1 1 300px;margin:0;min-width:0}
+.ba figcaption{font:700 .8rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:.3em}
+.ba .graphbox svg{max-height:15rem}
+.ba-cmd{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.ba-cmd span{font-size:1.8rem;line-height:1;color:var(--accent)}
+.ba-cmd code{white-space:pre!important;text-align:left;display:block;padding:.4em .7em}
+.ba-note{flex:1 1 100%;margin:0;color:var(--muted);font-size:.95rem}
 
 /* mapa y glosario */
 .cmap td:first-child{white-space:nowrap}
@@ -2042,7 +2051,7 @@ git log --oneline -2                        # situación final
       </ol>
       <div class="cmds"><span>Comandos</span><code>git log --oneline --graph --all</code><code>git merge</code><code>git merge --no-ff</code></div>
     </div>
-    <div class="graphbox"><svg id="gMerge" viewBox="0 0 520 170" role="img" aria-label="Merge de tres vías: main e indice divergen y se unen en un commit de merge"></svg></div>
+    <div data-ba></div>
   </div>
   <details class="sol"><summary>Solución</summary>
 <div class="codewrap"><pre class="sh"><code>git switch -c indice
@@ -3255,20 +3264,16 @@ function graph(svg,nodes,edges,labels){
     h+=`<path d="${d}" fill="none" stroke="${ghost?line:mu}" stroke-width="3" ${ghost?'stroke-dasharray="6 5"':''}/>`; });
   nodes.forEach(n=>{ const col=n.ghost?line:n.kind==='new'?ok:n.kind==='m'?ac:ind;
     h+=`<circle cx="${n.x}" cy="${n.y}" r="17" fill="${n.ghost?sf:col}" stroke="${col}" stroke-width="3" ${n.ghost?'stroke-dasharray="4 3"':''}/>`;
-    h+=`<text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="${n.ghost?mu:'#fff'}">${n.label}</text>`;
-    if(n.sub) h+=`<text x="${n.x}" y="${n.y+36}" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="12" fill="${mu}">${n.sub}</text>`; });
+    h+=`<text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="600" fill="${n.ghost?mu:'#fff'}">${n.label}</text>`;
+    if(n.sub) h+=`<text x="${n.x}" y="${n.y+36}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="12" fill="${mu}">${n.sub}</text>`; });
   labels.forEach(([id,txt,dy,kind])=>{ const n=N[id]; const w=txt.length*7.2+14, y=n.y+dy; const col=kind==='h'?ind:kind==='r'?ac:ink;
-    h+=`<rect x="${n.x-w/2}" y="${y-11}" width="${w}" height="20" rx="10" fill="${col}"/><text x="${n.x}" y="${y+3.5}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="11.5" font-weight="700" fill="${kind==='b'?css('--surface'):'#fff'}">${txt}</text>`; });
+    h+=`<rect x="${n.x-w/2}" y="${y-11}" width="${w}" height="20" rx="10" fill="${col}"/><text x="${n.x}" y="${y+3.5}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="11.5" font-weight="700" fill="${kind==='b'?css('--surface'):'#fff'}">${txt}</text>`; });
   svg.innerHTML=h;
 }
 function gConcept(){ graph($('#gConcept'),
   [{id:1,x:50,y:160,label:'C1'},{id:2,x:150,y:160,label:'C2'},{id:3,x:250,y:160,label:'C3'},{id:4,x:350,y:160,label:'C4'},{id:5,x:450,y:160,label:'C5'},{id:6,x:350,y:70,label:'L1'},{id:7,x:450,y:70,label:'L2'}],
   [[1,2],[2,3],[3,4],[4,5],[3,6],[6,7]],
   [[5,'HEAD → main',36,'h'],[3,'origin/main',36,'r'],[7,'login',-32,'b']]); }
-function gMerge(){ graph($('#gMerge'),
-  [{id:1,x:50,y:120,label:'T5'},{id:2,x:190,y:120,label:'T6'},{id:3,x:190,y:45,label:'Ín'},{id:4,x:340,y:120,label:'M',kind:'m',sub:'2 padres'}],
-  [[1,2],[1,3],[2,4],[3,4]],
-  [[4,'HEAD → main',-32,'h'],[3,'indice',-30,'b']]); }
 
 const GSTATES=[
  {t:'Situación inicial',cap:'<b>Punto de partida.</b> <code>main</code> tiene C3; la rama <code>feature</code> salió de C2 y tiene F1 y F2. Las ramas han divergido.',
@@ -3287,6 +3292,74 @@ let gIdx=0;
 function gRebase(){ const s=GSTATES[gIdx]; graph($('#gRebase'),s.n.map(([id,x,y,label,k])=>({id,x,y,label,kind:k==='m'?'m':k==='new'?'new':undefined,ghost:k==='g'})),s.e,s.l); $('#gCap').innerHTML=s.cap; }
 $('#gTabs').innerHTML=GSTATES.map((s,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-i="${i}">${s.t}</button>`).join('');
 $$('#gTabs button').forEach(b=>b.addEventListener('click',()=>{ gIdx=+b.dataset.i; $$('#gTabs button').forEach(x=>x.setAttribute('aria-selected',x===b)); gRebase(); }));
+
+/* ── antes → después en los ejercicios de fusión (merge, rebase, cherry-pick, reset) ──
+   n: [id, x, y, etiqueta, tipo, texto debajo]   tipo: m = commit de merge, new = commit nuevo, g = ya no está en ninguna rama
+   e: [de, a]   ·   l: [id, texto, dy, h = HEAD | r = remota | b = rama]   ·   arriba (y menor) = la otra rama */
+const BA={
+'e-rama-ff':{cmd:'git merge tema5',
+  antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'T5']],e:[[1,2],[2,3]],l:[[2,'HEAD → main',34,'h'],[3,'tema5',-32,'b']]},
+  despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'T5']],e:[[1,2],[2,3]],l:[[3,'HEAD → main',34,'h'],[3,'tema5',-32,'b']]},
+  nota:'<b>Fast-forward:</b> <code>main</code> no tenía commits propios, así que solo avanza hasta T5. No se crea commit de merge.'},
+'e-rama-merge':{cmd:'git merge indice',
+  antes:{n:[[1,60,130,'T5'],[2,180,130,'T6'],[3,180,55,'Ín']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'indice',-32,'b']]},
+  despues:{n:[[1,60,130,'T5'],[2,180,130,'T6'],[3,180,55,'Ín'],[4,310,130,'M','m','2 padres']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main',-32,'h'],[3,'indice',-32,'b']]},
+  nota:'Las ramas han divergido (T6 en <code>main</code>, Ín en <code>indice</code>): Git crea el <b>commit de merge M</b>, con dos padres.'},
+'e-rama-remota':{cmd:'git switch main && git merge login && git push',
+  antes:{n:[[1,60,130,'LI'],[2,180,130,'Lo']],e:[[1,2]],l:[[1,'main · origin/main',34,'b'],[2,'HEAD → login · origin/login',-32,'h']]},
+  despues:{n:[[1,60,130,'LI'],[2,180,130,'Lo']],e:[[1,2]],l:[[2,'HEAD → main · origin/main',34,'h'],[2,'login · origin/login',-32,'b']]},
+  nota:'En el PC de Beñat. Fast-forward: <code>main</code> avanza hasta Login y el push mueve también <code>origin/main</code>. LI = Lista inicial.'},
+'e-rama-equivocada':{cmd:'git branch footer && git reset --hard HEAD~1',
+  antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'Ft']],e:[[1,2],[2,3]],l:[[3,'HEAD → main',34,'h'],[2,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,55,'Ft']],e:[[1,2],[2,3]],l:[[2,'HEAD → main · origin/main',34,'h'],[3,'footer',-32,'b']]},
+  nota:'El commit Footer (Ft) no se pierde: queda en la rama nueva <code>footer</code> y <code>main</code> vuelve a T4.'},
+'e-cherry':{cmd:'git cherry-pick desarrollo~1',
+  antes:{n:[[1,60,130,'T1'],[2,160,130,'T2'],[3,260,55,'Er'],[4,360,55,'Ns']],e:[[1,2],[2,3],[3,4]],l:[[2,'HEAD → main',34,'h'],[4,'desarrollo',-32,'b']]},
+  despues:{n:[[1,60,130,'T1'],[2,160,130,'T2'],[3,260,55,'Er'],[4,360,55,'Ns'],[5,260,130,'Er′','new']],e:[[1,2],[2,3],[3,4],[2,5]],l:[[5,'HEAD → main',34,'h'],[4,'desarrollo',-32,'b']]},
+  nota:'Solo <i>Corrige error tipográfico</i> (Er) se <b>copia</b> en <code>main</code> como Er′, con otro hash. <i>Nueva sección a medias</i> (Ns) se queda en <code>desarrollo</code>.'},
+'e-conf-ramas':{cmd:'git merge color → resolver → git add + git commit',
+  antes:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'color',-32,'b']]},
+  despues:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az'],[4,310,130,'M','m','morado']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main',-32,'h'],[3,'color',-32,'b']]},
+  nota:'Rojo (Ro) y Azul (Az) cambian la misma línea: el merge se para, lo resuelves a mano (<code>color: morado</code>) y el commit de merge M lo cierra.'},
+'e-conf-version':{cmd:'git merge color (--theirs) · git merge -X ours verde',
+  antes:{n:[[1,60,165,'In'],[2,180,165,'Ro'],[3,180,95,'Az'],[4,180,25,'Ve']],e:[[1,2],[1,3],[1,4]],l:[[2,'HEAD → main',34,'h'],[3,'color',-32,'b'],[4,'verde',-32,'b']]},
+  despues:{n:[[1,60,165,'In'],[2,180,165,'Ro'],[3,180,95,'Az'],[4,180,25,'Ve'],[5,300,165,'M1','m','azul'],[6,420,165,'M2','m','azul']],e:[[1,2],[1,3],[1,4],[2,5],[3,5],[5,6],[4,6]],l:[[6,'HEAD → main',-32,'h'],[3,'color',-32,'b'],[4,'verde',-32,'b']]},
+  nota:'M1: en el conflicto gana la versión entera de <code>color</code> (<code>--theirs</code>). M2: con <code>-X ours</code> gana <code>main</code> en las líneas en conflicto, pero entra <code>verde.txt</code>.'},
+'e-conf-pull':{cmd:'git pull → resolver → git commit → git push',
+  antes:{n:[[1,60,130,'LI'],[2,180,130,'Bñ'],[3,180,55,'An']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'LI'],[2,180,130,'Bñ'],[3,180,55,'An'],[4,310,130,'M','m','2 padres']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main · origin/main',-32,'h']]},
+  nota:'En el PC de Beñat: su commit (Bñ, pan de molde) y el de Ana (An, pan integral) se unen en un commit de merge, que ya se puede subir.'},
+'e-conf-rebase':{cmd:'git pull --rebase → resolver → git rebase --continue',
+  antes:{n:[[1,60,130,'LI'],[2,180,130,'Hu'],[3,180,55,'Le']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'LI'],[3,180,130,'Le'],[4,300,130,'Hu′','new'],[2,180,205,'Hu','g']],e:[[1,3],[3,4],[1,2]],l:[[4,'HEAD → main',-32,'h'],[3,'origin/main',-32,'r']]},
+  nota:'El commit de Beñat (Hu, huevos) se <b>re-aplica</b> encima del de Ana (Le, leche) como Hu′. Historial en línea recta y sin commit de merge; el original queda solo en el reflog.'},
+'e-conf-ganar':{cmd:'git fetch && git reset --hard origin/main',
+  antes:{n:[[1,60,130,'LI'],[2,180,130,'Ds'],[3,180,55,'An'],[4,300,55,'Ca']],e:[[1,2],[1,3],[3,4]],l:[[2,'HEAD → main',34,'h'],[4,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'LI'],[3,180,130,'An'],[4,300,130,'Ca'],[2,180,205,'Ds','g']],e:[[1,3],[3,4],[1,2]],l:[[4,'HEAD → main · origin/main',-32,'h']]},
+  nota:'Gana el remoto: <code>main</code> pasa a ser una copia de <code>origin/main</code> y el commit local <i>Desastre</i> (Ds) se descarta (solo queda en el reflog).'},
+'e-rebase':{cmd:'git switch contacto && git rebase main',
+  antes:{n:[[1,60,130,'In'],[2,180,130,'Po'],[3,180,55,'Pc'],[4,300,55,'Fo']],e:[[1,2],[1,3],[3,4]],l:[[2,'main',34,'b'],[4,'HEAD → contacto',-32,'h']]},
+  despues:{n:[[1,60,130,'In'],[2,180,130,'Po'],[5,300,130,'Pc′','new'],[6,420,130,'Fo′','new'],[3,180,55,'Pc','g'],[4,300,55,'Fo','g']],e:[[1,2],[2,5],[5,6],[1,3],[3,4]],l:[[2,'main',34,'b'],[6,'HEAD → contacto',34,'h']]},
+  nota:'Página de contacto (Pc) y Formulario (Fo) se re-aplican encima de Portada (Po) como commits nuevos. Después, <code>git merge contacto</code> en <code>main</code> es un fast-forward.'},
+'e-rebase-i':{cmd:'git rebase -i HEAD~4  (pick · squash · fixup · drop)',
+  antes:{n:[[1,60,130,'In'],[2,160,130,'FAQ'],[3,260,130,'wip'],[4,360,130,'typo'],[5,460,130,'tmp']],e:[[1,2],[2,3],[3,4],[4,5]],l:[[1,'origin/main',34,'r'],[5,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'In'],[6,160,130,'FAQ′','new','FAQ completa'],[2,160,55,'FAQ','g'],[3,260,55,'wip','g'],[4,360,55,'typo','g'],[5,460,55,'tmp','g']],e:[[1,6],[1,2],[2,3],[3,4],[4,5]],l:[[1,'origin/main',34,'r'],[6,'HEAD → main',-32,'h']]},
+  nota:'<code>squash</code> une <i>wip</i> a FAQ (y pide mensaje), <code>fixup</code> une <i>arreglo typo</i> sin mensaje y <code>drop</code> elimina <i>prueba temporal</i>: cuatro commits pasan a ser uno.'},
+'e-rebase-i2':{cmd:'git rebase -i HEAD~3  (reordenar · reword)',
+  antes:{n:[[1,60,130,'In'],[2,160,130,'Pr'],[3,260,130,'co'],[4,360,130,'Es']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'In'],[5,160,130,'Es′','new'],[6,260,130,'Ta′','new'],[7,360,130,'Pr′','new']],e:[[1,5],[5,6],[6,7]],l:[[7,'HEAD → main',34,'h']]},
+  nota:'Se reordenan los commits (Estilos primero, Página de precios al final) y <i>cosas</i> se renombra con <code>reword</code> como <i>Añade tabla de tarifas</i> (Ta′). Todos son commits nuevos.'}
+};
+function baView(states){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const grow=(a,b,c,d)=>{ x0=Math.min(x0,a); x1=Math.max(x1,b); y0=Math.min(y0,c); y1=Math.max(y1,d); };
+  states.forEach(st=>{ const N={}; st.n.forEach(([id,x,y,,,sub])=>{ N[id]={x,y}; grow(x-22,x+22,y-22,y+(sub?44:22)); });
+    st.l.forEach(([id,t,dy])=>{ const n=N[id], w=t.length*7.2+14; grow(n.x-w/2,n.x+w/2,n.y+dy-12,n.y+dy+10); }); });
+  return [x0-6,y0-6,x1-x0+12,y1-y0+12].map(Math.round).join(' '); }
+function gBA(){ EX.forEach(s=>{ const d=BA[s.id]; if(!d) return;
+  let host=s.querySelector('.ba'); if(!host){ host=document.createElement('div'); host.className='ba'; const slot=s.querySelector('[data-ba]'); if(slot) slot.replaceWith(host); else s.querySelector('.cols').after(host); }
+  const vb=baView([d.antes,d.despues]), w=+vb.split(' ')[2], fig=(t,lab)=>`<figure style="flex:1 1 ${Math.round(w*.85)}px;max-width:${Math.round(w*1.2)}px"><figcaption>${t}</figcaption><div class="graphbox"><svg viewBox="${vb}" role="img" aria-label="${lab}"></svg></div></figure>`;
+  host.innerHTML=fig('Antes','Grafo de commits antes de '+esc(d.cmd))+`<div class="ba-cmd"><span aria-hidden="true">→</span><code>${esc(d.cmd).replace(/ → /g,'\n→ ').replace(/ &amp;&amp; /g,' &amp;&amp;\n').replace(/  \(/g,'\n(')}</code></div>`+fig('Después','Grafo de commits después de '+esc(d.cmd))+(d.nota?`<p class="ba-note">${d.nota}</p>`:'');
+  const [a,b]=host.querySelectorAll('svg');
+  [[a,d.antes],[b,d.despues]].forEach(([svg,st])=>graph(svg,st.n.map(([id,x,y,label,k,sub])=>({id,x,y,label,sub,kind:k==='m'?'m':k==='new'?'new':undefined,ghost:k==='g'})),st.e,st.l)); }); }
 
 /* ══ simulador de zonas (3 diapositivas) ══
    Un proyecto con un único archivo. Cada acción = un comando: se explica qué zona cambia y se muestra el comando real. */
@@ -3529,7 +3602,7 @@ function glDraw(){ const q=$('#glQ').value.trim().toLowerCase(); const L=GL.filt
 $('#glQ').addEventListener('input',glDraw);
 
 /* ── arranque ── */
-function redrawAll(){ gConcept(); gMerge(); gRebase(); }
+function redrawAll(){ gConcept(); gRebase(); gBA(); }
 redrawAll(); glDraw();
 if(location.hash){ const el=document.getElementById(location.hash.slice(1)); if(el) setTimeout(()=>el.scrollIntoView({block:'start'}),50); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
