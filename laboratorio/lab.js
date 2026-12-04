@@ -267,10 +267,12 @@ function P(a,val=''){ const V=val.split(','), f={}, args=[], pp=[]; let dd=false
   for(let i=0;i<a.length;i++){ const x=a[i];
     if(dd){ pp.push(x); continue; } if(x==='--'){ dd=true; continue; }
     let m=x.match(/^--([\w-]+)(?:=(.*))?$/);
-    if(m){ f[m[1]]=m[2]!=null?m[2]:V.includes(m[1])?a[++i]:true; continue; }
+    if(m){ const k=m[1]==='message'&&V.includes('m')?'m':m[1], v=m[2]!=null?m[2]:V.includes(k)?a[++i]:true;  // --message = -m
+      if(v===undefined) die(`error: option \`${m[1]}' requires a value`);
+      f[k]=k==='m'&&f.m!=null?[].concat(f.m,v):v; continue; }
     if(/^-\d+$/.test(x)){ f.n=+x.slice(1); continue; }
     if(/^-[a-zA-Z]/.test(x)){ const s=x.slice(1); for(let j=0;j<s.length;j++){ const c=s[j];
-        if(V.includes(c)){ const v=j<s.length-1?s.slice(j+1):a[++i]; f[c]=c==='m'&&f.m!=null?[].concat(f.m,v):v; break; } f[c]=true; } continue; }
+        if(V.includes(c)){ const v=j<s.length-1?s.slice(j+1):a[++i]; if(v===undefined) die(`error: switch \`${c}' requires a value`); f[c]=c==='m'&&f.m!=null?[].concat(f.m,v):v; break; } f[c]=true; } continue; }
     args.push(x); }
   return {f,args,pp}; }
 

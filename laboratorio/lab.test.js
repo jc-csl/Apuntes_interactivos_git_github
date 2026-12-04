@@ -81,6 +81,11 @@ for(const cmds of [['rm -rf .git','git status'],['git reset --hard HEAD~5'],['gi
   for(const c of ['mkdir neg && cd neg','git init','echo a > a.txt','git add .','git commit -m uno',...cmds]){ env.takeOut(); env.run(c); }
   const out=env.takeOut().map(o=>o.s).join('');
   if(out.startsWith('fatal:')) console.log(`✓ error: ${cmds.join(' ; ')}`); else { bad++; console.log(`✗ se esperaba fatal: ${cmds.join(' ; ')} → ${out.trim()||'(sin salida)'}`); } }
+// commit con mensaje (-m o --message, también al cerrar un merge con conflicto) no abre el editor
+for(const c of ['git commit -m "Morado"','git commit --message "Morado"','git commit --message="Morado"']){
+  const env=Env(); env.setup(SPECS['e-conf-ramas']);
+  for(const x of ['git switch -c color','echo azul > e.txt && git add . && git commit -m A','git switch main','echo rojo > e.txt && git add . && git commit -m R','git merge color','echo morado > e.txt','git add e.txt',c]) env.run(x);
+  if(env.E.edit){ bad++; console.log(`✗ abre el editor: ${c}`); } else console.log(`✓ sin editor: ${c}`); }
 // el editor lee los apuntes de editor/apuntes-datos.js: debe estar al día con los .md
 { const r=require('child_process').spawnSync(process.execPath,[require('path').join(__dirname,'..','editor','generar-apuntes.mjs'),'--comprobar'],{encoding:'utf8'});
   if(r.status){ bad++; console.log('✗ '+(r.stderr||r.stdout).trim()); } else console.log('✓ '+r.stdout.trim()); }
