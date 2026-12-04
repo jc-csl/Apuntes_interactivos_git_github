@@ -1569,7 +1569,7 @@ function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SP
   const res=document.createElement('div'); res.id='labRes'; res.innerHTML=env.res;
   $('#labEx').replaceChildren(st,res); wireTabs(res); $('#labEx').scrollTop=0;
   const g=s.querySelector('.ba')&&window.labGraph?env.g0:null;  // grafo solo en los ejercicios de ramas y fusiones
-  $('#labNote').innerHTML=((spec.note?'<b>Punto de partida.</b> '+spec.note:'')||'')+(g?`<div class="lab-graph"><svg viewBox="${g.vb}" role="img" aria-label="Grafo de commits del punto de partida"></svg><p>${g.n.map(o=>`<b>${esc(o.label)}</b> ${esc(o.msg)}`).join(' · ')}</p></div>`:'');
+  $('#labNote').innerHTML=((spec.note?'<b>Punto de partida.</b> '+spec.note:'')||'')+(g?`<div class="lab-graph"><svg viewBox="${g.vb}" style="max-width:${Math.round(g.vb.split(' ')[2]*1.1)}px" role="img" aria-label="Grafo de commits del punto de partida"></svg><p>${g.n.map(o=>`<b>${esc(o.label)}</b> ${esc(o.msg)}`).join(' · ')}</p></div>`:'');
   if(g) window.labGraph($('#labNote svg'),g.n,g.e,g.l);
   flush(); setPs();
   document.body.classList.add('lab-on'); $('#lab').hidden=false; history.replaceState(null,'','#lab-'+id);

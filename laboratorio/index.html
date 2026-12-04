@@ -254,6 +254,15 @@ pre.txt .cf{color:var(--bad)}
 .ba-cmd span{font-size:1.8rem;line-height:1;color:var(--accent)}
 .ba-cmd code{white-space:pre!important;text-align:left;display:block;padding:.4em .7em}
 .ba-note{flex:1 1 100%;margin:0;color:var(--muted);font-size:.95rem}
+/* variante de zonas: carpeta · staging/stash · repositorio */
+.ba figure.zf{flex:1 1 300px;max-width:460px}
+.ba-z{display:flex;flex-direction:column;gap:6px}
+.ba-z>div{border:2px solid var(--line);border-left-width:6px;border-radius:8px;padding:5px 8px;min-height:2.6em;background:var(--surface);display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.ba-z>div:nth-child(1){border-color:var(--warn)} .ba-z>div:nth-child(2){border-color:var(--ok)} .ba-z>div:nth-child(3){border-color:var(--indigo)}
+.ba-z h4{flex:0 0 8.5em;font:800 .7rem var(--f-display);margin:0;text-transform:uppercase;letter-spacing:.04em}
+.ba-z .file{display:inline-flex;font-size:.78rem;padding:.25em .5em}
+.ba-z .file .v{white-space:nowrap}
+.ba-z em{color:var(--muted);font-size:.8rem}
 
 /* mapa y glosario */
 .cmap td:first-child{white-space:nowrap}
@@ -3274,7 +3283,7 @@ function graph(svg,nodes,edges,labels){
     h+=`<circle cx="${n.x}" cy="${n.y}" r="17" fill="${n.ghost?sf:col}" stroke="${col}" stroke-width="3" ${n.ghost?'stroke-dasharray="4 3"':''}/>`;
     h+=`<text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="600" fill="${n.ghost?mu:'#fff'}">${n.label}</text>`;
     if(n.sub) h+=`<text x="${n.x}" y="${n.y+36}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="12" fill="${mu}">${n.sub}</text>`; });
-  labels.forEach(([id,txt,dy,kind])=>{ const n=N[id]; const w=txt.length*7.2+14, y=n.y+dy; const col=kind==='h'?ind:kind==='r'?ac:ink;
+  labels.forEach(([id,txt,dy,kind])=>{ const n=N[id]; const w=txt.length*7.2+14, y=n.y+dy; const col=kind==='h'?ind:kind==='r'?ac:kind==='t'?css('--warn'):ink;
     h+=`<rect x="${n.x-w/2}" y="${y-11}" width="${w}" height="20" rx="10" fill="${col}"/><text x="${n.x}" y="${y+3.5}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="11.5" font-weight="700" fill="${kind==='b'?css('--surface'):'#fff'}">${txt}</text>`; });
   svg.innerHTML=h;
 }
@@ -3362,7 +3371,100 @@ const BA={
 'e-rebase-i2':{cmd:'git rebase -i HEAD~3  (reordenar · reword)',
   antes:{n:[[1,60,130,'In'],[2,160,130,'Pr'],[3,260,130,'co'],[4,360,130,'Es']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main',34,'h']]},
   despues:{n:[[1,60,130,'In'],[5,160,130,'Es′','new'],[6,260,130,'Ta′','new'],[7,360,130,'Pr′','new']],e:[[1,5],[5,6],[6,7]],l:[[7,'HEAD → main',34,'h']]},
-  nota:'Se reordenan los commits (Estilos primero, Página de precios al final) y <i>cosas</i> se renombra con <code>reword</code> como <i>Añade tabla de tarifas</i> (Ta′). Todos son commits nuevos.'}
+  nota:'Se reordenan los commits (Estilos primero, Página de precios al final) y <i>cosas</i> se renombra con <code>reword</code> como <i>Añade tabla de tarifas</i> (Ta′). Todos son commits nuevos.'},
+'e-subir':{cmd:'git remote add origin git@github.com:usuario/web-tienda.git → git push -u origin main',
+  antes:{n:[[1,60,130,'PV'],[2,160,130,'AE'],[3,260,130,'AC']],e:[[1,2],[2,3]],l:[[3,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'PV'],[2,160,130,'AE'],[3,260,130,'AC']],e:[[1,2],[2,3]],l:[[3,'HEAD → main · origin/main',34,'h']]},
+  nota:'Antes solo existía tu repo local. Tras el push, GitHub tiene los mismos commits y aparece <code>origin/main</code>: dónde está <code>main</code> en GitHub. PV = Primera versión, AE = Añade estilos, AC = Añade contacto.'},
+'e-unrelated':{cmd:'git pull origin main --allow-unrelated-histories → git push',
+  antes:{n:[[1,60,130,'EI'],[2,160,130,'AE'],[3,60,55,'IC']],e:[[1,2]],l:[[2,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'EI'],[2,160,130,'AE'],[3,60,55,'IC'],[4,280,130,'M','m','2 padres']],e:[[1,2],[2,4],[3,4]],l:[[4,'HEAD → main · origin/main',-32,'h']]},
+  nota:'Tu repo (EI = Estructura inicial, AE = Añade estilos) y la de GitHub (IC = <i>Initial commit</i> con el README) no tienen ningún commit en común. El merge M une las dos historias y después el push ya no se rechaza.'},
+'e-subircambios':{pasos:[
+ {cmd:'git add … && git commit (dos veces)',
+  antes:{n:[[1,60,130,'LI']],e:[],l:[[1,'HEAD → main · origin/main',34,'h']]},
+  despues:{n:[[1,60,130,'LI'],[2,160,130,'LH','new'],[3,260,130,'AN','new']],e:[[1,2],[2,3]],l:[[1,'origin/main',-32,'r'],[3,'HEAD → main',34,'h']]},
+  nota:'Los dos commits (LH = Añade leche y huevos, AN = Añade notas) solo están en tu equipo: <code>git status -sb</code> dice <i>ahead 2</i>.'},
+ {cmd:'git push',
+  antes:{n:[[1,60,130,'LI'],[2,160,130,'LH'],[3,260,130,'AN']],e:[[1,2],[2,3]],l:[[1,'origin/main',-32,'r'],[3,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'LI'],[2,160,130,'LH'],[3,260,130,'AN']],e:[[1,2],[2,3]],l:[[3,'HEAD → main · origin/main',34,'h']]},
+  nota:'El push sube los commits que faltan en GitHub y <code>origin/main</code> alcanza a <code>main</code>.'}]},
+'e-actualizar':{pasos:[
+ {cmd:'git fetch',
+  antes:{n:[[1,60,130,'LI']],e:[],l:[[1,'HEAD → main · origin/main',34,'h']]},
+  despues:{n:[[1,60,130,'LI'],[2,160,130,'LH','new'],[3,260,130,'AN','new']],e:[[1,2],[2,3]],l:[[1,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
+  nota:'<code>fetch</code> trae los commits de Ana (LH, AN) y mueve <code>origin/main</code>, pero tu <code>main</code> y tus archivos no cambian: <i>behind 2</i>.'},
+ {cmd:'git pull',
+  antes:{n:[[1,60,130,'LI'],[2,160,130,'LH'],[3,260,130,'AN']],e:[[1,2],[2,3]],l:[[1,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'LI'],[2,160,130,'LH'],[3,260,130,'AN']],e:[[1,2],[2,3]],l:[[3,'HEAD → main · origin/main',34,'h']]},
+  nota:'No tenías commits propios, así que el pull es un fast-forward: <code>main</code> avanza hasta AN.'}]},
+'e-stash':{pasos:[
+ {cmd:'git stash push -u -m "cabecera a medias"',
+  za:[['Carpeta de trabajo',[['index.html','mod','M'],['cabecera.css','mod','??']]],['Stash',[]],['Repositorio',[['Añade index.html','','HEAD']]]],
+  zd:[['Carpeta de trabajo',[]],['Stash',[['stash@{0} cabecera a medias','stg','']]],['Repositorio',[['Añade index.html','','HEAD']]]],
+  nota:'El trabajo a medias (también el archivo nuevo, por <code>-u</code>) se guarda en el stash y la carpeta queda limpia.'},
+ {cmd:'git pull → git stash pop',
+  za:[['Carpeta de trabajo',[]],['Stash',[['stash@{0} cabecera a medias','stg','']]],['Repositorio',[['Añade index.html','','HEAD']]]],
+  zd:[['Carpeta de trabajo',[['index.html','mod','M'],['cabecera.css','mod','??']]],['Stash',[]],['Repositorio',[['Cambia el título','','HEAD']]]],
+  nota:'Con la carpeta limpia el pull entra sin problemas (trae <i>Cambia el título</i> de Ana) y <code>pop</code> devuelve tu trabajo encima.'}]},
+'e-tags':{cmd:'git tag -a v1.0 → git tag -a v0.9 HEAD~2',
+  antes:{n:[[1,60,130,'PV'],[2,145,130,'DC'],[3,230,130,'AC'],[4,315,130,'CP']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main · origin/main',34,'h']]},
+  despues:{n:[[1,60,130,'PV'],[2,145,130,'DC'],[3,230,130,'AC'],[4,315,130,'CP']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main · origin/main',34,'h'],[4,'v1.0',-32,'t'],[2,'v0.9',-32,'t']]},
+  nota:'Una etiqueta es un nombre fijo para un commit: no avanza como las ramas. v1.0 marca lo entregado (CP = Corrige precios) y v0.9 la demo (DC = Demo para el cliente). Las etiquetas no se suben con un push normal: <code>git push origin --tags</code>.'},
+'e-source':{cmd:'git restore --source=HEAD~3 estilos.css → git add → git commit',
+  antes:{n:[[1,60,130,'PV'],[2,140,130,'AM'],[3,220,130,'CN'],[4,300,130,'AF'],[5,380,130,'RR']],e:[[1,2],[2,3],[3,4],[4,5]],l:[[5,'HEAD → main',34,'h'],[2,'HEAD~3',-32,'t']]},
+  despues:{n:[[1,60,130,'PV'],[2,140,130,'AM'],[3,220,130,'CN'],[4,300,130,'AF'],[5,380,130,'RR'],[6,460,130,'Re','new']],e:[[1,2],[2,3],[3,4],[4,5],[5,6]],l:[[6,'HEAD → main',34,'h']]},
+  nota:'No se borra ningún commit: el <code>estilos.css</code> de AM (Ajusta márgenes) vuelve a tu carpeta y se guarda en un commit nuevo (Re). RR = Rompe la rejilla.'},
+'e-amend':{cmd:'git add login.css → git commit --amend -m "Añade login"',
+  antes:{n:[[1,60,130,'PV'],[2,170,130,'AL']],e:[[1,2]],l:[[2,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'PV'],[3,170,130,'AL′','new'],[2,170,55,'AL','g']],e:[[1,3],[1,2]],l:[[3,'HEAD → main',34,'h']]},
+  nota:'<code>--amend</code> no modifica el commit: lo <b>sustituye</b> por uno nuevo (AL′, otro hash) con <code>login.css</code> y el mensaje corregido. Úsalo solo si aún no lo has subido.'},
+'e-undolocal':{cmd:'git reset --soft HEAD~1 → corregir app.py → git commit -m "C3: login" → git push',
+  antes:{n:[[1,60,130,'C1'],[2,160,130,'C2'],[3,260,130,'C3']],e:[[1,2],[2,3]],l:[[2,'origin/main',-32,'r'],[3,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'C1'],[2,160,130,'C2'],[4,260,130,'C3′','new'],[3,260,55,'C3','g']],e:[[1,2],[2,4],[2,3]],l:[[4,'HEAD → main · origin/main',34,'h']]},
+  nota:'C3 aún no estaba subido: <code>reset --soft</code> lo deshace dejando sus cambios en staging, corriges el error y vuelves a hacer el commit (C3′). Como nadie tenía C3, el push es normal.'},
+'e-revertfile':{cmd:'git revert HEAD → git push',
+  antes:{n:[[1,60,130,'C1'],[2,150,130,'C2'],[3,240,130,'C3'],[4,330,130,'C4']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main · origin/main',34,'h']]},
+  despues:{n:[[1,60,130,'C1'],[2,150,130,'C2'],[3,240,130,'C3'],[4,330,130,'C4'],[5,420,130,'R','new','deshace C4']],e:[[1,2],[2,3],[3,4],[4,5]],l:[[5,'HEAD → main · origin/main',-32,'h']]},
+  nota:'C4 ya estaba subido, así que no se borra: <code>revert</code> añade un commit nuevo (R) que deshace sus cambios. El historial solo avanza y el push es normal.'},
+'e-revertold':{cmd:'git revert --no-edit HEAD~3 → git push',
+  antes:{n:[[1,60,130,'PV'],[2,140,130,'AB'],[3,220,130,'AM'],[4,300,130,'CT'],[5,380,130,'AF']],e:[[1,2],[2,3],[3,4],[4,5]],l:[[5,'HEAD → main · origin/main',34,'h'],[2,'HEAD~3',-32,'t']]},
+  despues:{n:[[1,60,130,'PV'],[2,140,130,'AB'],[3,220,130,'AM'],[4,300,130,'CT'],[5,380,130,'AF'],[6,460,130,'R','new','deshace AB']],e:[[1,2],[2,3],[3,4],[4,5],[5,6]],l:[[6,'HEAD → main · origin/main',-32,'h']]},
+  nota:'Solo se deshace AB (Añade banner), aunque tenga commits encima: R invierte sus cambios y el menú (AM), los textos (CT) y el footer (AF) se quedan.'},
+'e-resetsoft':{pasos:[
+ {cmd:'git reset --soft HEAD~2 → git commit -m "Tema 4"',
+  antes:{n:[[1,60,130,'T3'],[2,160,130,'4A'],[3,260,130,'4B']],e:[[1,2],[2,3]],l:[[3,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'T3'],[4,160,130,'T4','new'],[2,160,55,'4A','g'],[3,260,55,'4B','g']],e:[[1,4],[1,2],[2,3]],l:[[4,'HEAD → main',34,'h']]},
+  nota:'<code>--soft</code> quita los dos commits (Tema 4 parte A y B) pero deja sus cambios en staging: un solo commit nuevo, T4, los recoge.'},
+ {cmd:'git reset HEAD~1',
+  antes:{n:[[1,60,130,'T3'],[4,160,130,'T4'],[5,260,130,'Pr']],e:[[1,4],[4,5]],l:[[5,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'T3'],[4,160,130,'T4'],[5,260,55,'Pr','g']],e:[[1,4],[4,5]],l:[[4,'HEAD → main',34,'h']]},
+  nota:'Sin opción (<code>--mixed</code>) el commit Prueba (Pr) también desaparece, y <code>prueba.md</code> vuelve a la carpeta sin preparar.'}]},
+'e-resethard':{cmd:'git reset --hard HEAD~2',
+  antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'E1'],[4,360,130,'E2']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,55,'E1','g'],[4,360,55,'E2','g']],e:[[1,2],[2,3],[3,4]],l:[[2,'HEAD → main',34,'h']]},
+  nota:'<code>--hard</code> lleva <code>main</code> dos commits atrás y además borra de la carpeta los cambios de los experimentos (E1, E2). Solo el reflog los recupera (ejercicio siguiente). Si ya estaban subidos, hace falta <code>git push --force-with-lease</code>.'},
+'e-reflog':{cmd:'git reflog → git reset --hard HEAD@{1}',
+  antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,55,'E1','g'],[4,360,55,'E2','g']],e:[[1,2],[2,3],[3,4]],l:[[2,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'E1'],[4,360,130,'E2']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main',34,'h']]},
+  nota:'E1 y E2 no estaban borrados: solo ninguna rama los apuntaba. El reflog guarda por dónde ha pasado HEAD y <code>reset --hard HEAD@{1}</code> vuelve a ese punto.'},
+'e-borrar-ramas':{pasos:[
+ {cmd:'git branch -d tema5 → git branch -D borrador',
+  antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'T5'],[4,360,55,'Bo']],e:[[1,2],[2,3],[3,4]],l:[[3,'HEAD → main · tema5',34,'h'],[4,'borrador',-32,'b']]},
+  despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'T5'],[4,360,55,'Bo','g']],e:[[1,2],[2,3],[3,4]],l:[[3,'HEAD → main',34,'h']]},
+  nota:'<code>-d</code> borra <code>tema5</code> sin problema: sus commits ya están en <code>main</code>. Con <code>borrador</code> se niega, porque Bo solo está en esa rama; con <code>-D</code> se borra y Bo queda suelto.'},
+ {cmd:'git reflog → git branch borrador <hash de Bo>',
+  antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'T5'],[4,360,55,'Bo','g']],e:[[1,2],[2,3],[3,4]],l:[[3,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'T5'],[4,360,55,'Bo']],e:[[1,2],[2,3],[3,4]],l:[[3,'HEAD → main',34,'h'],[4,'borrador',-32,'b']]},
+  nota:'El reflog conserva el hash de Bo: con él se vuelve a crear la rama.'}]},
+'e-restore':{cmd:'git restore app.py',
+  za:[['Carpeta de trabajo',[['app.py','mod','M']]],['Staging',[]],['Repositorio',[['Versión inicial','','HEAD']]]],
+  zd:[['Carpeta de trabajo',[]],['Staging',[]],['Repositorio',[['Versión inicial','','HEAD']]]],
+  nota:'<code>restore</code> copia en la carpeta la versión del último commit: los cambios sin guardar de <code>app.py</code> se pierden para siempre. Los commits no cambian.'},
+'e-unstage':{cmd:'git restore --staged config.local',
+  za:[['Carpeta de trabajo',[]],['Staging',[['app.py','stg','M'],['config.local','stg','A']]],['Repositorio',[['Versión inicial','','HEAD']]]],
+  zd:[['Carpeta de trabajo',[['config.local','mod','??']]],['Staging',[['app.py','stg','M']]],['Repositorio',[['Versión inicial','','HEAD']]]],
+  nota:'<code>config.local</code> sale de staging pero sigue en la carpeta con su contenido (sin seguimiento, <code>??</code>). <code>app.py</code> sigue preparado para el commit.'}
 };
 function baView(states){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const grow=(a,b,c,d)=>{ x0=Math.min(x0,a); x1=Math.max(x1,b); y0=Math.min(y0,c); y1=Math.max(y1,d); };
   states.forEach(st=>{ const N={}; st.n.forEach(([id,x,y,,,sub])=>{ N[id]={x,y}; grow(x-22,x+22,y-22,y+(sub?44:22)); });
@@ -3371,12 +3473,14 @@ function baView(states){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const grow=(a,b,c,d)
 function gBA(){ EX.forEach(s=>{ const d=BA[s.id]; if(!d) return;
   let host=s.querySelector('.ba'); if(!host){ host=document.createElement('div'); host.className='ba'; const slot=s.querySelector('[data-ba]'); if(slot) slot.replaceWith(host); else s.querySelector('.cols').after(host); }
   const rows=d.pasos||[d], fmt=c=>esc(c).replace(/ → /g,'\n→ ').replace(/ &amp;&amp; /g,' &amp;&amp;\n').replace(/  \(/g,'\n(');
-  host.innerHTML=rows.map((r,i)=>{ const vb=baView([r.antes,r.despues]), w=+vb.split(' ')[2],
-      fig=(t,lab)=>`<figure style="flex:1 1 ${Math.round(w*.85)}px;max-width:${Math.round(w*1.2)}px"><figcaption>${t}</figcaption><div class="graphbox"><svg viewBox="${vb}" role="img" aria-label="${lab}"></svg></div></figure>`;
+  host.innerHTML=rows.map((r,i)=>{ const vb=r.za?'':baView([r.antes,r.despues]), w=+vb.split(' ')[2],
+      zonas=zs=>'<div class="ba-z">'+zs.map(([t,fs])=>`<div><h4>${t}</h4>${fs.length?fs.map(([f,c,v])=>`<span class="file ${c}">${esc(f)}${v?`<span class="v">${v}</span>`:''}</span>`).join(''):'<em>vacío</em>'}</div>`).join('')+'</div>',
+      fig=(t,lab)=>r.za?`<figure class="zf"><figcaption>${t}</figcaption>${zonas(t==='Antes'?r.za:r.zd)}</figure>`
+        :`<figure style="flex:1 1 ${Math.round(w*.75)}px;max-width:${Math.round(w*1.2)}px"><figcaption>${t}</figcaption><div class="graphbox"><svg viewBox="${vb}" role="img" aria-label="${lab}"></svg></div></figure>`;
     return (d.pasos?`<p class="ba-step"><b>Paso ${i+1}</b><code>${fmt(r.cmd)}</code></p>`:'')+`<div class="ba-row">`+fig('Antes','Grafo de commits antes de '+esc(r.cmd))
       +`<div class="ba-cmd"><span aria-hidden="true">→</span>${d.pasos?'':`<code>${fmt(r.cmd)}</code>`}</div>`+fig('Después','Grafo de commits después de '+esc(r.cmd))+(r.nota?`<p class="ba-note">${r.nota}</p>`:'')+'</div>'; }).join('');
-  const svgs=host.querySelectorAll('svg');
-  rows.forEach((r,i)=>[[svgs[2*i],r.antes],[svgs[2*i+1],r.despues]].forEach(([svg,st])=>graph(svg,st.n.map(([id,x,y,label,k,sub])=>({id,x,y,label,sub,kind:k==='m'?'m':k==='new'?'new':undefined,ghost:k==='g'})),st.e,st.l))); }); }
+  const rs=host.querySelectorAll('.ba-row');
+  rows.forEach((r,i)=>r.antes&&[r.antes,r.despues].map((st,j)=>[rs[i].querySelectorAll('svg')[j],st]).forEach(([svg,st])=>graph(svg,st.n.map(([id,x,y,label,k,sub])=>({id,x,y,label,sub,kind:k==='m'?'m':k==='new'?'new':undefined,ghost:k==='g'})),st.e,st.l))); }); }
 
 /* ══ simulador de zonas (3 diapositivas) ══
    Un proyecto con un único archivo. Cada acción = un comando: se explica qué zona cambia y se muestra el comando real. */
