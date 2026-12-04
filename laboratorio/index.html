@@ -1147,46 +1147,45 @@ git status -sb
   <h2>Repo remota <code>--bare</code> en otro equipo</h2>
   <div class="cols wide-l">
     <div class="prose">
-      <p class="sit"><b>Situación.</b> El departamento quiere un servidor Git propio (un Ubuntu en la red, <code>192.168.1.50</code>) en lugar de GitHub. Como hacen GitHub y GitLab, se crea un usuario <b><code>git</code></b> solo para esto y las repos se guardan en su carpeta personal, <code>/home/git</code>. Ana y Beñat conocen la contraseña de ese usuario. Ana ya tiene el proyecto con <code>horario.txt</code> (<code>Reunión: lunes</code>).</p>
+      <p class="sit"><b>Situación.</b> El departamento quiere un servidor Git propio (un Ubuntu en la red, <code>192.168.1.50</code>) en lugar de GitHub. Se usa el usuario que ya tiene el servidor, <b><code>alumno</code></b>, y las repos se guardan en su carpeta personal, <code>/home/alumno</code>. Ana y Beñat conocen la contraseña de ese usuario. Ana ya tiene el proyecto con <code>horario.txt</code> (<code>Reunión: lunes</code>).</p>
       <ol class="goal">
-        <li>En el servidor, crea el usuario <code>git</code> y la repo <b>bare</b> <code>/home/git/proyecto.git</code>.</li>
+        <li>En el servidor, con el usuario <code>alumno</code>, crea la repo <b>bare</b> <code>~/proyecto.git</code>.</li>
         <li>Ana sube su proyecto; Beñat lo clona. Cada uno firma con su nombre.</li>
         <li>Los dos cambian la misma línea de <code>horario.txt</code>: Ana sube primero y a Beñat le rechazan el push.</li>
         <li>Beñat resuelve el conflicto y sube; Ana actualiza. Comprueba en el servidor quién hizo cada commit.</li>
-        <li><b>Control de usuarios</b>: cambia la contraseña compartida por una clave SSH por persona, deja a <code>git</code> sin terminal y quita el acceso a Beñat.</li>
+        <li><b>Control de usuarios</b>: cambia la contraseña compartida por una clave SSH por persona, desactiva la entrada con contraseña y quita el acceso a Beñat.</li>
         <li><b>Laboratorio</b>: repite los pasos 1 y 2 en tu equipo con carpetas, para usarlo en las unidades 7 y 8.</li>
       </ol>
-      <div class="cmds"><span>Comandos</span><code>adduser</code><code>git init --bare</code><code>git remote add</code><code>git push -u</code><code>git clone</code><code>git pull</code><code>git log</code><code>ssh-keygen</code><code>chmod</code><code>usermod</code></div>
+      <div class="cmds"><span>Comandos</span><code>git init --bare</code><code>git remote add</code><code>git push -u</code><code>git clone</code><code>git pull</code><code>git log</code><code>ssh-keygen</code><code>chmod</code></div>
     </div>
     <div class="stack">
       <div class="callout"><b>¿Qué es bare?</b> Una repo con solo el contenido de <code>.git</code> (objetos, ramas, config) y <b>sin archivos de trabajo</b>. Nadie edita ahí: solo se hace push y pull. Por convenio el nombre acaba en <code>.git</code>. GitHub guarda así las repos.</div>
-      <div class="callout copper"><b>¿Por qué un usuario <code>git</code>?</b> Todos se conectan igual (<code>git@192.168.1.50:proyecto.git</code>, la ruta es relativa a <code>/home/git</code>) y nadie necesita cuenta propia en el servidor. Requisito: <code>git</code> y <code>openssh-server</code> instalados.</div>
+      <div class="callout copper"><b>¿Con qué usuario?</b> Con el que ya tiene el servidor: todos se conectan igual (<code>alumno@192.168.1.50:proyecto.git</code>, la ruta es relativa a <code>/home/alumno</code>) y nadie necesita cuenta propia. Requisito: <code>git</code> y <code>openssh-server</code> instalados.</div>
       <div class="callout ok"><b>Mismo usuario Linux, distintos autores:</b> el autor de cada commit sale de <code>user.name</code> en cada PC, no del usuario con el que entras por SSH.</div>
-      <div class="callout warn"><b>Contraseña compartida:</b> cómoda en el aula, pero quien la sabe entra al servidor con una shell completa. Lo correcto: una clave SSH por persona y el usuario limitado a <code>git-shell</code> (pestaña <b>Control de usuarios</b> de la solución).</div>
+      <div class="callout warn"><b>Contraseña compartida:</b> cómoda en el aula, pero quien la sabe entra al servidor con una shell completa. Mejor: una clave SSH por persona y sin entrada por contraseña (pestaña <b>Control de usuarios</b> de la solución).</div>
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
   <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="red" aria-selected="true">Servidor en la red</button><button type="button" data-tab="users" aria-selected="false">Control de usuarios</button><button type="button" data-tab="lab" aria-selected="false">Laboratorio en tu equipo</button></div>
   <div data-pane="red">
-<div class="codewrap"><pre class="sh"><code># ── 1. SERVIDOR (entra un administrador: ssh profe@192.168.1.50) ──
+<div class="codewrap"><pre class="sh"><code># ── 1. SERVIDOR (con su usuario: ssh alumno@192.168.1.50) ──
 sudo apt install git openssh-server          # si no están
-sudo adduser git                             # usuario solo para Git; pide la contraseña que compartirán Ana y Beñat
-sudo -u git git init --bare -b main /home/git/proyecto.git
-│ Initialized empty Git repository in /home/git/proyecto.git/
-ls /home/git/proyecto.git                    # sin archivos de trabajo: solo la estructura de .git
+git init --bare -b main ~/proyecto.git       # en la carpeta personal de alumno
+│ Initialized empty Git repository in /home/alumno/proyecto.git/
+ls ~/proyecto.git                            # sin archivos de trabajo: solo la estructura de .git
 │ HEAD  branches  config  description  hooks  info  objects  refs
 
 # ── 2. PC de ANA: sube su proyecto (ya tiene commits) ──
 git config user.name "Ana" && git config user.email "ana@ejemplo.com"
-git remote add origin git@192.168.1.50:proyecto.git
+git remote add origin alumno@192.168.1.50:proyecto.git
 git push -u origin main
-│ git@192.168.1.50's password:               # la del usuario git
+│ alumno@192.168.1.50's password:            # la del usuario del servidor
 │  * [new branch]      main -&gt; main
 │ branch 'main' set up to track 'origin/main'.
 
 # ── 2. PC de BEÑAT: clona ──
-git clone git@192.168.1.50:proyecto.git
-│ git@192.168.1.50's password:
+git clone alumno@192.168.1.50:proyecto.git
+│ alumno@192.168.1.50's password:
 cd proyecto
 git config user.name "Beñat" && git config user.email "benat@ejemplo.com"
 
@@ -1222,7 +1221,7 @@ cat horario.txt
 │ Reunión: martes a las 10
 
 # ── SERVIDOR: quién hizo cada commit ──
-sudo -u git git -C /home/git/proyecto.git log --graph --format='%h %an: %s'
+git -C ~/proyecto.git log --graph --format='%h %an: %s'
 │ *   b7e20f4 Beñat: Reunión: martes a las 10
 │ |\
 │ | * 5d41c7e Ana: Hora de la reunión
@@ -1236,52 +1235,48 @@ ssh-keygen -t ed25519 -C "ana"               # Enter a todo
 cat ~/.ssh/id_ed25519.pub                    # la parte PÚBLICA: se la pasa al administrador (correo, USB…)
 │ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI… ana
 
-# ── 5b. SERVIDOR: carpeta de claves del usuario git (una sola vez) ──
-sudo -u git mkdir -p /home/git/.ssh                    # creada por git → git es el dueño
-sudo -u git touch /home/git/.ssh/authorized_keys       # una línea = una persona que puede entrar
-sudo chmod 700 /home/git/.ssh
-sudo chmod 600 /home/git/.ssh/authorized_keys
-ls -la /home/git/.ssh
-│ drwx------ 2 git git 4096 nov 21 10:00 .
-│ -rw------- 1 git git    0 nov 21 10:00 authorized_keys
+# ── 5b. SERVIDOR (como alumno): carpeta de claves (una sola vez) ──
+mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys   # una línea = una persona que puede entrar
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+ls -la ~/.ssh
+│ drwx------ 2 alumno alumno 4096 nov 21 10:00 .
+│ -rw------- 1 alumno alumno    0 nov 21 10:00 authorized_keys
 
 # ── 5c. SERVIDOR: dar acceso = añadir una línea ──
-cat ana.pub   | sudo -u git tee -a /home/git/.ssh/authorized_keys
-cat benat.pub | sudo -u git tee -a /home/git/.ssh/authorized_keys
-sudo cut -d' ' -f3 /home/git/.ssh/authorized_keys      # quién tiene acceso (el comentario)
+cat ana.pub   &gt;&gt; ~/.ssh/authorized_keys
+cat benat.pub &gt;&gt; ~/.ssh/authorized_keys
+cut -d' ' -f3 ~/.ssh/authorized_keys         # quién tiene acceso (el comentario)
 │ ana
 │ benat
 
-# ── 5d. SERVIDOR: cerrar la puerta a todo lo demás ──
-sudo usermod -s /usr/bin/git-shell git       # sin terminal: solo push, pull y clone
-sudo passwd -l git                           # contraseña bloqueada: solo entra quien tenga clave
+# ── 5d. SERVIDOR: SSH deja de aceptar contraseñas ──
+# ¡Antes, añade también tu propia clave o te quedarás fuera!
+echo "PasswordAuthentication no" | sudo tee /etc/ssh/sshd_config.d/00-sin-contrasena.conf
+sudo systemctl restart ssh
 
 # ── 5e. Comprobar desde el PC de ANA ──
 git push                                     # ya no pide contraseña
-ssh git@192.168.1.50                         # intento de terminal
-│ fatal: Interactive git shell is not enabled.
-│ hint: ~/git-shell-commands should exist and have read and execute access.
-│ Connection to 192.168.1.50 closed.
+ssh -o PubkeyAuthentication=no alumno@192.168.1.50   # forzar la contraseña
+│ alumno@192.168.1.50: Permission denied (publickey).
 
 # ── 5f. SERVIDOR: quitar el acceso a Beñat = borrar su línea ──
-sudo -u git sed -i '/ benat$/d' /home/git/.ssh/authorized_keys
-sudo cut -d' ' -f3 /home/git/.ssh/authorized_keys
+sed -i '/ benat$/d' ~/.ssh/authorized_keys
+cut -d' ' -f3 ~/.ssh/authorized_keys
 │ ana
 # PC de BEÑAT
 git pull
-│ git@192.168.1.50: Permission denied (publickey,password).
+│ alumno@192.168.1.50: Permission denied (publickey).
 │ fatal: Could not read from remote repository.</code></pre></div>
 <div class="tw"><table>
   <tr><th>Comando</th><th>Qué hace</th><th>Por qué</th></tr>
-  <tr><td><code>sudo -u git …</code></td><td>Ejecuta el comando como el usuario <code>git</code></td><td>Lo que crea es de <code>git</code> (sin <code>chown</code>). Sigue funcionando aunque <code>git</code> no tenga terminal</td></tr>
   <tr><td><code>chmod 700 .ssh</code></td><td><code>drwx------</code>: el dueño lee, escribe y entra (7 = 4+2+1); grupo y otros, nada (0)</td><td>Si otro usuario pudiera escribir ahí, podría colar su clave. SSH lo sabe e <b>ignora las claves</b> si los permisos son más abiertos</td></tr>
-  <tr><td><code>chmod 600 authorized_keys</code></td><td><code>-rw-------</code>: el dueño lee y escribe (6 = 4+2); el resto, nada</td><td>La lista de quién entra solo la toca <code>git</code></td></tr>
-  <tr><td><code>tee -a</code></td><td>Añade al final (<code>-a</code>) sin borrar lo que había</td><td>Sin <code>-a</code> se pierden las claves anteriores. Cada clave ocupa <b>una sola línea</b></td></tr>
-  <tr><td><code>usermod -s /usr/bin/git-shell git</code></td><td>Cambia la shell de <code>git</code> por <code>git-shell</code></td><td>Acepta <code>clone</code>, <code>push</code> y <code>pull</code>; rechaza cualquier terminal</td></tr>
-  <tr><td><code>passwd -l git</code></td><td>Bloquea la contraseña</td><td>La contraseña compartida deja de servir: el acceso depende solo de las claves</td></tr>
+  <tr><td><code>chmod 600 authorized_keys</code></td><td><code>-rw-------</code>: el dueño lee y escribe (6 = 4+2); el resto, nada</td><td>La lista de quién entra solo la toca <code>alumno</code></td></tr>
+  <tr><td><code>&gt;&gt;</code></td><td>Añade al final sin borrar lo que había</td><td>Con un solo <code>&gt;</code> se pierden las claves anteriores. Cada clave ocupa <b>una sola línea</b></td></tr>
+  <tr><td><code>PasswordAuthentication no</code></td><td>SSH ya no acepta contraseñas</td><td>La contraseña compartida deja de servir: solo entra quien tiene su clave en <code>authorized_keys</code>. El archivo empieza por <code>00-</code> para que se lea antes que los demás de <code>sshd_config.d</code></td></tr>
   <tr><td><code>sed -i '/ benat$/d'</code></td><td>Borra la línea que acaba en <code>benat</code></td><td>Quitar a alguien = borrar su línea. No hay que tocar a los demás</td></tr>
 </table></div>
-<p style="margin:.6em 0 0">Si no cuadran los permisos: <code>sudo tail /var/log/auth.log</code> muestra el motivo (<i>bad ownership or modes</i>).</p>
+<p style="margin:.6em 0 0">Con su clave, Ana y Beñat entran con terminal completa como <code>alumno</code>: vale para el aula. En un servidor real se crea un usuario <code>git</code> limitado a <code>git-shell</code>, como hacen GitHub y GitLab. Si no cuadran los permisos: <code>sudo tail /var/log/auth.log</code> muestra el motivo (<i>bad ownership or modes</i>).</p>
   </div>
   <div data-pane="lab" hidden>
 <div class="codewrap"><pre class="sh"><code>mkdir -p ~/practicas-git/equipo && cd ~/practicas-git/equipo
