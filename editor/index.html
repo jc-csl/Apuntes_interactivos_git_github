@@ -11,50 +11,54 @@
   <script src="apuntes-datos.js"></script>
   <style>
     :root {
-      --bg-app: #f8fafc;
+      --bg-app: #ffffff;
       --bg-surface: #ffffff;
-      --bg-toolbar: #f1f5f9;
-      --bg-hover: #e2e8f0;
-      --bg-active: #dbeafe;
-      --bg-code: #f1f5f9;
-      --bg-modal-overlay: rgba(15, 23, 42, 0.55);
-      --border-color: #cbd5e1;
-      --border-subtle: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-faint: #94a3b8;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --accent-text: #1e40af;
+      --bg-toolbar: #eef7fd;
+      --bg-hover: #e0f0fb;
+      --bg-active: #cfe6f5;
+      --bg-code: #eef7fd;
+      --bg-pre: #0b2742;
+      --pre-ink: #ffffff;
+      --bg-modal-overlay: rgba(11, 39, 66, 0.55);
+      --border-color: #cfe6f5;
+      --border-subtle: #e3f1fa;
+      --text-main: #0b2742;
+      --text-muted: #4b6680;
+      --text-faint: #8aa3b8;
+      --accent: #0769ad;
+      --accent-hover: #054a7a;
+      --accent-soft: #eef7fd;
+      --accent-text: #054a7a;
       --on-accent: #ffffff;
       --success: #16a34a;
       --warning: #d97706;
       --danger: #dc2626;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
       --shadow-lg: 0 18px 38px rgba(15, 23, 42, 0.22);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      --font-mono: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
 
     [data-theme="dark"] {
-      --bg-app: #0b1120;
-      --bg-surface: #0f172a;
-      --bg-toolbar: #1e293b;
-      --bg-hover: #334155;
-      --bg-active: #1e3a8a;
-      --bg-code: #1e293b;
-      --bg-modal-overlay: rgba(2, 6, 23, 0.75);
-      --border-color: #334155;
-      --border-subtle: #1e293b;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-faint: #64748b;
-      --accent: #3b82f6;
-      --accent-hover: #60a5fa;
-      --accent-soft: #172554;
-      --accent-text: #93c5fd;
-      --on-accent: #0b1120;
+      --bg-app: #071a2c;
+      --bg-surface: #0b2742;
+      --bg-toolbar: #10324f;
+      --bg-hover: #154063;
+      --bg-active: #1d4566;
+      --bg-code: #10324f;
+      --bg-pre: #041220;
+      --pre-ink: #e8f3fb;
+      --bg-modal-overlay: rgba(2, 10, 20, 0.75);
+      --border-color: #1d4566;
+      --border-subtle: #133a5a;
+      --text-main: #e8f3fb;
+      --text-muted: #9fbad0;
+      --text-faint: #6f8ca5;
+      --accent: #7acef4;
+      --accent-hover: #b6e4fa;
+      --accent-soft: #10324f;
+      --accent-text: #b6e4fa;
+      --on-accent: #0b2742;
       --success: #22c55e;
       --warning: #f59e0b;
       --danger: #ef4444;
@@ -392,30 +396,33 @@
       padding: 0.6em 1em;
       border-left: 4px solid var(--accent);
       background-color: var(--bg-toolbar);
-      color: var(--text-muted);
-      border-radius: 0 6px 6px 0;
+      color: var(--text-main);
+      line-height: 1.625;
+      border-radius: 0;
     }
 
     .preview-content code {
       font-family: var(--font-mono);
-      font-size: 0.88em;
+      font-size: 0.9em;
       background-color: var(--bg-code);
-      padding: 0.18em 0.42em;
+      color: var(--accent-text);
+      padding: 0.15em 0.4em;
       border-radius: 4px;
-      border: 1px solid var(--border-subtle);
     }
 
     .preview-content pre {
       margin: 1em 0;
       padding: 14px 16px;
-      background-color: var(--bg-code);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
+      background-color: var(--bg-pre);
+      color: var(--pre-ink);
+      border-radius: 6px;
       overflow-x: auto;
     }
 
     .preview-content pre code {
       background: transparent;
+      color: inherit;
+      display: block;  /* si no, el interlineado sale del <pre> (1.7) y no del código */
       border: none;
       padding: 0;
       font-size: 0.85em;
@@ -438,8 +445,32 @@
 
     .preview-content th {
       background-color: var(--bg-toolbar);
-      font-weight: 700;
+      font-weight: 600;
     }
+    .preview-content details {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.5em 1em;
+      margin: 1em 0;
+    }
+    .preview-content summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .preview-content details[open] > summary { margin-bottom: 0.6em; }
+
+    /* Índice de apuntes a la izquierda: visible en todos los modos, también en "Vista previa" */
+    .doc-index { flex: 0 0 300px; overflow-y: auto; border-right: 1px solid var(--border-color); background: var(--bg-surface); padding: 14px 10px 40px; font-size: 14.5px; }
+    .doc-index[hidden] { display: none; }
+    .doc-index h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin: 16px 8px 6px; }
+    .doc-index h4:first-child { margin-top: 0; }
+    .doc-index button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 4px; padding: 6px 8px; font: inherit; line-height: 1.375; color: var(--text-main); cursor: pointer; }
+    .doc-index button:hover { background: var(--bg-toolbar); }
+    .doc-index button[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+
+    /* Modo presentación: pantalla completa, solo el apunte, letra grande y soluciones abiertas */
+    body.present .topbar, body.present .format-bar, body.present .statusbar, body.present .pane-header, body.present .pane-editor { display: none; }
+    body.present .preview-content { max-width: 64em; font-size: clamp(18px, 0.6rem + 1vw, 30px); padding: 40px clamp(32px, 5vw, 96px) 110px; }
+    body.present .doc-index { font-size: clamp(14.5px, 0.4rem + 0.5vw, 19px); }
+    .present-ui { display: none; }
+    body.present .present-ui { display: flex; gap: 8px; position: fixed; right: 16px; bottom: 16px; z-index: 50; }
 
     .preview-content img {
       max-width: 100%;
@@ -861,6 +892,7 @@
     }
 
     @media (max-width: 768px) {
+      .doc-index { display: none; }
       .workspace {
         flex-direction: column;
       }
@@ -900,11 +932,13 @@
       </div>
 
       <div class="right-actions">
+        <button type="button" class="btn" id="btnToggleIndex" aria-pressed="true" title="Mostrar u ocultar el índice de apuntes">☰ Apuntes</button>
         <div class="view-switcher" role="group" aria-label="Modo de vista">
           <button type="button" data-view="split" class="active">Dividido</button>
           <button type="button" data-view="editor">Editor</button>
           <button type="button" data-view="preview">Vista previa</button>
         </div>
+        <button type="button" class="btn btn-primary" id="btnPresent" title="Pantalla completa, letra grande y soluciones abiertas (Esc para salir)">▶ Presentación</button>
         <button type="button" class="btn" id="btnCopyMd" title="Copiar código Markdown">Copiar MD</button>
         <button type="button" class="btn" id="btnCopyHtml" title="Copiar HTML renderizado">Copiar HTML</button>
         <button type="button" class="btn" id="btnResetDoc" title="Limpiar o restaurar ejemplo">Reiniciar</button>
@@ -949,6 +983,7 @@
 
     <!-- Workspace Dividido -->
     <main class="workspace mode-split" id="workspace">
+      <nav class="doc-index" id="docIndex" aria-label="Índice de apuntes"></nav>
       <section class="pane pane-editor">
         <div class="pane-header">
           <span>Markdown</span>
@@ -979,7 +1014,7 @@
           <span class="unsaved-dot" id="unsavedDot" title="Cambios sin descargar">•</span>
           <button type="button" class="unlink-btn" id="btnUnlinkFile" title="Desvincular archivo actual" style="display:none">✕</button>
         </div>
-        <span class="mode-badge" title="Versión del editor: si no coincide con la última, recarga con Ctrl+F5">v2026-11-20.8</span>
+        <span class="mode-badge" title="Versión del editor: si no coincide con la última, recarga con Ctrl+F5">v2026-12-04.1</span>
         <span id="autosaveStatus">Borrador guardado en navegador</span>
       </div>
 
@@ -1140,13 +1175,14 @@
     </div>
   </div>
 
+  <div class="present-ui"><button type="button" class="btn" id="btnPresentIndex">☰ Apuntes</button><button type="button" class="btn btn-primary" id="btnExitPresent">✕ Salir (Esc)</button></div>
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
       const STORAGE_KEY_CONTENT = 'md_editor_content_v3';
       const STORAGE_KEY_FILENAME = 'md_editor_filename_v3';
-      const STORAGE_KEY_THEME = 'md_editor_theme_v3';
+      const STORAGE_KEY_THEME = 'md_editor_theme_v4';  // v4: el claro pasa a ser el tema por defecto
 
       const DEFAULT_MARKDOWN = `# Bienvenido a tu Editor Markdown ✨
 
@@ -1270,7 +1306,7 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         }
       }
 
-      const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'dark';  // oscuro por defecto; el botón de tema lo cambia y se recuerda
+      const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'light';  // claro por defecto; el botón de tema lo cambia y se recuerda
       applyTheme(savedTheme);
 
       document.getElementById('btnToggleTheme').addEventListener('click', () => {
@@ -1584,6 +1620,8 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         return '';
       }
       function refreshDocNav() {
+        renderDocIndex();
+        if (document.body.classList.contains('present')) previewOutput.querySelectorAll('details').forEach(d => { d.open = true; });
         document.getElementById('docPath').textContent = docLabel(docBase);
         document.getElementById('docPath').title = docLabel(docBase);
         document.getElementById('btnDocBack').hidden = docHistory.length === 0;
@@ -1695,6 +1733,48 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         if (ok) previewPane.scrollTo({ top: prev.scroll || 0, behavior: 'instant' });
         refreshDocNav();
       });
+      // Índice de apuntes a la izquierda (todos los .md de apuntes-datos.js, agrupados)
+      function renderDocIndex() {
+        const nav = document.getElementById('docIndex');
+        if (!APUNTES) { nav.hidden = true; return; }
+        const cur = docBase && docBase.type === 'url' ? bundleKey(docBase.url) : null, used = new Set();
+        const groups = [['Inicio', k => /README\.md$/.test(k)], ['Resúmenes', k => /^apuntes\/GIT_/.test(k)], ['Ejercicios guiados', k => /^apuntes\/ejercicio_/.test(k)], ['Otros', () => true]];
+        nav.innerHTML = groups.map(([t, fn]) => {
+          const ks = bundleKeysSorted().filter(k => !used.has(k) && fn(k)); ks.forEach(k => used.add(k));
+          return ks.length ? `<h4>${t}</h4>` + ks.map(k => `<button type="button" data-key="${escapeHtml(k)}"${k === cur ? ' aria-current="page"' : ''} title="${escapeHtml(k)}">${escapeHtml(bundleTitle(k))}</button>`).join('') : '';
+        }).join('');
+        const on = nav.querySelector('[aria-current]'); if (on) on.scrollIntoView({ block: 'nearest' });
+      }
+      document.getElementById('docIndex').addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-key]');
+        if (!b || !leavingDocOk()) return;
+        await loadDocFromUrl(bundleUrl(b.dataset.key), null, !!docBase);
+      });
+      const STORAGE_KEY_INDEX = 'md_editor_index_v1';
+      function setIndexVisible(on) {
+        document.getElementById('docIndex').hidden = !on || !APUNTES;
+        document.getElementById('btnToggleIndex').setAttribute('aria-pressed', on);
+        localStorage.setItem(STORAGE_KEY_INDEX, on ? '1' : '0');
+      }
+      setIndexVisible(localStorage.getItem(STORAGE_KEY_INDEX) !== '0');
+      renderDocIndex();
+      const toggleIndex = () => setIndexVisible(document.getElementById('docIndex').hidden);
+      document.getElementById('btnToggleIndex').addEventListener('click', toggleIndex);
+      document.getElementById('btnPresentIndex').addEventListener('click', toggleIndex);
+
+      // Modo presentación (como en el laboratorio): pantalla completa, solo vista previa, letra grande, soluciones abiertas
+      function setPresent(on) {
+        document.body.classList.toggle('present', on);
+        if (on) {
+          previewOutput.querySelectorAll('details').forEach(d => { d.open = true; });
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      }
+      document.getElementById('btnPresent').addEventListener('click', () => setPresent(true));
+      document.getElementById('btnExitPresent').addEventListener('click', () => setPresent(false));
+      document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('present'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('present')) setPresent(false); });
+
       function detachDocBase() { docBase = null; docHistory.length = 0; refreshDocNav(); }
 
       // Apertura de archivo local (.md)
