@@ -14,7 +14,7 @@ Estás a mitad de una función y te piden un **arreglo urgente** en `main`. No q
 
 **Teoría de apoyo:** [12. Stash](GIT_Resumen_comandos_de_interes.md#12-stash-guardar-trabajo-a-medias)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Stash: trabajo a medias](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-stash)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Stash: trabajo a medias](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-stash)
 
 ---
 

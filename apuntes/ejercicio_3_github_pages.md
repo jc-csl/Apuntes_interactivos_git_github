@@ -14,7 +14,7 @@ Subir el editor (`index.html`) y el documento Markdown del [ejercicio 2](ejercic
 
 **Teoría de apoyo:** [3. Autenticación SSH](GIT_Resumen_comandos_de_interes.md#3-autenticación-ssh-con-github) · [5. Crear o clonar un repositorio](GIT_Resumen_comandos_de_interes.md#5-crear-o-clonar-un-repositorio) · [7. Ciclo diario](GIT_Resumen_comandos_de_interes.md#7-ciclo-diario-add-commit-push-pull)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Publicar con GitHub Pages](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-pages)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Publicar con GitHub Pages](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-pages)
 
 **Antes de empezar:** cuenta de GitHub y autenticación configurada (clave SSH o `gh auth login`).
 

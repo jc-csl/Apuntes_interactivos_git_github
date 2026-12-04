@@ -40,7 +40,7 @@ echo "contenido" > b.txt && git add . && git commit -m "asdfgh"
 ```
 
 **Objetivo:** el último commit se llama `Añade b.txt`, y no hay ningún commit más.
-**Pista:** [9. Deshacer cambios](GIT_Resumen_comandos_de_interes.md#9-deshacer-cambios-restore-reset-revert-amend) · 🧪 [Corregir el último commit](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-amend)
+**Pista:** [9. Deshacer cambios](GIT_Resumen_comandos_de_interes.md#9-deshacer-cambios-restore-reset-revert-amend) · 🧪 [Corregir el último commit](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-amend)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -62,7 +62,7 @@ git add index.html && git commit -m "Añade la web"
 ```
 
 **Objetivo:** `estilos.css` está dentro del commit "Añade la web" (comprueba con `git show --stat HEAD`), sin crear un commit nuevo.
-**Pista:** [21. Problemas frecuentes](GIT_Resumen_comandos_de_interes.md#21-problemas-frecuentes-qué-comando-uso) · 🧪 [Corregir el último commit](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-amend)
+**Pista:** [21. Problemas frecuentes](GIT_Resumen_comandos_de_interes.md#21-problemas-frecuentes-qué-comando-uso) · 🧪 [Corregir el último commit](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-amend)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -85,7 +85,7 @@ echo "nueva función" > funcion.txt && git add . && git commit -m "Añade funci�
 ```
 
 **Objetivo:** el commit "Añade función" está en `desarrollo` y **no** en `main`.
-**Pista:** [15.3 Cherry-pick](GIT_Resumen_comandos_de_interes.md#153-cherry-pick) · 🧪 [Commit en la rama equivocada](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-rama-equivocada)
+**Pista:** [15.3 Cherry-pick](GIT_Resumen_comandos_de_interes.md#153-cherry-pick) · 🧪 [Commit en la rama equivocada](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rama-equivocada)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -112,7 +112,7 @@ git branch -D idea
 ```
 
 **Objetivo:** vuelve a existir la rama `idea` con su commit "Idea genial".
-**Pista:** [15.4 Reflog](GIT_Resumen_comandos_de_interes.md#154-reflog-recuperar-commits-perdidos) · 🧪 [Eliminar ramas: -d y -D](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-borrar-ramas)
+**Pista:** [15.4 Reflog](GIT_Resumen_comandos_de_interes.md#154-reflog-recuperar-commits-perdidos) · 🧪 [Eliminar ramas: -d y -D](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-borrar-ramas)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -134,7 +134,7 @@ echo "PASSWORD=1234" > .env && git add . && git commit -m "Configuración"
 ```
 
 **Objetivo:** `.env` sigue en tu disco, Git ya no lo rastrea (`git ls-files` no lo muestra) y aunque lo modifiques no aparece en `git status`. Responde además: ¿qué más habría que hacer si este commit ya estuviera en GitHub?
-**Pista:** [13. .gitignore](GIT_Resumen_comandos_de_interes.md#13-gitignore-y-dejar-de-rastrear-archivos) · 🧪 [.gitignore y rm --cached](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-ignore)
+**Pista:** [13. .gitignore](GIT_Resumen_comandos_de_interes.md#13-gitignore-y-dejar-de-rastrear-archivos) · 🧪 [.gitignore y rm --cached](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-ignore)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -164,7 +164,7 @@ git merge otra
 ```
 
 **Objetivo:** sin resolver nada, deja el repositorio exactamente como estaba antes del `merge`.
-**Pista:** [10. Ramas y merge](GIT_Resumen_comandos_de_interes.md#10-ramas-y-merge) · 🧪 [Conflicto entre dos ramas](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-conf-ramas)
+**Pista:** [10. Ramas y merge](GIT_Resumen_comandos_de_interes.md#10-ramas-y-merge) · 🧪 [Conflicto entre dos ramas](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-ramas)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -189,7 +189,7 @@ echo "envío: gratis" >> tienda.txt && git commit -am "Añade envío"
 
 Imagina que todo esto ya está en GitHub y tus compañeros lo tienen.
 **Objetivo:** `tienda.txt` ya no tiene la línea del descuento, **sin borrar ningún commit** del historial.
-**Pista:** [9. Deshacer cambios](GIT_Resumen_comandos_de_interes.md#9-deshacer-cambios-restore-reset-revert-amend) (¡puede haber conflicto!) · 🧪 [Revertir un commit antiguo](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-revertold)
+**Pista:** [9. Deshacer cambios](GIT_Resumen_comandos_de_interes.md#9-deshacer-cambios-restore-reset-revert-amend) (¡puede haber conflicto!) · 🧪 [Revertir un commit antiguo](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-revertold)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -215,7 +215,7 @@ echo "x" > x.txt && git add . && git commit -m "Inicio"
 ```
 
 **Objetivo:** la rama se llama `main` y conserva el commit.
-**Pista:** [10. Ramas y merge](GIT_Resumen_comandos_de_interes.md#10-ramas-y-merge) · 🧪 [Copiar un proyecto ajeno](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-copiar)
+**Pista:** [10. Ramas y merge](GIT_Resumen_comandos_de_interes.md#10-ramas-y-merge) · 🧪 [Copiar un proyecto ajeno](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-copiar)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -238,7 +238,7 @@ echo "línea 4" >> informe.txt && git commit -am "Amplía el informe"
 ```
 
 **Objetivo:** averigua con un comando **qué commit** introdujo "MAL" en la línea 2.
-**Pista:** [8. Inspeccionar](GIT_Resumen_comandos_de_interes.md#8-inspeccionar-status-log-diff) · 🧪 [Consultar el historial](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-historial)
+**Pista:** [8. Inspeccionar](GIT_Resumen_comandos_de_interes.md#8-inspeccionar-status-log-diff) · 🧪 [Consultar el historial](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-historial)
 
 <details>
 <summary><b>Solución</b></summary>
@@ -259,7 +259,7 @@ git remote add origin https://github.com/usuario/proyecto.git
 ```
 
 **Objetivo:** `git remote -v` muestra la URL SSH equivalente, sin borrar ni volver a crear el remoto.
-**Pista:** [ejercicio 10](ejercicio_10_ssh_github_https_vs_ssh.md) · 🧪 [HTTPS con token y set-url](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-https)
+**Pista:** [ejercicio 10](ejercicio_10_ssh_github_https_vs_ssh.md) · 🧪 [HTTPS con token y set-url](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-https)
 
 <details>
 <summary><b>Solución</b></summary>

@@ -2,9 +2,9 @@
 
 Este editor funciona tanto en **local (`file:///`)** como publicado en **GitHub Pages**, con vista dividida en tiempo real, rutas relativas por defecto para imágenes e índice navegable.
 
-Publicado en: https://jc-csl.github.io/git-github-practico/editor/
+Publicado en: https://jc-csl.github.io/Apuntes_interactivos_git_github/editor/
 
-Forma parte del repositorio [git-github-practico](../README.md): 📚 [apuntes de Git y GitHub](../apuntes/README.md) · 🧪 [laboratorio de ejercicios](../laboratorio/).
+Forma parte del repositorio [Apuntes_interactivos_git_github](../README.md): 📚 [apuntes de Git y GitHub](../apuntes/README.md) · 🧪 [laboratorio de ejercicios](../laboratorio/).
 
 
 ## Leer los apuntes y tus archivos Markdown

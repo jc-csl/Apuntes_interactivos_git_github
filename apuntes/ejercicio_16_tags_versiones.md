@@ -14,7 +14,7 @@ Marcar con una **etiqueta** los commits que son versiones entregables (`v1.0`, `
 
 **Teoría de apoyo:** [14. Etiquetas (tags) y versiones](GIT_Resumen_comandos_de_interes.md#14-etiquetas-tags-y-versiones)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Etiquetar versiones](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-tags)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Etiquetar versiones](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-tags)
 
 ---
 

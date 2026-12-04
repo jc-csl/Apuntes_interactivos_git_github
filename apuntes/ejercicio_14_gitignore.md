@@ -14,7 +14,7 @@ Evitar que lleguen al repositorio archivos que **no deben subirse**: contraseña
 
 **Teoría de apoyo:** [13. .gitignore y dejar de rastrear archivos](GIT_Resumen_comandos_de_interes.md#13-gitignore-y-dejar-de-rastrear-archivos)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [.gitignore y rm --cached](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-ignore)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [.gitignore y rm --cached](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-ignore)
 
 ---
 

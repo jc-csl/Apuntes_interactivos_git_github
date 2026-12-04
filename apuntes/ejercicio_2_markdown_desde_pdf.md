@@ -16,7 +16,7 @@ Aprender la sintaxis de Markdown **reconstruyendo un documento ya maquetado**: m
 
 **Herramienta:** el editor Markdown de vista dividida (`index.html` en la raíz de este repositorio) o VS Code con la vista previa (`Ctrl + Shift + V`).
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [README.md en Markdown](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-readme). Allí escribes un `README.md` en la terminal y el laboratorio comprueba cada elemento de Markdown.
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [README.md en Markdown](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-readme). Allí escribes un `README.md` en la terminal y el laboratorio comprueba cada elemento de Markdown.
 
 **Entrega:** una carpeta con `README.md` y `img/logo-centro-san-luis.jpg` (la imagen está en la carpeta [`imagenes`](../imagenes/) del repositorio). En el [ejercicio 3](ejercicio_3_github_pages.md) la publicarás en GitHub Pages.
 

@@ -1,79 +1,75 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Git y GitHub en la práctica</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Misma familia visual que los apuntes de Quantum Annealing: navy + cobre (acento) + verde = correcto, rojo = destructivo.
-   Cada ejercicio es una "diapositiva": situación → tareas → solución desplegable con comandos y salida esperada. */
+/* Estilo de apuntes técnicos (fondo blanco, azul #0769ad, código en azul marino, fuentes del sistema):
+   verde = correcto, rojo = destructivo. Cada ejercicio: situación → tareas → solución en una terminal con pestañas. */
 :root{
-  --bg:#f3f5fa; --surface:#ffffff; --surface-2:#eef1f8; --ink:#171c2c; --muted:#596079; --line:#dbe0ec;
-  --accent:#b25f25; --accent-soft:#f6e6d9; --on-accent:#fff; --indigo:#3c4fc4; --indigo-soft:#e5e8fb;
+  --bg:#ffffff; --surface:#ffffff; --surface-2:#eef7fd; --ink:#0b2742; --muted:#4b6680; --line:#cfe6f5;
+  --accent:#0769ad; --accent-soft:#eef7fd; --on-accent:#fff; --indigo:#0769ad; --indigo-soft:#eef7fd; --accent-dk:#054a7a;
   --ok:#0b8763; --ok-soft:#dcf3ea; --bad:#cc3434; --bad-soft:#fbe3e3; --warn:#a06600; --warn-soft:#fbf0d9;
-  --code-bg:#121729; --code-ink:#e3e7f5;
-  --f-display:"Archivo","Segoe UI",system-ui,sans-serif; --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-  --r:12px; color-scheme:light;
+  --code-bg:#0b2742; --code-ink:#ffffff;
+  --f-display:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans",Arial,sans-serif; --f-body:var(--f-display);
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  --r:6px; color-scheme:light;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0d111d; --surface:#151a2b; --surface-2:#1c2236; --ink:#e7eaf4; --muted:#a2a9c2; --line:#2b3250;
-  --accent:#e58d52; --accent-soft:#3a2617; --on-accent:#0d111d; --indigo:#93a0ff; --indigo-soft:#232a4f;
-  --ok:#3dcc9c; --ok-soft:#123327; --bad:#ff7070; --bad-soft:#3a1a1d; --warn:#f0b443; --warn-soft:#382a10;
-  --code-bg:#0a0d17; --code-ink:#e3e7f5; color-scheme:dark; }}
 :root[data-theme="dark"]{
-  --bg:#0d111d; --surface:#151a2b; --surface-2:#1c2236; --ink:#e7eaf4; --muted:#a2a9c2; --line:#2b3250;
-  --accent:#e58d52; --accent-soft:#3a2617; --on-accent:#0d111d; --indigo:#93a0ff; --indigo-soft:#232a4f;
+  --bg:#071a2c; --surface:#0b2742; --surface-2:#10324f; --ink:#e8f3fb; --muted:#9fbad0; --line:#1d4566;
+  --accent:#7acef4; --accent-soft:#10324f; --on-accent:#0b2742; --indigo:#7acef4; --indigo-soft:#133a5a; --accent-dk:#b6e4fa;
   --ok:#3dcc9c; --ok-soft:#123327; --bad:#ff7070; --bad-soft:#3a1a1d; --warn:#f0b443; --warn-soft:#382a10;
-  --code-bg:#0a0d17; --code-ink:#e3e7f5; color-scheme:dark; }
+  --code-bg:#041220; --code-ink:#e8f3fb; color-scheme:dark; }
 
 *{box-sizing:border-box}
 html,body{margin:0}
 html{font-size:clamp(16px,9px + .5vw,19px)}  /* proyección: todo lo medido en rem crece en pantallas anchas */
 body{background:var(--bg);color:var(--ink);font:400 1.0625rem/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0 0 .5em}
-h2{font-size:1.75rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.75rem;font-weight:700;color:var(--ink)}
 h3{font-size:1.15rem;font-weight:700}
 p{margin:0 0 .8em}
 a{color:var(--indigo)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
 code,kbd{font-family:var(--f-mono);font-size:.88em}
-:not(pre)>code{background:var(--surface-2);padding:.1em .35em;border-radius:5px;white-space:nowrap}
+:not(pre)>code{background:var(--surface-2);color:var(--accent-dk);padding:.1em .35em;border-radius:4px;font-size:.9em;white-space:nowrap}
 kbd{border:1px solid var(--line);border-bottom-width:2px;padding:0 .35em;border-radius:5px;background:var(--surface)}
 img{max-width:100%;height:auto;display:block}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:.45em .7em;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-family:var(--f-display);font-weight:700;font-size:.92em;background:var(--surface-2)}
+th{font-family:var(--f-display);font-weight:600;font-size:.92em;background:var(--surface-2)}
+caption{background:var(--accent);color:var(--on-accent);font-weight:600;padding:.4em .7em;text-align:left}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .tw table th:first-child,.tw table td:first-child{padding-left:.9em}
 .tw td code{white-space:normal}
 .cmd td:first-child{min-width:230px}
 
 /* ── estructura ───────────────────────────────── */
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{font-family:var(--f-display);font-weight:800;font-size:1.02rem;white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--surface);min-height:3.5rem;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--f-mono);font-weight:700;font-size:1.02rem;white-space:nowrap;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--accent)}
 .brand svg{flex:none}
 .topbar .sp{flex:1}
-.btn{font:600 .95rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.45em .9em;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:.45em;text-decoration:none}
-.btn:hover{border-color:var(--accent)}
+.btn{font:600 .95rem var(--f-body);border:1px solid var(--accent);background:var(--surface);color:var(--accent);padding:.4em .85em;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:.45em;text-decoration:none}
+.btn:hover{background:var(--surface-2)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-dk);border-color:var(--accent-dk)}
 .btn.small{font-size:.85rem;padding:.3em .7em}
-.btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr)}
-.sidebar{position:sticky;top:3.6rem;height:calc(100vh - 3.6rem);overflow:auto;padding:18px 14px 40px 20px;border-right:1px solid var(--line);font-size:.92rem}
+.sidebar{position:sticky;top:3.5rem;height:calc(100vh - 3.5rem);overflow:auto;padding:18px 14px 40px 20px;border-right:1px solid var(--line);font-size:.92rem}
 .sidebar ol{list-style:none;margin:0;padding:0}
 .sidebar .u{margin-bottom:10px}
-.sidebar .u>a{display:flex;gap:8px;font-family:var(--f-display);font-weight:700;color:var(--ink);text-decoration:none;padding:4px 6px;border-radius:8px}
+.sidebar .u>a{display:flex;gap:8px;font-family:var(--f-display);font-weight:700;color:var(--ink);text-decoration:none;padding:6px 8px;border-radius:4px}
 .sidebar .u>a .n{color:var(--accent);min-width:1.4em}
-.sidebar .u ol a{display:block;color:var(--muted);text-decoration:none;padding:2px 6px 2px 2.3em;border-radius:6px;line-height:1.35}
-.sidebar a:hover,.sidebar a.on{background:var(--surface-2);color:var(--ink)}
+.sidebar .u ol a{display:block;color:var(--muted);text-decoration:none;padding:4px 6px 4px 2.3em;border-radius:4px;line-height:1.375}
+.sidebar a:hover{background:var(--surface-2);color:var(--ink)}
+.sidebar a.on,.sidebar .u ol a.on,.sidebar a.on .n{background:var(--accent);color:var(--on-accent)}
 main{padding:24px clamp(16px,3vw,48px) 80px;min-width:0;overflow-x:hidden}
 
 /* ── diapositivas ─────────────────────────────── */
-.slide{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,40px);margin:0 auto 22px;max-width:74rem;scroll-margin-top:72px;position:relative}
-.slide .kicker{font:700 .98em var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:.4em;display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+.slide{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:clamp(20px,3vw,40px);margin:0 auto 22px;max-width:74rem;scroll-margin-top:72px;position:relative}
+.slide .kicker{font:700 .8rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:.4em;display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
 .slide .lead{font-size:1.12em;color:var(--muted);max-width:70ch}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,36px);align-items:start}
 .cols.wide-l{grid-template-columns:1.35fr 1fr}
@@ -88,7 +84,7 @@ main{padding:24px clamp(16px,3vw,48px) 80px;min-width:0;overflow-x:hidden}
 .card{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--surface)}
 .card h3,.card h4{margin-bottom:.35em}
 .card.tint{background:var(--surface-2);border-color:transparent}
-.callout{border-left:5px solid var(--indigo);background:var(--indigo-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 16px;margin:.6em 0}
+.callout{border-left:4px solid var(--indigo);background:var(--indigo-soft);border-radius:0;padding:.75rem 1rem;margin:.6em 0;line-height:1.625}
 .callout.warn{border-color:var(--warn);background:var(--warn-soft)}
 .callout.bad{border-color:var(--bad);background:var(--bad-soft)}
 .callout.ok{border-color:var(--ok);background:var(--ok-soft)}
@@ -98,22 +94,23 @@ main{padding:24px clamp(16px,3vw,48px) 80px;min-width:0;overflow-x:hidden}
 .pill{display:inline-block;padding:.08em .6em;border-radius:999px;font:700 .72rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
 .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.ind{background:var(--indigo-soft);color:var(--indigo)}
 .unit-cover{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,48px);align-items:center;background:linear-gradient(135deg,var(--surface) 55%,var(--accent-soft))}
-.unit-cover .num{font:800 clamp(5rem,12vw,9rem)/0.9 var(--f-display);color:var(--accent);letter-spacing:-.04em}
+.unit-cover .num{font:700 clamp(5rem,12vw,9rem)/0.9 var(--f-display);color:var(--accent);letter-spacing:-.04em}
 .unit-cover h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}
 .unit-cover ul{margin:.3em 0 0;padding-left:1.1em;color:var(--muted)}
-details{border:1px solid var(--line);border-radius:10px;padding:.5em .9em;margin:.5em 0;background:var(--surface)}
+details{border:1px solid var(--line);border-radius:6px;padding:.5em .9em;margin:.5em 0;background:var(--surface)}
 details summary{cursor:pointer;font-weight:700;color:var(--indigo)}
 details[open] summary{margin-bottom:.4em}
 
 /* ── ejercicios ───────────────────────────────── */
 .ex h2{margin-bottom:.35em}
-.ex .sit{font-size:1.05em}
+.ex .sit{font-size:1.05em;line-height:1.625;border-left:4px solid var(--accent);background:var(--surface-2);padding:.75rem 1rem;margin:0 0 1em}
+.ex .sit>b:first-child{display:block;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:.2em}
 .ex .goal{margin:0;padding-left:1.25em}
 .ex .goal li{margin:.25em 0}
 .cmds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:.6em}
 .cmds>span{font:700 .75rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:2px}
-.cmds code{background:var(--indigo-soft);color:var(--indigo);font-weight:600}
-details.sol{border:2px solid var(--ok-soft);background:var(--surface);padding:.6em 1em;margin-top:1em}
+.cmds code{background:var(--surface);border:1px solid var(--line);color:var(--accent-dk);font-weight:600}
+details.sol{border:1px solid var(--line);background:var(--surface);padding:.6em 1em;margin-top:1em}
 details.sol>summary{color:var(--ok);font-family:var(--f-display);font-size:1rem;list-style:none;display:flex;align-items:center;gap:.5em}
 details.sol>summary::-webkit-details-marker{display:none}
 details.sol>summary::before{content:"▸";transition:transform .15s}
@@ -127,9 +124,9 @@ details.sol>summary .hint{font:400 .85rem var(--f-body);color:var(--muted)}
 pre{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);padding:14px 16px;overflow-x:auto;font:400 .86rem/1.55 var(--f-mono);margin:.5em 0;position:relative}
 details.sol pre{font-size:clamp(.95rem,.55rem + .55vw,1.2rem)}  /* proyección en aula: crece con la pantalla */
 pre .ln{display:block}
-pre .c{color:#8a93b8;font-style:italic}
-pre .g{color:#ff9e64;font-weight:600}
-pre .o{display:block;color:#a9b4d6;background:rgba(255,255,255,.04);border-left:3px solid #3c4a7a;padding-left:10px;margin-left:-6px}
+pre .c{color:#8fb0cc;font-style:italic}
+pre .g{color:#7acef4;font-weight:600}
+pre .o{display:block;color:#b7d3ea;background:rgba(255,255,255,.04);border-left:3px solid #1d5a8a;padding-left:10px;margin-left:-6px}
 pre .o.cf{color:#ffb86b}
 pre .cf{color:#ffb86b;font-weight:600}
 pre .add{color:#9ece6a} pre .del{color:#ff7a90}
@@ -137,21 +134,32 @@ pre.txt{background:var(--surface-2);color:var(--ink);border:1px solid var(--line
 pre.txt .cf{color:var(--bad)}
 .codewrap{position:relative}
 .codewrap .copy{position:absolute;top:8px;right:8px;z-index:2;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
+/* terminal con pestañas: barra clara (puntos + pestañas + Copiar) y cuerpo azul marino */
+.terminal{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:.6em 0;background:var(--code-bg)}
+.terminal-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface-2);border-bottom:1px solid var(--line);padding:6px 10px}
+.terminal-dots{display:flex;gap:6px;flex:none} .terminal-dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57} .terminal-dots i+i{background:#febc2e} .terminal-dots i+i+i{background:#28c840}
+.terminal-tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.terminal-tabs button{font:500 .85rem var(--f-body);border:0;background:transparent;color:var(--ink);padding:.3em .75em;border-radius:4px;cursor:pointer;white-space:nowrap}
+.terminal-tabs button:hover{background:var(--surface)}
+.terminal-tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.terminal pre{margin:0;border-radius:0}
+.terminal .copy{position:static;margin-left:auto;background:var(--surface);color:var(--accent);border-color:var(--accent)}
 .legend-code{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted);margin:.3em 0}
 .legend-code span{display:inline-flex;align-items:center;gap:6px}
 .legend-code i{display:inline-block;width:14px;height:14px;border-radius:3px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:.4em 0}
-.tabs button{font:600 .88rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:.3em .8em;border-radius:8px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:.4em 0;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.tabs button{font:500 .88rem var(--f-body);border:0;background:transparent;color:var(--ink);padding:.3em .8em;border-radius:4px;cursor:pointer}
+.tabs button:hover{background:var(--surface)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
 
 /* portada */
-.hero{max-width:74rem;margin:0 auto 22px;border-radius:22px;padding:clamp(24px,5vw,56px);background:radial-gradient(1200px 400px at 100% 0%,rgba(229,141,82,.35),transparent 60%),linear-gradient(160deg,#0f1530,#1b2350 60%,#2a1d2a);color:#eef0fa;position:relative;overflow:hidden}
-.hero h1{font-size:clamp(2.1rem,4.8vw,3.7rem);font-weight:800;letter-spacing:-.02em;max-width:17ch}
+.hero{max-width:74rem;margin:0 auto 22px;border-radius:22px;padding:clamp(24px,5vw,56px);background:radial-gradient(1200px 400px at 100% 0%,rgba(122,206,244,.3),transparent 60%),linear-gradient(160deg,#0b2742,#054a7a 60%,#0769ad);color:#eef7fd;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.1rem,4.8vw,3.7rem);font-weight:700;letter-spacing:-.02em;max-width:17ch}
 .hero .sub{font-size:1.2em;color:#c7cbe4;max-width:58ch}
 .hero .meta{font-size:.95rem;color:#aab0d6;margin-top:1.2em}
 .hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.4em}
-.hero .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
-.hero .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hero .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35)}
+.hero .btn.primary{background:#fff;border-color:#fff;color:#0769ad}
 .hero canvas{position:absolute;right:-30px;top:-10px;width:min(540px,60%);height:auto;opacity:.5;pointer-events:none}
 .hero .inner{position:relative;z-index:1}
 .logos-main{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:1.4em}
@@ -163,7 +171,7 @@ pre.txt .cf{color:var(--bad)}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-top:6px}
 .units a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--surface)}
 .units a:hover{border-color:var(--accent)}
-.units b{display:block;font:800 1.6rem var(--f-display);color:var(--accent)}
+.units b{display:block;font:700 1.6rem var(--f-display);color:var(--accent)}
 .units span{font-weight:700;font-family:var(--f-display)}
 .units small{display:block;color:var(--muted);margin-top:.2em}
 .exindex{columns:3 260px;column-gap:22px;font-size:.93rem}
@@ -279,12 +287,13 @@ body.lab-on{overflow:hidden}
 .lab-tw{display:flex;flex-direction:column;min-height:0;padding:12px;gap:8px;position:relative}
 .lab-note{font-size:.92rem;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px}
 .lab-note:empty{display:none}
-.lab-term{flex:1;min-height:0;overflow:auto;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;font:400 clamp(1rem,.6rem + .6vw,1.3rem)/1.5 var(--f-mono);cursor:text}
+.lab-tw .terminal{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
+.lab-term{flex:1;min-height:0;overflow:auto;background:var(--code-bg);color:var(--code-ink);border-radius:0;padding:14px 16px;font:400 clamp(1rem,.6rem + .6vw,1.3rem)/1.5 var(--f-mono);cursor:text}
 .lab-term:focus-within{outline:3px solid var(--accent);outline-offset:-3px}  /* el input no dibuja foco: lo marca la terminal entera */
 #labOut{white-space:pre-wrap;word-break:break-word}
 .lab-in{display:flex;align-items:baseline}
 .lab-in input{flex:1;background:transparent;border:0;color:inherit;font:inherit;outline:none;padding:0;min-width:4em}
-.lab-term .ps{color:#9ece6a} .lab-term .ps b{color:#7aa2f7;font-weight:400} .lab-term .br{color:#ff9e64}
+.lab-term .ps{color:#9ece6a} .lab-term .ps b{color:#7acef4;font-weight:400} .lab-term .br{color:#ff9e64}
 .lab-term .e,.lab-term .del,.lab-term .rd{color:#ff7a90} .lab-term .m{color:#8a93b8} .lab-term .y{color:#e0af68} .lab-term .dc,.lab-term .hk{color:#7dcfff}
 .lab-term .add,.lab-term .ok{color:#9ece6a} .lab-term .b{font-weight:600} .lab-term .gr{color:#bb9af7}
 .lab-ed{position:absolute;inset:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:10px;z-index:2}
@@ -642,7 +651,7 @@ git status
       <tr><td>Enlace / imagen</td><td><code>[texto](url)</code> · <code>![alt](img/x.png)</code></td></tr>
     </table></div>
   </div>
-  <div class="callout copper" style="margin-top:1em"><b>Practica también con vista previa:</b> abre el <a href="../editor/index.html">editor Markdown</a> (escribes a la izquierda y ves el resultado a la derecha) y haz el <a href="https://github.com/jc-csl/git-github-practico/blob/main/apuntes/ejercicio_2_markdown_desde_pdf.md">ejercicio 2 de los apuntes</a>: reproducir en Markdown un documento PDF.</div>
+  <div class="callout copper" style="margin-top:1em"><b>Practica también con vista previa:</b> abre el <a href="../editor/index.html">editor Markdown</a> (escribes a la izquierda y ves el resultado a la derecha) y haz el <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github/blob/main/apuntes/ejercicio_2_markdown_desde_pdf.md">ejercicio 2 de los apuntes</a>: reproducir en Markdown un documento PDF.</div>
   <details class="sol"><summary>Solución</summary>
 <div class="codewrap"><pre class="sh"><code>git status -s                                # situación inicial: limpia
 nano README.md                               # escribe el contenido de abajo, Ctrl+O y Ctrl+X
@@ -940,7 +949,7 @@ git push                                           # ahora usa la clave SSH</cod
         <tr><td>Al terminar la sesión</td><td><code>bash guardar-config.sh</code></td></tr>
       </table></div>
       <div class="callout bad"><b>⚠️ <code>D:/git_backup/.ssh</code> contiene tu clave privada.</b> Nunca la metas en un repositorio. La sesión de <code>gh</code> no se guarda así: repite <code>gh auth login</code>.</div>
-      <div class="callout">En Git Bash, <code>D:/git_backup</code> y <code>/d/git_backup</code> son la misma carpeta. Los scripts están en <a href="https://github.com/jc-csl/git-github-practico/blob/main/apuntes/recursos/scripts/guardar-config.sh">apuntes/recursos/scripts</a>.</div>
+      <div class="callout">En Git Bash, <code>D:/git_backup</code> y <code>/d/git_backup</code> son la misma carpeta. Los scripts están en <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github/blob/main/apuntes/recursos/scripts/guardar-config.sh">apuntes/recursos/scripts</a>.</div>
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
@@ -3082,7 +3091,7 @@ git config --global core.autocrlf input      # (Linux/WSL) convierte a LF al hac
       <p><b>Git y GitHub en la práctica: ejercicios por situaciones.</b> Cloud, IoT and Quantum Computing · CFGS ASIR · Centro San Luis.</p>
       <p>Autor: <b>Juan Carlos San Román</b>.</p>
       <p>Basado en los apuntes del profesorado "GIT. Resumen de comandos de interés" y "Git, GitHub. Resumen de comandos" (taller). Todos los escenarios se han ejecutado con Git 2.43 en Linux para comprobar comandos y salidas.</p>
-      <p>Forma parte del repositorio <a href="https://github.com/jc-csl/git-github-practico">git-github-practico</a>, junto con los <a href="https://github.com/jc-csl/git-github-practico/blob/main/apuntes/README.md">apuntes en Markdown</a> (chuleta, 17 ejercicios guiados con soluciones y retos) y el <a href="../editor/index.html">editor Markdown</a>.</p>
+      <p>Forma parte del repositorio <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github">Apuntes_interactivos_git_github</a>, junto con los <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github/blob/main/apuntes/README.md">apuntes en Markdown</a> (chuleta, 17 ejercicios guiados con soluciones y retos) y el <a href="../editor/index.html">editor Markdown</a>.</p>
       <p>Para saber más: <a href="https://git-scm.com/book/es/v2">Pro Git en español</a> · <a href="https://docs.github.com/es">Documentación de GitHub</a> · <a href="https://learngitbranching.js.org/?locale=es_ES">Learn Git Branching</a> (simulador de ramas).</p>
     </div>
     <div class="stack">
@@ -3148,6 +3157,24 @@ if('IntersectionObserver' in window){
   slides.forEach(s=>io.observe(s));
 }
 
+/* ── ventana de terminal: cada "# ── título ──" de un bloque bash abre una pestaña (máquina o paso) ── */
+const SEC=/^# ── (.+?) ──\s*$/;
+$$('.codewrap').forEach(w=>{ const code=w.querySelector('pre.sh code'); if(!code) return;
+  const parts=[];
+  code.textContent.replace(/^\n/,'').split('\n').forEach(l=>{ const m=l.match(SEC); if(m||!parts.length) parts.push({t:m?m[1]:'',l:[]}); parts[parts.length-1].l.push(l); });
+  if(parts.length>1&&!parts[0].l.join('').trim()) parts.shift();  // nada antes del primer título
+  const lab=p=>p.t?p.t.split(/:| \(/)[0]:(parts.length>1?'Inicio':'bash');
+  w.classList.add('terminal');
+  w.innerHTML=`<div class="terminal-bar"><span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="terminal-tabs" role="tablist" aria-label="Pestañas de la terminal">${
+    parts.map((p,i)=>`<button type="button" role="tab" aria-selected="${!i}" tabindex="${i?-1:0}" title="${esc(p.t||'Terminal')}">${esc(lab(p))}</button>`).join('')}</div></div>${
+    parts.map((p,i)=>`<div role="tabpanel"${i?' hidden':''}><pre class="sh"><code>${esc(p.l.join('\n').replace(/\n+$/,''))}</code></pre></div>`).join('')}`;
+});
+// delegado en document: lab.js clona las soluciones (los clones no conservan listeners)
+document.addEventListener('click',e=>{ const b=e.target.closest('.terminal-tabs [role=tab]'); if(!b) return;
+  const tabs=[...b.parentElement.children], i=tabs.indexOf(b);
+  tabs.forEach((x,j)=>{ x.setAttribute('aria-selected',j===i); x.tabIndex=j===i?0:-1; });
+  b.closest('.terminal').querySelectorAll(':scope > [role=tabpanel]').forEach((p,j)=>p.hidden=j!==i); });
+
 /* ── código: comando / # comentario / │ salida ── */
 const CF=/^(<{7}|={7}|>{7})/;
 $$('pre.sh code').forEach(c=>{
@@ -3162,10 +3189,10 @@ $$('pre.sh code').forEach(c=>{
 });
 $$('pre.txt code').forEach(c=>{ c.innerHTML=c.textContent.replace(/^\n/,'').split('\n').map(l=>CF.test(l)?`<span class="cf">${esc(l)}</span>`:/^#/.test(l)?`<span class="c">${esc(l)}</span>`:esc(l)).join('\n'); });
 $$('.codewrap').forEach(w=>{ const b=document.createElement('button'); b.type='button'; b.className='btn small copy'; b.textContent='Copiar';
-  b.addEventListener('click',async()=>{ const raw=w.querySelector('code').dataset.raw||w.querySelector('code').textContent;
+  b.addEventListener('click',async()=>{ const c=w.querySelector('[role=tabpanel]:not([hidden]) code')||w.querySelector('code'), raw=c.dataset.raw||c.textContent;
     const txt=raw.split('\n').filter(l=>!/^│/.test(l)).join('\n').trim();
     try{ await navigator.clipboard.writeText(txt); b.textContent='Copiado ✓'; }catch(e){ b.textContent='Selecciona y copia'; } setTimeout(()=>b.textContent='Copiar',1600); });
-  w.prepend(b); });
+  const bar=w.querySelector('.terminal-bar'); bar?bar.append(b):w.prepend(b); });
 $$('[data-tabgroup]').forEach(g=>{ const btns=[...g.querySelectorAll('button')]; const panes=[...g.parentElement.querySelectorAll(':scope > [data-pane]')];
   btns.forEach(b=>b.addEventListener('click',()=>{ btns.forEach(x=>x.setAttribute('aria-selected',x===b)); panes.forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab); })); });
 

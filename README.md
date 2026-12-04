@@ -10,23 +10,23 @@ Un único repositorio práctico para aprender Git y GitHub, con tres partes inde
 
 | Parte | Qué es | Abrir |
 |---|---|---|
-| 🧪 [laboratorio/](laboratorio/) | Web de **50 ejercicios por situaciones** en 12 unidades, con **terminal Git simulada** en el navegador, botón *Comprobar* y **soluciones** con la salida esperada. Modo presentación para el aula. | [Web](https://jc-csl.github.io/git-github-practico/laboratorio/) |
+| 🧪 [laboratorio/](laboratorio/) | Web de **50 ejercicios por situaciones** en 12 unidades, con **terminal Git simulada** en el navegador, botón *Comprobar* y **soluciones** con la salida esperada. Modo presentación para el aula. | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) |
 | 📚 [apuntes/](apuntes/README.md) | **Apuntes en Markdown**: chuleta de bolsillo, resumen completo de comandos, **17 ejercicios guiados** para la terminal real con soluciones desplegables, y retos finales. Cada ejercicio enlaza con su laboratorio. | [Itinerario](apuntes/README.md) |
-| ✎ [editor/](editor/) | **Editor Markdown** de vista dividida para escribir apuntes y README (abrir y descargar `.md`, imágenes relativas, tablas, índice). | [Web](https://jc-csl.github.io/git-github-practico/editor/) |
+| ✎ [editor/](editor/) | **Editor Markdown** de vista dividida para escribir apuntes y README (abrir y descargar `.md`, imágenes relativas, tablas, índice). | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/editor/) |
 
-Portada publicada: **<https://jc-csl.github.io/git-github-practico/>**
+Portada publicada: **<https://jc-csl.github.io/Apuntes_interactivos_git_github/>**
 
 ## Cómo estudiar cada tema
 
 1. **Teoría:** la sección correspondiente de la [chuleta](apuntes/GIT_acciones_habituales.md) o del [resumen completo](apuntes/GIT_Resumen_comandos_de_interes.md).
-2. **Práctica sin riesgo:** el ejercicio del [laboratorio](https://jc-csl.github.io/git-github-practico/laboratorio/). Si algo se rompe, *Reiniciar*.
+2. **Práctica sin riesgo:** el ejercicio del [laboratorio](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/). Si algo se rompe, *Reiniciar*.
 3. **Práctica real:** el ejercicio guiado de los [apuntes](apuntes/README.md), en Git Bash o en Linux.
 4. **Comprobación:** *Comprobar* en el laboratorio y las soluciones desplegables de los apuntes. Al final, los [retos finales](apuntes/ejercicio_17_retos_finales.md).
 
 ## Estructura
 
 ```text
-git-github-practico/
+Apuntes_interactivos_git_github/
 ├── .githooks/          pre-commit: regenera editor/apuntes-datos.js
 ├── index.html          portada (GitHub Pages)
 ├── laboratorio/        web de ejercicios y simulador
@@ -72,7 +72,7 @@ git-github-practico/
 
     Tras cada cambio, recarga el editor.
   - A mano: `node editor/generar-apuntes.mjs` (regenera) o `node editor/generar-apuntes.mjs --comprobar` (falla si no está al día).
-- **Enlaces de los apuntes al laboratorio:** apuntan a `https://jc-csl.github.io/git-github-practico/laboratorio/#lab-<id>`; el `<id>` es el de la sección del ejercicio en `laboratorio/index.html`.
+- **Enlaces de los apuntes al laboratorio:** apuntan a `https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-<id>`; el `<id>` es el de la sección del ejercicio en `laboratorio/index.html`.
 - **GitHub Pages** publica la rama `main` desde la raíz. El archivo `.nojekyll` hace que los archivos se sirvan tal cual.
 
 ## Origen

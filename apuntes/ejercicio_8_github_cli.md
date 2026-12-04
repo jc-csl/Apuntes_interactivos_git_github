@@ -14,7 +14,7 @@ Hacer **sin abrir la web de GitHub** lo que hasta ahora hacías con el navegador
 
 **Teoría de apoyo:** [4. GitHub CLI (gh)](GIT_Resumen_comandos_de_interes.md#4-github-cli-gh) · [5.2 Proyecto nuevo con GitHub CLI](GIT_Resumen_comandos_de_interes.md#52-proyecto-nuevo-con-github-cli-en-un-solo-paso) · [16. Colaborar en GitHub](GIT_Resumen_comandos_de_interes.md#16-colaborar-en-github-fork-pull-request-y-trabajo-en-equipo)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [GitHub CLI: repo, issue y PR](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-gh) · [Publicar con GitHub Pages](https://jc-csl.github.io/git-github-practico/laboratorio/#lab-e-pages)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [GitHub CLI: repo, issue y PR](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-gh) · [Publicar con GitHub Pages](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-pages)
 
 **Antes de empezar:** Git con identidad configurada y cuenta de GitHub. Sirve CMD, PowerShell o Git Bash.
 

@@ -1,8 +1,8 @@
 # Web de ejercicios · Git y GitHub en la práctica
 
-Módulo Cloud, IoT and Quantum Computing · CFGS ASIR · Centro San Luis. Autor: Juan Carlos San Román. Generada el 18/11/2026 a partir de "GIT. Resumen de comandos de interés" y "01. Git, GitHub. Resumen de comandos" (docx). **Versión 2** (20/11/2026): integrada en el repositorio [git-github-practico](../README.md) junto con los [apuntes en Markdown](../apuntes/README.md) y el [editor Markdown](../editor/); 4 ejercicios nuevos y simulador ampliado (`gh`, scripts de bash, `cp -r`, `~/.gitconfig`, `reiniciar-equipo`).
+Módulo Cloud, IoT and Quantum Computing · CFGS ASIR · Centro San Luis. Autor: Juan Carlos San Román. Generada el 18/11/2026 a partir de "GIT. Resumen de comandos de interés" y "01. Git, GitHub. Resumen de comandos" (docx). **Versión 2** (20/11/2026): integrada en el repositorio [Apuntes_interactivos_git_github](../README.md) junto con los [apuntes en Markdown](../apuntes/README.md) y el [editor Markdown](../editor/); 4 ejercicios nuevos y simulador ampliado (`gh`, scripts de bash, `cp -r`, `~/.gitconfig`, `reiniciar-equipo`).
 
-- Web: https://jc-csl.github.io/git-github-practico/laboratorio/ (versión anterior: https://claude.ai/artifact/9pQXpV5V6TWHRaBnp4CgwA)
+- Web: https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/ (versión anterior: https://claude.ai/artifact/9pQXpV5V6TWHRaBnp4CgwA)
 - Mismo estilo que la web de Quantum Annealing/QUBO (paleta navy + cobre, índice lateral, modo presentación con P / ← → / Esc / F).
 - Cabecera: solo logo Centro San Luis + semáforo verde y declaración de uso de IA (sin Txurdinaga ni Tknika). Autor único: Juan Carlos San Román.
 

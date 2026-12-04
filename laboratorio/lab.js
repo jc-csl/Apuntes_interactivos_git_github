@@ -1512,7 +1512,8 @@ document.body.insertAdjacentHTML('beforeend',`
   <div class="lab-ex" id="labEx"></div>
   <div class="lab-tw">
    <div class="lab-note" id="labNote"></div>
-   <div class="lab-term" id="labTerm"><div id="labOut" aria-live="polite"></div><label class="lab-in"><span id="labPs" class="ps"></span><input id="labIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Comando"></label></div>
+   <div class="terminal"><div class="terminal-bar"><span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="terminal-tabs"><button type="button" aria-selected="true" tabindex="-1">bash · terminal simulada</button></div></div>
+   <div class="lab-term" id="labTerm"><div id="labOut" aria-live="polite"></div><label class="lab-in"><span id="labPs" class="ps"></span><input id="labIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Comando"></label></div></div>
    <div class="lab-ed" id="labEd" hidden><div class="lab-ed-h"><b id="labEdT"></b><span>Ctrl+S guarda y sale · Esc cancela</span></div><textarea id="labEdTa" spellcheck="false" aria-label="Editor"></textarea><div class="lab-ed-b"><button class="btn small primary" id="labEdSave" type="button">Guardar y salir</button><button class="btn small" id="labEdCancel" type="button">Cancelar</button></div></div>
   </div>
  </div>
