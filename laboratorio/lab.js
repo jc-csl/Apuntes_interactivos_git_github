@@ -1488,7 +1488,32 @@ const SPECS={
   ['Carpeta limpia',A=>A.clean('servidor')]]}
 };
 
-if(typeof module!=='undefined'&&module.exports) module.exports={Env,SPECS,splitCmds,SCRIPT_GUARDAR,SCRIPT_RESTAURAR,README_TIENDA};
+/* Grafo del punto de partida: la repo de la carpeta actual → nodos, aristas y etiquetas para graph() de index.html.
+   Un carril por punta de rama (HEAD primero, después main, ramas y remotas); x = orden de creación; como mucho 8 commits. */
+const STOPW=new Set(['de','la','el','los','las','a','en','y','del','con','un','una','al','para']);
+function abbr(msg,used){ const w=msg.replace(/[:.,"'()]/g,' ').split(/\s+/).filter(Boolean), k=w.filter(x=>!STOPW.has(x.toLowerCase())), m=msg.match(/^(\S)\S*\s+(\d+)\b/);
+  let a=m?m[1].toUpperCase()+m[2]:k.length>1?(k[0][0]+k[1][0]).toUpperCase():(k[0]||w[0]||'?').slice(0,2);
+  a=a[0].toUpperCase()+a.slice(1); let b=a, i=2; while(used.has(b)) b=a+i++; used.add(b); return b; }
+function startGraph(env){ const E=env.E; let R=null;
+  for(let d=E.cwd;;d=dirname(d)){ if(E.repos[d]){ R=E.repos[d]; break; } if(d==='/') break; }
+  if(!R||R.bare) return null;
+  const tips=[], add=(h,name,kind)=>{ if(h) tips.push({h,name,kind}); };
+  if(R.head) add(R.heads[R.head],'HEAD → '+R.head,'h'); else add(R.detached,'HEAD','h');
+  Object.keys(R.heads).sort((a,b)=>(b==='main')-(a==='main')||a.localeCompare(b)).forEach(b=>{ if(b!==R.head) add(R.heads[b],b,'b'); });
+  Object.keys(R.rrefs).sort().forEach(r=>add(R.rrefs[r],r,'r'));
+  if(!tips.length) return null;
+  const all=new Set(); tips.forEach(t=>{ const st=[t.h]; while(st.length){ const x=st.pop(); if(!x||all.has(x)) continue; all.add(x); st.push(...E.C[x].parents); } });
+  const keep=[...all].sort((a,b)=>E.C[a].t-E.C[b].t).slice(-8), K=new Set(keep), lane={}; let nl=0;
+  tips.forEach(t=>{ let x=t.h, got=false; while(x&&K.has(x)&&lane[x]==null){ lane[x]=nl; got=true; x=E.C[x].parents[0]; } if(got) nl++; });
+  const used=new Set(), n=keep.map((h,i)=>({id:h,x:60+i*80,y:130-70*(lane[h]||0),label:abbr(E.C[h].msg,used),msg:E.C[h].msg,kind:E.C[h].parents.length>1?'m':undefined}));
+  const e=[]; keep.forEach(h=>E.C[h].parents.forEach(p=>{ if(K.has(p)) e.push([p,h]); }));
+  const at={}; tips.forEach(t=>{ if(K.has(t.h)) (at[t.h]=at[t.h]||[]).push(t); });
+  const l=Object.entries(at).map(([h,ts])=>[h,ts.map(t=>t.name).join(' · '),lane[h]?-32:34,ts[0].kind]);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const grow=(a,b,c,d)=>{ x0=Math.min(x0,a); x1=Math.max(x1,b); y0=Math.min(y0,c); y1=Math.max(y1,d); };
+  n.forEach(o=>grow(o.x-22,o.x+22,o.y-22,o.y+22)); l.forEach(([h,txt,dy])=>{ const o=n.find(z=>z.id===h), w=txt.length*7.2+14; grow(o.x-w/2,o.x+w/2,o.y+dy-12,o.y+dy+10); });
+  return {n,e,l,vb:[x0-6,y0-6,x1-x0+12,y1-y0+12].map(Math.round).join(' ')}; }
+
+if(typeof module!=='undefined'&&module.exports) module.exports={Env,SPECS,splitCmds,startGraph,SCRIPT_GUARDAR,SCRIPT_RESTAURAR,README_TIENDA};
 if(typeof document!=='undefined') initUI();
 
 /* ════════════════ interfaz ════════════════ */
@@ -1529,7 +1554,8 @@ $('#solBtn').before(tb);
 
 function fresh(id){ const e=Env(); const err=e.setup(SPECS[id]); e.html=''; e.ih=[]; e.res='';
   const w=`<span class="m"># Laboratorio: escribe los comandos como en una terminal real. "help" muestra lo que hay disponible.\n</span>`;
-  e.html=err?w+`<span class="e">Error al preparar el ejercicio: ${esc(err.message)}\n</span>`:w; if(err) console.error(err); return e; }
+  e.html=err?w+`<span class="e">Error al preparar el ejercicio: ${esc(err.message)}\n</span>`:w; if(err) console.error(err);
+  e.g0=err?null:startGraph(e); return e; }
 function prompt(){ const p=env.prompt(); return `<span class="ps">alumno@aula:<b>${esc(p.path)}</b>${p.br?` <span class="br">(${esc(p.br)})</span>`:''}$</span> `; }
 function flush(){ for(const o of env.takeOut()) env.html+=o.c?`<span class="${o.c}">${esc(o.s)}</span>`:esc(o.s);
   if(env.E.clearReq){ env.html=''; env.E.clearReq=false; } Out.innerHTML=env.html; Term.scrollTop=Term.scrollHeight; }
@@ -1542,7 +1568,9 @@ function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SP
   const st=document.createElement('div'); st.className='ex lab-st'; st.append(...c.childNodes);
   const res=document.createElement('div'); res.id='labRes'; res.innerHTML=env.res;
   $('#labEx').replaceChildren(st,res); wireTabs(res); $('#labEx').scrollTop=0;
-  $('#labNote').innerHTML=(spec.note?'<b>Punto de partida.</b> '+spec.note:'')||'';
+  const g=s.querySelector('.ba')&&window.labGraph?env.g0:null;  // grafo solo en los ejercicios de ramas y fusiones
+  $('#labNote').innerHTML=((spec.note?'<b>Punto de partida.</b> '+spec.note:'')||'')+(g?`<div class="lab-graph"><svg viewBox="${g.vb}" role="img" aria-label="Grafo de commits del punto de partida"></svg><p>${g.n.map(o=>`<b>${esc(o.label)}</b> ${esc(o.msg)}`).join(' · ')}</p></div>`:'');
+  if(g) window.labGraph($('#labNote svg'),g.n,g.e,g.l);
   flush(); setPs();
   document.body.classList.add('lab-on'); $('#lab').hidden=false; history.replaceState(null,'','#lab-'+id);
   if(env.E.edit) showEd(); else In.focus(); }

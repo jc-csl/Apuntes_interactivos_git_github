@@ -301,6 +301,9 @@ body.lab-on{overflow:hidden}
 .lab-tw{display:flex;flex-direction:column;min-height:0;padding:12px;gap:8px;position:relative}
 .lab-note{font-size:.92rem;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px}
 .lab-note:empty{display:none}
+.lab-graph{margin-top:8px}
+.lab-graph svg{display:block;width:100%;max-height:10rem;background:var(--surface);border-radius:6px}
+.lab-graph p{margin:.35em 0 0;font-size:.8rem;color:var(--muted);line-height:1.4}
 .lab-tw .terminal{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
 .lab-term{flex:1;min-height:0;overflow:auto;background:var(--code-bg);color:var(--code-ink);border-radius:0;padding:14px 16px;font:400 clamp(1rem,.6rem + .6vw,1.3rem)/1.5 var(--f-mono);cursor:text}
 .lab-term:focus-within{outline:3px solid var(--accent);outline-offset:-3px}  /* el input no dibuja foco: lo marca la terminal entera */
@@ -3275,6 +3278,7 @@ function graph(svg,nodes,edges,labels){
     h+=`<rect x="${n.x-w/2}" y="${y-11}" width="${w}" height="20" rx="10" fill="${col}"/><text x="${n.x}" y="${y+3.5}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="11.5" font-weight="700" fill="${kind==='b'?css('--surface'):'#fff'}">${txt}</text>`; });
   svg.innerHTML=h;
 }
+window.labGraph=graph;  // lab.js dibuja con él el grafo del punto de partida
 function gConcept(){ graph($('#gConcept'),
   [{id:1,x:50,y:160,label:'C1'},{id:2,x:150,y:160,label:'C2'},{id:3,x:250,y:160,label:'C3'},{id:4,x:350,y:160,label:'C4'},{id:5,x:450,y:160,label:'C5'},{id:6,x:350,y:70,label:'L1'},{id:7,x:450,y:70,label:'L2'}],
   [[1,2],[2,3],[3,4],[4,5],[3,6],[6,7]],

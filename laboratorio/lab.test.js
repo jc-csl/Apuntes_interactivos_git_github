@@ -86,6 +86,11 @@ for(const c of ['git commit -m "Morado"','git commit --message "Morado"','git co
   const env=Env(); env.setup(SPECS['e-conf-ramas']);
   for(const x of ['git switch -c color','echo azul > e.txt && git add . && git commit -m A','git switch main','echo rojo > e.txt && git add . && git commit -m R','git merge color','echo morado > e.txt','git add e.txt',c]) env.run(x);
   if(env.E.edit){ bad++; console.log(`✗ abre el editor: ${c}`); } else console.log(`✓ sin editor: ${c}`); }
+// grafo del punto de partida en los ejercicios de ramas y fusiones: un carril por rama divergente
+{ const {startGraph}=require('./lab.js');
+  for(const [id,lanes] of [['e-rama-ff',1],['e-cherry',2],['e-conf-version',3],['e-conf-rebase',2],['e-rebase',2],['e-rebase-i',1]]){
+    const env=Env(); env.setup(SPECS[id]); const g=startGraph(env), got=g?new Set(g.n.map(o=>o.y)).size:0;
+    if(got!==lanes){ bad++; console.log(`✗ grafo de partida ${id}: ${got} carriles, se esperaban ${lanes}`); } else console.log(`✓ grafo de partida ${id}: ${g.n.length} commits, ${lanes} carril(es)`); } }
 // el editor lee los apuntes de editor/apuntes-datos.js: debe estar al día con los .md
 { const r=require('child_process').spawnSync(process.execPath,[require('path').join(__dirname,'..','editor','generar-apuntes.mjs'),'--comprobar'],{encoding:'utf8'});
   if(r.status){ bad++; console.log('✗ '+(r.stderr||r.stdout).trim()); } else console.log('✓ '+r.stdout.trim()); }
