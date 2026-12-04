@@ -1741,7 +1741,7 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         const groups = [['Inicio', k => /README\.md$/.test(k)], ['Resúmenes', k => /^apuntes\/GIT_/.test(k)], ['Ejercicios guiados', k => /^apuntes\/ejercicio_/.test(k)], ['Otros', () => true]];
         nav.innerHTML = groups.map(([t, fn]) => {
           const ks = bundleKeysSorted().filter(k => !used.has(k) && fn(k)); ks.forEach(k => used.add(k));
-          return ks.length ? `<h4>${t}</h4>` + ks.map(k => `<button type="button" data-key="${escapeHtml(k)}"${k === cur ? ' aria-current="page"' : ''} title="${escapeHtml(k)}">${escapeHtml(bundleTitle(k))}</button>`).join('') : '';
+          return ks.length ? `<h4>${t}</h4>` + ks.map(k => `<button type="button" data-key="${escapeHtml(k)}"${k === cur ? ' aria-current="page"' : ''} title="${escapeHtml(k)}">${escapeHtml(bundleTitle(k).replace(/^Ejercicio( guiado)? (?=\d)/i, ''))}</button>`).join('') : '';
         }).join('');
         const on = nav.querySelector('[aria-current]'); if (on) on.scrollIntoView({ block: 'nearest' });
       }
