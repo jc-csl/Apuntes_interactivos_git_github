@@ -934,9 +934,9 @@
       <div class="right-actions">
         <button type="button" class="btn" id="btnToggleIndex" aria-pressed="true" title="Mostrar u ocultar el índice de apuntes">☰ Apuntes</button>
         <div class="view-switcher" role="group" aria-label="Modo de vista">
-          <button type="button" data-view="split" class="active">Dividido</button>
+          <button type="button" data-view="split">Dividido</button>
           <button type="button" data-view="editor">Editor</button>
-          <button type="button" data-view="preview">Vista previa</button>
+          <button type="button" data-view="preview" class="active">Vista previa</button>
         </div>
         <button type="button" class="btn btn-primary" id="btnPresent" title="Pantalla completa, letra grande y soluciones abiertas (Esc para salir)">▶ Presentación</button>
         <button type="button" class="btn" id="btnCopyMd" title="Copiar código Markdown">Copiar MD</button>
@@ -982,7 +982,7 @@
     </div>
 
     <!-- Workspace Dividido -->
-    <main class="workspace mode-split" id="workspace">
+    <main class="workspace mode-preview" id="workspace">
       <nav class="doc-index" id="docIndex" aria-label="Índice de apuntes"></nav>
       <section class="pane pane-editor">
         <div class="pane-header">
