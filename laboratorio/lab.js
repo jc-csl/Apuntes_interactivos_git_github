@@ -376,6 +376,8 @@ const G={
  config(a){ const {f,args}=P(a); const R=findRepo(); const scope=f.global||f.system?'global':f.local?'local':null;
   if(f.list||f.l){ const L=[], add=(o,src)=>Object.entries(o).forEach(([k,v])=>L.push((f['show-origin']?src+'\t':'')+k+'='+v));
     if(scope!=='local') add(E.cfg,'file:'+HOME+'/.gitconfig'); if(scope!=='global'&&R) add(R.cfg,'file:.git/config'); return say(L.join('\n')); }
+  if(f['get-regexp']){ const re=new RegExp(args[0]||'.','i'), src=scope==='global'?E.cfg:scope==='local'?(R||{}).cfg:{...E.cfg,...(R?R.cfg:{})};
+    const L=Object.entries(src||{}).filter(([k])=>re.test(k)).map(([k,v])=>k+' '+v); if(!L.length) die(''); return say(L.join('\n')); }
   const [k,...vs]=args; if(!k) die('usage: git config [<options>]'); const key=k.toLowerCase();
   if(!key.includes('.')) die(`error: key does not contain a section: ${k}`);
   if(f.unset){ delete (scope==='global'?E.cfg:(R||{cfg:{}}).cfg)[key]; return; }
@@ -811,7 +813,14 @@ Number of key(s) added: 1
 Now try logging into the machine, with:   "ssh '${host}'"
 and check to make sure that only the key(s) you wanted were added.`); },
  history(){ say(E.hist.map((h,i)=>String(i+1).padStart(4)+'  '+h.cmd).join('\n')); },
- git(a){ const sub=a[0]; if(!sub||sub==='--help') return G.help(); const g=G[sub]; if(!g) die(`git: '${sub}' is not a git command. See 'git --help'.`); return g(a.slice(1)); }
+ git(a){ const sub=a[0]; if(!sub||sub==='--help') return G.help(); const g=G[sub]; if(g) return g(a.slice(1));
+  // alias de git config: "log --oneline" se ejecuta como git log --oneline; "!cmd" se ejecuta en la shell
+  const al=getCfg(findRepo(),'alias.'+sub.toLowerCase()); if(al==null) die(`git: '${sub}' is not a git command. See 'git --help'.`);
+  if(al.startsWith('!')){ const q=E.inScript; E.inScript=true; try{ if(!runLine([al.slice(1),...a.slice(1)].join(' '))) die(''); } finally{ E.inScript=q; } return; }
+  const w=al.trim().split(/\s+/).map(x=>x.replace(/^(["'])(.*)\1$/,'$2'));
+  if(!G[w[0]]){ if(w[0]==='git') hint(`# (simulador) el valor del alias empieza por «git»: guárdalo sin él ("${w.slice(1).join(' ')}") o con «!git …» para la shell`);
+    die(`fatal: expansion of alias '${sub}' failed; '${w[0]}' is not a git command`); }
+  return G[w[0]]([...w.slice(1),...a.slice(1)]); }
 };
 SH.vim=SH.vi=SH.code=SH.notepad=SH.nano;
 /* ── scripts de bash (subconjunto: variables, if [ -f|-d|-e ], else, fi, exit) ── */
@@ -1091,6 +1100,18 @@ const SRV='equipo/servidor/proyecto.git', srv=A=>A.repo(SRV), SRVBAK=SRVFS+HOME+
 const rdm=A=>A.tree('web-tienda')['README.md']||'';
 const noMarks=s=>!/^(<{7}|={7}|>{7})/m.test(s||'');
 const SPECS={
+'e-alias':{ note:'Equipo del aula sin configurar. En <code>precios</code> hay una repo con dos ramas para probar el alias.',
+ setup:T=>{ T.sh('mkdir -p ~/practicas-git/precios'); T.sh('cd ~/practicas-git/precios'); T.sh('git init -b main'); T.sh('git config user.name "Profe"'); T.sh('git config user.email "profe@ejemplo.com"');
+  T.ci('Lista de precios',{'precios.txt':'Camiseta: 15 €\n'}); T.sh('git switch -c ofertas'); T.ci('Precios de oferta',{'ofertas.txt':'Camiseta: 12 €\n'}); T.sh('git switch main'); T.ci('Corrige IVA',{'precios.txt':'Camiseta: 15 € (IVA incluido)\n'});
+  T.sh('git config --unset user.name'); T.sh('git config --unset user.email'); T.sh('cd ~/practicas-git'); },
+ checks:[
+  ['user.name global',A=>!!A.cfg('user.name')],
+  ['user.email global (con @)',A=>/@/.test(A.cfg('user.email')||'')],
+  ['core.editor = nano (global)',A=>/nano/.test(A.cfg('core.editor')||'')],
+  ['Has revisado la configuración global (git config --global --list o cat ~/.gitconfig)',A=>A.used(/^git config --global (--list|-l)\b|^cat ~\/\.gitconfig/)],
+  ['alias.superlog = log --oneline --graph --all --decorate (sin «git» delante)',A=>{ const v=A.cfg('alias.superlog')||''; return /^log\b/.test(v)&&/--oneline/.test(v)&&/--graph/.test(v)&&/--all/.test(v)&&/--decorate/.test(v); }],
+  ['git superlog funciona en precios',A=>A.used(/^git superlog\b/)],
+  ['alias st = status -sb, usado con git st',A=>/^status\b.*-sb/.test(A.cfg('alias.st')||'')&&A.used(/^git st\b/)]]},
 'e-config':{ note:'Equipo recién instalado: Git todavía no tiene ninguna configuración.',
  setup:T=>{ T.sh('mkdir -p ~/practicas-git'); T.sh('cd ~/practicas-git'); },
  checks:[

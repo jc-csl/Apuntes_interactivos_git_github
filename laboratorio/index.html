@@ -610,6 +610,75 @@ git config user.name                                   # consultar un solo valor
   </details>
 </section>
 
+<section class="slide ex" id="e-alias" data-title="Configuración global y alias" data-level="1">
+  <span class="kicker">Configuración</span>
+  <h2>Configuración global y alias de Git</h2>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación.</b> Te toca un equipo del aula en el que Git está sin configurar. Quieres dejarlo listo para todas tus repos, no solo para una, y crearte un atajo para ver el historial completo en forma de grafo.</p>
+      <p><b>Tareas.</b></p>
+      <ol class="goal">
+        <li>En modo <code>--global</code>, configura tu nombre, tu correo y <code>nano</code> como editor (<code>core.editor</code>).</li>
+        <li>Comprueba que se ha guardado en <code>~/.gitconfig</code>: con <code>git config --global --list</code> y con <code>cat</code>.</li>
+        <li>Crea el alias <code>superlog</code> para <code>log --oneline --graph --all --decorate</code> y pruébalo en la repo <code>precios</code>.</li>
+        <li>Crea el alias <code>st</code> para <code>status -sb</code>, úsalo y lista tus alias.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git config --global</code><code>git config --global --list</code><code>git config --global alias.&lt;nombre&gt;</code><code>git config --get-regexp alias</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout"><b><code>--global</code></b> guarda en <code>~/.gitconfig</code> y vale para todas tus repos. Sin <code>--global</code> se guarda en <code>.git/config</code> de la repo en la que estás, y gana sobre el global.</div>
+      <div class="callout warn"><b>El valor del alias va sin <code>git</code>.</b> Con <code>alias.superlog "git log …"</code>, <code>git superlog</code> ejecuta <code>git git log …</code> y falla: <i>expansion of alias 'superlog' failed; 'git' is not a git command</i>. Para arreglarlo, vuelve a ejecutar el <code>git config</code> con el valor correcto: lo sobrescribe.</div>
+      <div class="callout ok"><b>Alias de shell.</b> Si el valor empieza por <code>!</code>, se ejecuta en la terminal y entonces sí lleva <code>git</code>: <code>git config --global alias.hoy "!git log --since=midnight --oneline"</code>.</div>
+    </div>
+  </div>
+  <details class="sol"><summary>Solución <span class="hint">(intenta primero)</span></summary>
+<div class="codewrap"><pre class="sh"><code># ── 1. Identidad y editor para todas tus repos ──
+git config --global user.name "Ana Pérez"
+git config --global user.email "ana@ejemplo.com"
+git config --global core.editor nano
+
+# ── 2. ¿Dónde se ha guardado? ──
+git config --global --list                   # solo lo global
+│ user.name=Ana Pérez
+│ user.email=ana@ejemplo.com
+│ core.editor=nano
+cat ~/.gitconfig                             # el archivo, por secciones
+│ [user]
+│ 	name = Ana Pérez
+│ 	email = ana@ejemplo.com
+│ [core]
+│ 	editor = nano
+
+# ── 3. Alias superlog ──
+cd ~/practicas-git/precios
+git config --global alias.superlog "git log --oneline --graph --all --decorate"   # ✗ error típico
+git superlog
+│ fatal: expansion of alias 'superlog' failed; 'git' is not a git command
+git config --global alias.superlog "log --oneline --graph --all --decorate"       # ✓ sin git delante
+git superlog
+│ * 45ed72b (HEAD -&gt; main) Corrige IVA
+│ | * 3210831 (ofertas) Precios de oferta
+│ |/
+│ * 2eda343 Lista de precios
+
+# ── 4. Alias st y lista de alias ──
+git config --global alias.st "status -sb"
+git st
+│ ## main
+git config --global --get-regexp alias       # todas las claves que empiezan por alias
+│ alias.superlog log --oneline --graph --all --decorate
+│ alias.st status -sb
+# Para borrar uno: git config --global --unset alias.st</code></pre></div>
+<div class="tw"><table>
+  <tr><th>Opción de <code>superlog</code></th><th>Qué aporta</th></tr>
+  <tr><td><code>--oneline</code></td><td>Un commit por línea: hash corto y mensaje</td></tr>
+  <tr><td><code>--graph</code></td><td>Dibuja las ramas y fusiones a la izquierda</td></tr>
+  <tr><td><code>--all</code></td><td>Todas las ramas, no solo la actual</td></tr>
+  <tr><td><code>--decorate</code></td><td>Muestra dónde apunta cada rama, <code>HEAD</code> y las etiquetas</td></tr>
+</table></div>
+  </details>
+</section>
+
 <section class="slide ex" id="e-init" data-title="Crear una repo local" data-level="1">
   <span class="kicker">Repositorio local</span>
   <h2>Crear un repositorio y hacer el primer commit</h2>
@@ -3243,7 +3312,7 @@ git config --global core.autocrlf input      # (Linux/WSL) convierte a LF al hac
       <p><b>Git y GitHub en la práctica: ejercicios por situaciones.</b> Cloud, IoT and Quantum Computing · CFGS ASIR · Centro San Luis.</p>
       <p>Autor: <b>Juan Carlos San Román</b>.</p>
       <p>Basado en los apuntes del profesorado "GIT. Resumen de comandos de interés" y "Git, GitHub. Resumen de comandos" (taller). Todos los escenarios se han ejecutado con Git 2.43 en Linux para comprobar comandos y salidas.</p>
-      <p>Forma parte del repositorio <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github">Apuntes_interactivos_git_github</a>, junto con los <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github/blob/main/apuntes/README.md">apuntes en Markdown</a> (chuleta, 17 ejercicios guiados con soluciones y retos) y el <a href="../editor/index.html">editor Markdown</a>.</p>
+      <p>Forma parte del repositorio <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github">Apuntes_interactivos_git_github</a>, junto con los <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github/blob/main/apuntes/README.md">apuntes en Markdown</a> (chuleta, 18 ejercicios guiados con soluciones y retos) y el <a href="../editor/index.html">editor Markdown</a>.</p>
       <p>Para saber más: <a href="https://git-scm.com/book/es/v2">Pro Git en español</a> · <a href="https://docs.github.com/es">Documentación de GitHub</a> · <a href="https://learngitbranching.js.org/?locale=es_ES">Learn Git Branching</a> (simulador de ramas).</p>
     </div>
     <div class="stack">
