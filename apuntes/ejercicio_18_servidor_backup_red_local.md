@@ -161,8 +161,21 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
    ```
 
    - Para **conservar** esa versión: `git add . && git commit -m "Recupera notas.txt"`.
-   - Para **volver** a la última: `git restore notas.txt` (descarta cambios sin commit).
+   - Para **volver** a la última: `git restore notas.txt` (descarta cambios sin commit). Hazlo antes de seguir.
    - Para **probar sin tocar `main`**: `git switch -c pruebas_backup`, y después `git switch main`.
+
+3. **Borra un archivo y recupéralo del servidor:**
+
+   ```bash
+   rm documentos/config.ini
+   git status -s                  #  D documentos/config.ini
+   git fetch                      # origin/main = lo que tiene el servidor
+   git restore --source=origin/main documentos/config.ini
+   ls documentos                  # config.ini  registro.csv  tareas.txt
+   git status -s                  # vacío: igual que en el servidor
+   ```
+
+   `--source=origin/main` toma el archivo de la última copia del servidor que conoces; con `--source=<hash>` lo tomas de cualquier copia anterior.
 
 ---
 
@@ -179,7 +192,23 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
 
    `ssh-copy-id` añade tu clave a `~/.ssh/authorized_keys` de `alumno` en el servidor, con los permisos correctos.
 
-2. **Script de backup:** crea `~/hacer_backup.sh` con `nano` y este contenido.
+2. **Alias en `~/.ssh/config`:** con el servidor ya conectado una vez (huella aceptada), guarda la IP, el usuario y el puerto con un nombre corto.
+
+   ```bash
+   echo "Host servidor" >> ~/.ssh/config           # >>: si ya tienes un config, no lo borra
+   echo "    HostName 192.168.1.50" >> ~/.ssh/config
+   echo "    User alumno" >> ~/.ssh/config
+   echo "    Port 22" >> ~/.ssh/config             # cámbialo si el SSH del servidor usa otro puerto
+   chmod 600 ~/.ssh/config                        # ssh exige que solo tú puedas leerlo
+   ssh servidor                                   # = ssh -p 22 alumno@192.168.1.50
+   exit
+   cd ~/mis_datos
+   git remote set-url origin servidor:backups/mis_datos.git   # ruta relativa a /home/alumno
+   git remote -v                                  # origin  servidor:backups/mis_datos.git
+   git fetch                                      # sin errores: el alias funciona
+   ```
+
+3. **Script de backup:** crea `~/hacer_backup.sh` con `nano` y este contenido.
 
    ```bash
    #!/bin/bash
@@ -196,11 +225,11 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
    fi
    ```
 
-3. **Dale permiso de ejecución y pruébalo:**
+4. **Dale permiso de ejecución y pruébalo:**
 
    ```bash
    chmod +x ~/hacer_backup.sh
-   echo "3. Revisar discos" >> ~/mis_datos/documentos/tareas.txt
+   echo "Revisar discos" >> ~/mis_datos/documentos/tareas.txt
    ~/hacer_backup.sh              # [2026-12-07 18:30] Backup completado correctamente.
    ~/hacer_backup.sh              # Sin cambios que respaldar.
    cd ~/mis_datos && git log origin/main..main   # vacío: ya está en el servidor
@@ -210,14 +239,112 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
 
 ---
 
-## Retos de ampliación
+## Parte G: no subir temporales ni secretos (.gitignore)
 
-1. **Conflicto:** clona el backup en dos carpetas (`equipo1` y `equipo2`), cambia la misma línea de `notas.txt` en las dos, sube desde una y resuelve el conflicto en la otra con `git pull` y `git push` ([11](GIT_Resumen_comandos_de_interes.md#11-sincronizar-con-el-remoto-y-resolver-divergencias)).
-2. **.gitignore:** evita que se suban temporales (`*.tmp`), cachés o secretos (`.env`) y compruébalo con `git status` ([13](GIT_Resumen_comandos_de_interes.md#13-gitignore-y-dejar-de-rastrear-archivos)). Es importante con el script, que hace `git add .`.
-3. **Puerto SSH:** cambia el puerto del SSH del servidor (por ejemplo, a 2222) y actualiza el remoto:
+Importante con el script, que hace `git add .` ([13](GIT_Resumen_comandos_de_interes.md#13-gitignore-y-dejar-de-rastrear-archivos)).
+
+```bash
+cd ~/mis_datos
+echo "*.tmp" > .gitignore          # temporales
+echo ".env" >> .gitignore          # secretos: contraseñas, tokens
+echo "borrador" > prueba.tmp
+echo "CLAVE=1234" > .env
+git status -s                      # solo aparece ?? .gitignore
+git add .gitignore
+git commit -m "Añade .gitignore"
+git push
+git status --ignored -s            # !! .env   !! prueba.tmp  (ignorados: nunca se suben)
+```
+
+---
+
+## Parte H: conflicto resuelto con merge
+
+Dos copias del equipo cambian la misma línea ([11](GIT_Resumen_comandos_de_interes.md#11-sincronizar-con-el-remoto-y-resolver-divergencias)).
+
+1. **Clona el backup dos veces** y cambia la misma línea de `notas.txt` en cada copia:
 
    ```bash
-   git remote set-url origin ssh://alumno@192.168.1.50:2222/home/alumno/backups/mis_datos.git
+   cd ~
+   git clone servidor:backups/mis_datos.git equipo1
+   git clone servidor:backups/mis_datos.git equipo2
+   cd ~/equipo1
+   sed -i 's/Copia 2/Copia 2 revisada por equipo1/' notas.txt
+   git commit -am "equipo1: revisa notas"
+   git push                           # equipo1 sube primero
+   cd ~/equipo2
+   sed -i 's/Copia 2/Copia 2 revisada por equipo2/' notas.txt
+   git commit -am "equipo2: revisa notas"
+   git push                           # ! [rejected] (fetch first): el servidor tiene un commit que no tienes
+   ```
+
+2. **Trae, resuelve y sube:**
+
+   ```bash
+   git pull --no-rebase               # CONFLICT (content): Merge conflict in notas.txt
+   nano notas.txt                     # deja una sola versión y borra <<<<<<< ======= >>>>>>>
+   git add notas.txt
+   git commit -m "Une las notas de equipo1 y equipo2"
+   git push
+   git log --oneline --graph -4       # el commit de unión junta las dos ramas
+   ```
+
+---
+
+## Parte I: conflicto resuelto con rebase interactivo
+
+Ahora sin commit de merge: tus commits se rehacen encima de lo que hay en el servidor y, de paso, unes un «wip» al commit bueno ([15](GIT_Resumen_comandos_de_interes.md#15-avanzado-rebase-rebase-interactivo-cherry-pick-reflog)).
+
+1. **Prepara el choque:** `equipo2` cambia una tarea y la sube; `equipo1` hace dos commits sin subir, uno sobre la misma línea.
+
+   ```bash
+   cd ~/equipo1
+   git pull                           # al día: trae la unión de la Parte H
+   cd ~/equipo2
+   sed -i 's/Revisar copias/Revisar copias cada lunes/' documentos/tareas.txt
+   git commit -am "equipo2: revisar copias los lunes"
+   git push
+   cd ~/equipo1
+   sed -i 's/Revisar copias/Revisar copias a diario/' documentos/tareas.txt
+   git commit -am "equipo1: revisar copias a diario"
+   echo "2;Servidor02" >> documentos/registro.csv
+   git commit -am "wip"
+   git fetch
+   git status -sb                     # ## main...origin/main [ahead 2, behind 1]
+   ```
+
+2. **Rebase interactivo sobre `origin/main`:**
+
+   ```bash
+   git rebase -i origin/main          # se abre el editor con tus 2 commits (el más antiguo arriba)
+   ```
+
+   Cambia `pick` por `fixup` en el «wip» (se une al anterior y descarta su mensaje), guarda y sal:
+
+   ```text
+   pick  3f1c2a9 equipo1: revisar copias a diario
+   fixup 8b7d4e0 wip
+   ```
+
+3. **Resuelve el conflicto y continúa:**
+
+   ```bash
+   # CONFLICT (content): Merge conflict in documentos/tareas.txt
+   nano documentos/tareas.txt         # p. ej. "Revisar copias a diario y cada lunes", sin marcas
+   git add documentos/tareas.txt
+   git rebase --continue              # guarda el mensaje; después aplica el fixup
+   git log --oneline --graph -3       # en línea recta: sin commit de merge
+   git push
+   ```
+
+   > ¿Algo sale mal a mitad? `git rebase --abort` deja todo como antes de empezar.
+
+4. **Pon `~/mis_datos` al día** con lo que han subido los equipos:
+
+   ```bash
+   cd ~/mis_datos
+   git pull
+   git status -sb                     # ## main...origin/main
    ```
 
 ---
@@ -230,6 +357,8 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
 4. Clonas el backup y la carpeta sale vacía con `warning: remote HEAD refers to nonexistent ref`. ¿Qué pasó y cómo se arregla?
 5. ¿Qué hace `git restore --source=HEAD~1 notas.txt`? ¿Cambia el historial?
 6. ¿Por qué el script necesita la clave SSH para funcionar desde cron?
+7. Con el alias de `~/.ssh/config`, ¿qué escribes en lugar de `alumno@192.168.1.50:/home/alumno/backups/mis_datos.git`?
+8. En las Partes H e I resuelves un conflicto parecido. ¿En qué se diferencia el historial que queda?
 
 <details>
 <summary><b>Soluciones</b></summary>
@@ -240,5 +369,7 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
 4. El bare se creó con la rama `master` y solo subiste `main`, así que su `HEAD` apunta a una rama que no existe. En el servidor: `git -C ~/backups/mis_datos.git symbolic-ref HEAD refs/heads/main`. Se evita con `git init --bare -b main`.
 5. Pone `notas.txt` tal como estaba en el commit anterior, solo en tu carpeta de trabajo. No cambia el historial: aparece como modificado (`M`) y decides si haces commit o lo descartas.
 6. Cron ejecuta el script sin nadie delante: si `git push` pidiera la contraseña, se quedaría esperando y fallaría. Con la clave, SSH entra solo.
+7. `servidor:backups/mis_datos.git`. SSH toma la IP, el usuario y el puerto del bloque `Host servidor`, y la ruta sin `/` empieza en `/home/alumno`.
+8. Con `git pull` (merge) queda un commit de unión con dos padres: se ve que hubo dos ramas. Con `git rebase -i` tus commits se rehacen encima del servidor: historial en línea recta y, con `fixup`, sin el «wip».
 
 </details>

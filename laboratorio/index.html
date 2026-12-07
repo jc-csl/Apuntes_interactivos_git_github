@@ -305,7 +305,7 @@ body.lab-on{overflow:hidden}
 .lab-top{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
 .lab-title{font:600 1rem var(--f-display);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lab-top .sp{flex:1}
-.lab-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
+.lab-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);min-height:0}
 .lab-ex{overflow:auto;padding:20px 24px 40px;border-right:1px solid var(--line)}
 .lab-ex .cols,.lab-ex .cols.wide-l,.lab-ex .cols.wide-r{grid-template-columns:1fr}
 .lab-ex h2{font-size:1.45rem}
@@ -1152,27 +1152,41 @@ git status -sb
   <div class="cols wide-l">
     <div class="prose">
       <p class="sit"><b>Situación.</b> Quieres guardar copias de tu carpeta <code>mis_datos</code> en un servidor Ubuntu de la red local (<code>192.168.1.50</code>) en lugar de en GitHub. Trabajas desde <b>WSL (Ubuntu)</b> en tu PC y entras al servidor por SSH con su usuario, <b><code>alumno</code></b>.</p>
-      <ol class="goal">
+      <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="b1" aria-selected="true">1 · Backup</button><button type="button" data-tab="b2" aria-selected="false">2 · Recuperar</button><button type="button" data-tab="b3" aria-selected="false">3 · Automatizar</button><button type="button" data-tab="b4" aria-selected="false">4 · Ampliaciones</button></div>
+      <ol class="goal" data-pane="b1">
         <li>En WSL, crea <code>~/mis_datos</code> con <code>notas.txt</code>, <code>documentos/config.ini</code> y <code>documentos/registro.csv</code> (cualquier contenido: una línea en cada uno basta); inicia la repo en <code>main</code> y haz el primer commit.</li>
         <li>Entra al servidor como <code>alumno</code> y crea la repo <b>bare</b> <code>~/backups/mis_datos.git</code>.</li>
         <li>Añade el servidor como <code>origin</code> y haz el backup inicial con <code>git push -u</code>.</li>
         <li>Añade una línea cualquiera a <code>notas.txt</code> y crea <code>documentos/tareas.txt</code> con cualquier contenido. Antes de subir, mira qué ha cambiado y qué commits faltan en el servidor; después sube y comprueba que estás sincronizado.</li>
-        <li><b>Prueba de recuperación</b>: clona el backup en <code>mis_datos_restaurados</code>.</li>
-        <li>Recupera <code>notas.txt</code> tal como estaba en la copia inicial con <code>git restore --source</code>.</li>
-        <li><b>Automatiza</b>: entra sin contraseña con una clave SSH y haz un script que suba los cambios con un solo comando.</li>
       </ol>
-      <div class="cmds"><span>Comandos</span><code>git init --bare</code><code>git remote add</code><code>git push -u</code><code>git status -sb</code><code>git log origin/main..main</code><code>git clone</code><code>git restore --source</code><code>ssh-copy-id</code></div>
+      <ol class="goal" data-pane="b2" start="5" hidden>
+        <li><b>Prueba de recuperación</b>: clona el backup en <code>~/mis_datos_restaurados</code>.</li>
+        <li>En <code>~/mis_datos</code>, pon <code>notas.txt</code> como estaba en la copia inicial con <code>git restore --source=&lt;hash&gt;</code>; después vuelve a la última versión.</li>
+        <li>Borra <code>documentos/config.ini</code> en local con <code>rm</code> y recupéralo del servidor con <code>git restore --source=origin/main documentos/config.ini</code>.</li>
+      </ol>
+      <ol class="goal" data-pane="b3" start="8" hidden>
+        <li>Crea una clave SSH y cópiala al servidor con <code>ssh-copy-id</code>: a partir de ahí entras sin contraseña.</li>
+        <li>Ya conectado una vez (huella del servidor aceptada), crea <code>~/.ssh/config</code> con el alias <code>servidor</code> (IP, usuario y puerto) para entrar con <code>ssh servidor</code>. Cambia <code>origin</code> a <code>servidor:backups/mis_datos.git</code>.</li>
+        <li>Haz un script <code>~/hacer_backup.sh</code> que, si hay cambios, haga commit con la fecha y los suba.</li>
+      </ol>
+      <ol class="goal" data-pane="b4" start="11" hidden>
+        <li><b>.gitignore</b>: en <code>~/mis_datos</code>, que no se suban temporales (<code>*.tmp</code>) ni secretos (<code>.env</code>). Compruébalo con <code>git status</code> y sube el <code>.gitignore</code>.</li>
+        <li><b>Conflicto con merge</b>: clona el backup en <code>~/equipo1</code> y <code>~/equipo2</code>. Cambia la misma línea de <code>notas.txt</code> en las dos, sube desde <code>equipo1</code> y en <code>equipo2</code> resuelve el conflicto con <code>git pull</code> antes de subir.</li>
+        <li><b>Conflicto con <code>rebase -i</code></b>: <code>equipo2</code> cambia la primera línea de <code>documentos/tareas.txt</code> y la sube. En <code>equipo1</code> haces dos commits: uno cambia esa misma línea y otro es un «wip». Con <code>git rebase -i origin/main</code> une el «wip» al primero (<code>fixup</code>), resuelve el conflicto y sube un historial en línea recta, sin commit de merge.</li>
+        <li>Trae a <code>~/mis_datos</code> lo que han subido los equipos.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git init --bare</code><code>git remote add</code><code>git push -u</code><code>git log origin/main..main</code><code>git clone</code><code>git restore --source</code><code>ssh-copy-id</code><code>~/.ssh/config</code><code>git remote set-url</code><code>git rebase -i</code></div>
     </div>
     <div class="stack">
       <div class="callout"><b>¿Qué es bare?</b> Una repo con solo el contenido de <code>.git</code> (objetos, ramas, config) y <b>sin archivos de trabajo</b>. Nadie edita ahí: solo recibe <code>push</code> y da <code>clone</code>/<code>pull</code>, sin conflictos con archivos a medio editar. Por convenio el nombre acaba en <code>.git</code>.</div>
-      <div class="callout copper"><b>Usuario y ruta.</b> Te conectas como <code>alumno</code>, así que la repo vive en <code>/home/alumno/backups/mis_datos.git</code> y el remoto es <code>alumno@192.168.1.50:<wbr>/home/alumno/backups/mis_datos.git</code>. Requisito en el servidor: <code>git</code> y <code>openssh-server</code>.</div>
+      <div class="callout copper"><b>Usuario y ruta.</b> Te conectas como <code>alumno</code>, así que la repo vive en <code>/home/alumno/backups/mis_datos.git</code> y el remoto es <code>alumno@192.168.1.50:<wbr>/home/alumno/backups/mis_datos.git</code>. Con el alias del paso 9 basta <code>servidor:<wbr>backups/mis_datos.git</code>. Requisito en el servidor: <code>git</code> y <code>openssh-server</code>.</div>
       <div class="callout ok"><b>Consejo en WSL:</b> trabaja en el sistema de archivos de Linux (<code>~/mis_datos</code>) y no en <code>/mnt/c/…</code>: Git va más rápido y no hay líos de permisos.</div>
-      <div class="callout warn"><b>Una copia que no se restaura no es una copia.</b> Por eso el paso 5 clona el backup en otra carpeta: es la prueba de que el servidor tiene todo.</div>
+      <div class="callout warn"><b>Una copia que no se restaura no es una copia.</b> Por eso la pestaña 2 clona el backup en otra carpeta y recupera archivos: es la prueba de que el servidor tiene todo.</div>
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="red" aria-selected="true">Servidor en la red</button><button type="button" data-tab="auto" aria-selected="false">Claves SSH y script</button></div>
-  <div data-pane="red">
+  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="b1" aria-selected="true">1 · Backup</button><button type="button" data-tab="b2" aria-selected="false">2 · Recuperar</button><button type="button" data-tab="b3" aria-selected="false">3 · Automatizar</button><button type="button" data-tab="b4" aria-selected="false">4 · Ampliaciones</button></div>
+  <div data-pane="b1">
 <div class="codewrap"><pre class="sh"><code># ── 1. WSL: repo local con contenido ──
 mkdir -p ~/mis_datos && cd ~/mis_datos
 mkdir -p documentos
@@ -1230,10 +1244,11 @@ git log --oneline --graph --decorate
 git push
 git status -sb
 │ ## main...origin/main                      # sin [ahead]: sincronizado
-git log origin/main..main                    # no muestra nada
-
-# ── 5. Prueba de recuperación ──
-cd ..
+git log origin/main..main                    # no muestra nada</code></pre></div>
+  </div>
+  <div data-pane="b2" hidden>
+<div class="codewrap"><pre class="sh"><code># ── 5. Prueba de recuperación ──
+cd ~
 git clone alumno@192.168.1.50:/home/alumno/backups/mis_datos.git mis_datos_restaurados
 cd mis_datos_restaurados
 ls -laR                                      # todos los archivos y subcarpetas
@@ -1243,22 +1258,48 @@ git log --oneline                            # y todo el historial
 
 # ── 6. Viajar en el tiempo con git restore ──
 cd ~/mis_datos
-git restore notas.txt                        # deshace cambios de hoy aún sin commit
 git log --oneline                            # busca el hash de la copia que quieres
 git restore --source=d825cb6 notas.txt       # notas.txt como en esa copia (o --source=HEAD~1)
 cat notas.txt
 │ Copia 1
-# Para quedártela: git add . &amp;&amp; git commit. Para volver a la última: git restore notas.txt
-# Para probar sin tocar main: git switch -c pruebas_backup … y luego git switch main</code></pre></div>
+git status -s                                # solo cambia tu carpeta: el historial sigue igual
+│  M notas.txt
+git restore notas.txt                        # vuelve a la última (para quedártela: git add + git commit)
+# Para probar sin tocar main: git switch -c pruebas_backup … y luego git switch main
+
+# ── 7. Borrar un archivo y recuperarlo del servidor ──
+rm documentos/config.ini
+git status -s
+│  D documentos/config.ini
+git fetch                                    # origin/main = lo que tiene el servidor
+git restore --source=origin/main documentos/config.ini
+ls documentos
+│ config.ini  registro.csv  tareas.txt
+git status -s                                # vacío: igual que en el servidor</code></pre></div>
   </div>
-  <div data-pane="auto" hidden>
-<div class="codewrap"><pre class="sh"><code># ── 7a. WSL: clave SSH y copiarla al servidor ──
+  <div data-pane="b3" hidden>
+<div class="codewrap"><pre class="sh"><code># ── 8. WSL: clave SSH y copiarla al servidor ──
 ssh-keygen -t ed25519 -C "backup_local_wsl"  # Enter a todo
 ssh-copy-id alumno@192.168.1.50              # pide la contraseña por última vez
 ssh alumno@192.168.1.50                      # ya entra sin contraseña
 exit
 
-# ── 7b. WSL: script de backup ──
+# ── 9. WSL: alias en ~/.ssh/config (tras la primera conexión) ──
+echo "Host servidor" &gt;&gt; ~/.ssh/config          # &gt;&gt;: si ya tienes un config, no lo borra
+echo "    HostName 192.168.1.50" &gt;&gt; ~/.ssh/config
+echo "    User alumno" &gt;&gt; ~/.ssh/config
+echo "    Port 22" &gt;&gt; ~/.ssh/config            # cámbialo si el SSH del servidor usa otro puerto
+chmod 600 ~/.ssh/config                      # ssh exige que solo tú puedas leerlo
+ssh servidor                                 # = ssh -p 22 alumno@192.168.1.50
+exit
+cd ~/mis_datos
+git remote set-url origin servidor:backups/mis_datos.git   # ruta relativa a /home/alumno
+git remote -v
+│ origin  servidor:backups/mis_datos.git (fetch)
+│ origin  servidor:backups/mis_datos.git (push)
+git fetch                                    # sin errores: el alias funciona
+
+# ── 10. WSL: script de backup ──
 nano ~/hacer_backup.sh                       # pega el script de abajo
 chmod +x ~/hacer_backup.sh                   # permiso de ejecución
 echo "Revisar discos" &gt;&gt; ~/mis_datos/documentos/tareas.txt
@@ -1282,18 +1323,88 @@ fi</code></pre></div>
 <div class="tw"><table>
   <tr><th>Pieza</th><th>Qué hace</th></tr>
   <tr><td><code>ssh-copy-id</code></td><td>Añade tu clave pública a <code>~/.ssh/authorized_keys</code> de <code>alumno</code> en el servidor, con los permisos correctos</td></tr>
+  <tr><td><code>Host</code> / <code>HostName</code></td><td>El alias que escribes y la IP (o nombre) real a la que se conecta</td></tr>
   <tr><td><code>git status --porcelain</code></td><td>Lista los cambios en un formato pensado para scripts: si sale vacío, no hay nada que subir</td></tr>
   <tr><td><code>[ -n "…" ]</code></td><td>Verdadero si el texto no está vacío</td></tr>
   <tr><td><code>cd … || exit 1</code></td><td>Si la carpeta no existe, el script para en vez de hacer commit en otro sitio</td></tr>
 </table></div>
 <p style="margin:.6em 0 0">Sin contraseña, el script puede ejecutarse solo: <code>crontab -e</code> y una línea como <code>0 20 * * * $HOME/hacer_backup.sh</code> (cada día a las 20:00; en WSL, cron solo corre mientras WSL está abierto).</p>
   </div>
-  <h3 style="margin:1em 0 .4em">Retos de ampliación</h3>
-  <ul>
-    <li><b>Conflicto:</b> clona el backup en dos carpetas de WSL (<code>equipo1</code> y <code>equipo2</code>), cambia la misma línea de <code>notas.txt</code> en las dos, sube desde una y resuelve el conflicto en la otra con <code>git pull</code> y <code>git push</code>.</li>
-    <li><b>.gitignore:</b> crea un <code>.gitignore</code> en <code>mis_datos</code> para no subir temporales (<code>*.tmp</code>), cachés ni secretos (<code>.env</code>), y compruébalo con <code>git status</code>. Importante con el script, que hace <code>git add .</code>.</li>
-    <li><b>Puerto SSH:</b> cambia el puerto del SSH del servidor (por ejemplo, a 2222) y actualiza el remoto: <code>git remote set-url origin ssh://alumno@192.168.1.50:2222/home/alumno/backups/mis_datos.git</code>.</li>
-  </ul>
+  <div data-pane="b4" hidden>
+<div class="codewrap"><pre class="sh"><code># ── 11. .gitignore en ~/mis_datos ──
+cd ~/mis_datos
+echo "*.tmp" &gt; .gitignore                    # temporales
+echo ".env" &gt;&gt; .gitignore                    # secretos: contraseñas, tokens
+echo "borrador" &gt; prueba.tmp
+echo "CLAVE=1234" &gt; .env
+git status -s                                # solo aparece .gitignore
+│ ?? .gitignore
+git add .gitignore
+git commit -m "Añade .gitignore"
+git push
+git status --ignored -s                      # !! = ignorado: nunca se sube
+│ !! .env
+│ !! prueba.tmp
+
+# ── 12. Conflicto resuelto con merge (dos copias del equipo) ──
+cd ~
+git clone servidor:backups/mis_datos.git equipo1
+git clone servidor:backups/mis_datos.git equipo2
+cd ~/equipo1
+sed -i 's/Copia 2/Copia 2 revisada por equipo1/' notas.txt
+git commit -am "equipo1: revisa notas"
+git push
+cd ~/equipo2
+sed -i 's/Copia 2/Copia 2 revisada por equipo2/' notas.txt
+git commit -am "equipo2: revisa notas"
+git push                                     # rechazado: el servidor tiene un commit que no tienes
+│  ! [rejected]        main -&gt; main (fetch first)
+git pull --no-rebase                         # trae y une
+│ CONFLICT (content): Merge conflict in notas.txt
+nano notas.txt                               # deja una sola versión y borra &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt;
+git add notas.txt
+git commit -m "Une las notas de equipo1 y equipo2"
+git push
+git log --oneline --graph -4                 # el commit de unión junta las dos ramas
+
+# ── 13. Conflicto resuelto con git rebase -i (historial sin merge) ──
+cd ~/equipo1
+git pull                                     # al día: trae la unión del paso 12
+cd ~/equipo2
+sed -i 's/Revisar copias/Revisar copias cada lunes/' documentos/tareas.txt
+git commit -am "equipo2: revisar copias los lunes"
+git push
+cd ~/equipo1                                 # mientras, equipo1 trabaja sin subir
+sed -i 's/Revisar copias/Revisar copias a diario/' documentos/tareas.txt
+git commit -am "equipo1: revisar copias a diario"
+echo "2;Servidor02" &gt;&gt; documentos/registro.csv
+git commit -am "wip"
+git fetch
+git status -sb
+│ ## main...origin/main [ahead 2, behind 1]
+git rebase -i origin/main                    # se abre el editor con tus 2 commits (el más antiguo arriba)</code></pre></div>
+  <div class="cols" style="gap:12px">
+<pre class="txt"><code># Lo que ves:
+pick 3f1c2a9 equipo1: revisar copias a diario
+pick 8b7d4e0 wip</code></pre>
+<pre class="txt"><code># Lo que escribes (guardar y salir):
+pick  3f1c2a9 equipo1: revisar copias a diario
+fixup 8b7d4e0 wip</code></pre>
+  </div>
+<div class="codewrap"><pre class="sh"><code>│ CONFLICT (content): Merge conflict in documentos/tareas.txt
+nano documentos/tareas.txt                   # p. ej. "Revisar copias a diario y cada lunes", sin marcas
+git add documentos/tareas.txt
+git rebase --continue                        # guarda el mensaje; después aplica el fixup
+│ Successfully rebased and updated refs/heads/main.
+git log --oneline --graph -3                 # en línea recta: sin commit de merge
+git push
+
+# ── 14. ~/mis_datos al día ──
+cd ~/mis_datos
+git pull
+git status -sb
+│ ## main...origin/main</code></pre></div>
+  </div>
   </details>
 </section>
 

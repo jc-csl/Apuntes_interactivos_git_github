@@ -6,7 +6,7 @@
 "use strict";
 const HOME='/home/alumno', PRACT=HOME+'/practicas-git', GH='/.github';
 // servidor de la red simulado (ssh alumno@192.168.1.50): su disco vive bajo SRVFS
-const SRVFS='/.srv', SRVIP='192.168.1.50', isSrvUrl=u=>/^[\w.-]+@(192\.168\.1\.50|servidor):/.test(u);
+const SRVFS='/.srv', SRVIP='192.168.1.50';
 class Fail extends Error{}
 const die=m=>{ throw new Fail(m); };
 const dirname=p=>p.replace(/\/[^/]*$/,'')||'/', basename=p=>p.replace(/\/+$/,'').replace(/.*\//,'');
@@ -78,6 +78,13 @@ function splitCmds(line){ const T=tokenize(line), out=[]; let cur=[];
 function Env(){
 const E={files:{},dirs:new Set(['/','/home',HOME]),cwd:HOME,repos:{},C:{},cfg:{},t:0,hist:[],out:[],agent:[],agentOn:false,cred:false,mark:{},quiet:false,edit:null,stdin:null,clearReq:false,gh:{auth:false,proto:null,scopes:[]}};
 let cap=null;
+// ¿es el servidor? alumno@192.168.1.50, 192.168.1.50 o un alias de ~/.ssh/config (Host x + HostName 192.168.1.50)
+function srvHost(h){ const m=h.match(/^(?:([\w.-]+)@)?([\w.-]+)$/); if(!m) return null; let user=m[1];
+  if(m[2]!==SRVIP){ const blk=(E.files[HOME+'/.ssh/config']||'').split(/^\s*Host\s+/mi).slice(1).map(b=>b.split('\n')).find(L=>L[0].trim().split(/\s+/).includes(m[2])); if(!blk) return null;
+    const kv=k=>{ for(const l of blk.slice(1)){ const x=l.trim().match(/^(\w+)\s+(\S+)/); if(x&&x[1].toLowerCase()===k) return x[2]; } };
+    if(kv('hostname')!==SRVIP) return null; user=user||kv('user'); }
+  return {user:user||'alumno'}; }
+const isSrvUrl=u=>{ const m=u.match(/^([^:/]+):(?!\/\/)/); return !!(m&&srvHost(m[1])); };
 const GITCONFIG=HOME+'/.gitconfig';
 function cfgText(){ const S={}; for(const [k,v] of Object.entries(E.cfg)){ const i=k.indexOf('.'), j=k.lastIndexOf('.');
     const sec=i===j?k.slice(0,i):`${k.slice(0,i)} "${k.slice(i+1,j)}"`; (S[sec]=S[sec]||[]).push(`\t${k.slice(j+1)} = ${v}`); }
@@ -256,7 +263,7 @@ function remoteRepo(R,name){ const url=R.remotes[name];
   const S=repoByUrl(url,R.root);
   if(!S) die(isGHurl(url)?'ERROR: Repository not found.\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.':`fatal: '${url}' does not appear to be a git repository\nfatal: Could not read from remote repository.`);
   return {S,url}; }
-function httpsAuth(url){ if(isSrvUrl(url)){ if(!E.srvKey) hint(`${url.split('@')[0]}@${SRVIP}'s password: ********`); return; }
+function httpsAuth(url){ if(isSrvUrl(url)){ if(!E.srvKey) hint(`${srvHost(url.split(':')[0]).user}@${SRVIP}'s password: ********`); return; }
   if(!/^https:/.test(url)||E.cred) return; hint(`Username for 'https://github.com': usuario\nPassword for 'https://usuario@github.com': ******** (pegas el token, no tu contraseña)`); if(getCfg(null,'credential.helper')) E.cred=true; }
 function fetchRemote(R,name,prune){ const {S,url}=remoteRepo(R,name); httpsAuth(url); const L=[];
   for(const [b,h] of Object.entries(S.heads)){ const k=name+'/'+b, old=R.rrefs[k]; if(old===h) continue;
@@ -530,7 +537,7 @@ const G={
   if(!S) die(isGHurl(url)?'ERROR: Repository not found.\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.':`fatal: repository '${url}' does not exist`);
   httpsAuth(url);
   if(f.bare){ const R=newRepo(dir,true,S.head); R.heads={...S.heads}; for(const t in S.tags) R.tags[t]={...S.tags[t]}; return say('done.'); }
-  const R=newRepo(dir,false,S.head); R.remotes.origin=isGHurl(url)||/^[\w.-]+@/.test(url)?url:S.root;
+  const R=newRepo(dir,false,S.head); R.remotes.origin=isGHurl(url)||/^[\w.-]+@/.test(url)||isSrvUrl(url)?url:S.root;
   for(const [b,h] of Object.entries(S.heads)) R.rrefs['origin/'+b]=h; for(const t in S.tags) R.tags[t]={...S.tags[t]};
   const def=f.b||f.branch||S.head; R.head=def; R.upstream[def]={remote:'origin',merge:def};
   if(S.heads[def]==null){ hint('warning: You appear to have cloned an empty repository.'); return; }
@@ -775,16 +782,17 @@ const SH={
   if(p.endsWith('.pub')) die(`Error loading key "${x}": invalid format\n(ssh-add necesita la clave PRIVADA, sin .pub)`);
   E.agent.push(p); say(`Identity added: ${x} (${(E.files[p+'.pub']||'').trim().split(' ')[2]||'alumno@aula'})`); },
  ssh(a){ const pos=a.filter((v,i)=>!/^-/.test(v)&&a[i-1]!=='-o'&&a[i-1]!=='-p'), host=pos[0]||'';
-  const sm=host.match(/^(?:([\w.-]+)@)?(192\.168\.1\.50|servidor)$/);
-  if(sm){ if(E.host) die('(simulador) ya estás en el servidor: escribe exit para volver a tu PC');
+  const sv=srvHost(host);
+  if(sv){ if(E.host) die('(simulador) ya estás en el servidor: escribe exit para volver a tu PC');
     if(pos.length>1) die(`(simulador) entra con ssh ${host} y escribe el comando ya en el servidor`);
     if(!E.srvKnown){ hint(`The authenticity of host '${SRVIP} (${SRVIP})' can't be established.
 ED25519 key fingerprint is SHA256:q3vHk2mDqk9Zp0x7uX8sYc1rTn4fLw6bJe5aGd2oVzM.
 Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
 Warning: Permanently added '${SRVIP}' (ED25519) to the list of known hosts.`); E.srvKnown=true; }
-    if(!E.srvKey||a.some(v=>/PubkeyAuthentication=no/.test(v))){ if(E.srvNoPass) die(`${sm[1]||'alumno'}@${SRVIP}: Permission denied (publickey).`); hint(`${sm[1]||'alumno'}@${SRVIP}'s password: ********`); }
+    if(!E.srvKey||a.some(v=>/PubkeyAuthentication=no/.test(v))){ if(E.srvNoPass) die(`${sv.user}@${SRVIP}: Permission denied (publickey).`); hint(`${sv.user}@${SRVIP}'s password: ********`); }
     say('Welcome to Ubuntu 24.04 LTS (servidor simulado). Para volver a tu PC: exit');
     mkdirp(SRVFS+HOME); E.pcCwd=E.cwd; E.host='servidor'; E.cwd=SRVFS+HOME; return; }
+  if(/^(?:[\w.-]+@)?[\w-]+$/.test(host)) die(`ssh: Could not resolve hostname ${host.replace(/^.*@/,'')}: Name or service not known`);
   if(!/github\.com/.test(host)) die(`ssh: connect to host ${host.replace(/^.*@/,'')} port 22: Connection timed out (simulador: solo github.com)`);
   if(!E.agent.length&&!Object.keys(E.files).some(f=>f.startsWith(HOME+'/.ssh/id_')&&!f.endsWith('.pub'))) die('git@github.com: Permission denied (publickey).');
   hint('# (simulado: se supone que ya has pegado la clave pública en GitHub → Settings → SSH and GPG keys)'); say("Hi usuario! You've successfully authenticated, but GitHub does not provide shell access."); },
@@ -792,10 +800,10 @@ Warning: Permanently added '${SRVIP}' (ED25519) to the list of known hosts.`); E
   say(`logout
 Connection to ${SRVIP} closed.`); E.host=null; E.cwd=E.pcCwd||HOME; },
  'ssh-copy-id'(a){ const host=a.filter(v=>!/^-/.test(v))[0]||''; if(E.host) die('(simulador) ejecuta ssh-copy-id desde tu PC: escribe exit');
-  if(!/^(?:[\w.-]+@)?(192\.168\.1\.50|servidor)$/.test(host)) die(`ssh: connect to host ${host.replace(/^.*@/,'')} port 22: Connection timed out (simulador: solo ${SRVIP})`);
+  const sv=srvHost(host); if(!sv) die(`ssh: connect to host ${host.replace(/^.*@/,'')} port 22: Connection timed out (simulador: solo ${SRVIP})`);
   const key=Object.keys(E.files).find(f=>f.startsWith(HOME+'/.ssh/id_')&&f.endsWith('.pub')); if(!key) die('/usr/bin/ssh-copy-id: ERROR: No identities found');
   hint(`/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "${key.replace(HOME,'~')}"
-${host.includes('@')?host.split('@')[0]:'alumno'}@${SRVIP}'s password: ********`);
+${sv.user}@${SRVIP}'s password: ********`);
   write(SRVFS+HOME+'/.ssh/authorized_keys',(E.files[SRVFS+HOME+'/.ssh/authorized_keys']||'')+E.files[key]); E.srvKey=true;
   say(`
 Number of key(s) added: 1
@@ -1171,15 +1179,21 @@ const SPECS={
   ['El último commit es un merge con README.md y tus archivos',A=>{ const c=A.head('proyecto'); return c.parents.length===2&&'README.md' in c.tree&&'index.html' in c.tree; }],
   ['GitHub tiene tu main',A=>A.gh('usuario','proyecto').heads.main===A.br('proyecto','main')],
   ['main vinculada a origin/main',A=>!!A.repo('proyecto').upstream.main]]},
-'e-bare':{ pane:'red', parts:[['PC (WSL)',null,'aula'],['Servidor 192.168.1.50',null,'servidor']], note:'Tu PC (WSL) y el servidor <code>192.168.1.50</code> con el usuario <code>alumno</code>. Cambia de máquina con las pestañas de la terminal: la del servidor hace el <code>ssh</code> por ti y la del PC, el <code>exit</code>.',
+'e-bare':{ pane:'all', parts:[['PC (WSL)',null,'aula'],['Servidor 192.168.1.50',null,'servidor']], note:'Tu PC (WSL) y el servidor <code>192.168.1.50</code> con el usuario <code>alumno</code>. Cambia de máquina con las pestañas de la terminal: la del servidor hace el <code>ssh</code> por ti y la del PC, el <code>exit</code>. Las pestañas del enunciado (1 a 4) se hacen en orden.',
  setup:T=>{ T.base(); T.sh('cd ~'); },
  checks:[
   ['Repo bare en el servidor: ~/backups/mis_datos.git',A=>A.repo(SRVBAK).bare],
-  ['~/mis_datos tiene origin → alumno@192.168.1.50:…/backups/mis_datos.git',A=>/@192\.168\.1\.50:.*backups\/mis_datos\.git$/.test(A.repo('../mis_datos').remotes.origin)],
+  ['~/mis_datos tiene origin → el servidor (…/backups/mis_datos.git)',A=>/^(alumno@192\.168\.1\.50|[\w-]+):.*backups\/mis_datos\.git$/.test(A.repo('../mis_datos').remotes.origin)],
   ['El servidor tiene la actualización (documentos/tareas.txt)',A=>'documentos/tareas.txt' in A.treeOf(A.repo(SRVBAK).heads.main)],
-  ['main sincronizada con el servidor',A=>A.br('../mis_datos','main')===A.repo(SRVBAK).heads.main],
-  ['Copia restaurada en ~/mis_datos_restaurados',A=>A.br('../mis_datos_restaurados','main')===A.repo(SRVBAK).heads.main],
-  ['notas.txt recuperado de la copia inicial con git restore --source',A=>{ const L=A.log('../mis_datos'), f=A.file('../mis_datos/notas.txt'); return A.used(/^git restore --source/)&&L.length>1&&f===L[L.length-1].tree['notas.txt']&&f!==L[0].tree['notas.txt']; }]]},
+  ['main de ~/mis_datos sincronizada con el servidor',A=>A.br('../mis_datos','main')===A.repo(SRVBAK).heads.main],
+  ['Copia restaurada en ~/mis_datos_restaurados',A=>A.isAnc(A.br('../mis_datos_restaurados','main'),A.repo(SRVBAK).heads.main)&&'documentos/tareas.txt' in A.tree('../mis_datos_restaurados')],
+  ['notas.txt de la copia inicial con git restore --source=<hash>',A=>A.used(/^git restore (--source[= ]|-s ?)(?!origin)\S+ .*notas\.txt/)],
+  ['config.ini borrado en local y recuperado con git restore --source=origin/main',A=>A.tried(/^rm .*config\.ini/)&&A.used(/^git restore (--source[= ]|-s ?)origin\/main .*config\.ini/)&&A.file('../mis_datos/documentos/config.ini')!=null],
+  ['Entras sin contraseña: clave copiada con ssh-copy-id',A=>!!A.env.srvKey],
+  ['Alias en ~/.ssh/config (HostName 192.168.1.50) y origin con el alias',A=>/HostName\s+192\.168\.1\.50/i.test(A.file('~/.ssh/config')||'')&&A.used(/^ssh [a-z][\w-]*$/)&&/^[\w-]+:/.test(A.repo('../mis_datos').remotes.origin)],
+  ['.gitignore en el servidor con *.tmp y .env, y sin .env subido',A=>{ const t=A.treeOf(A.repo(SRVBAK).heads.main); return /\*\.tmp/.test(t['.gitignore']||'')&&/\.env/.test(t['.gitignore']||'')&&!('.env' in t); }],
+  ['Conflicto resuelto con merge: commit de unión en el servidor y notas.txt sin marcas',A=>{ const h=A.repo(SRVBAK).heads.main; return A.logOf(h).some(c=>c.parents.length===2)&&noMarks(A.treeOf(h)['notas.txt']); }],
+  ['Conflicto resuelto con git rebase -i: historial lineal y subido',A=>{ const h=A.repo(SRVBAK).heads.main; return A.tried(/^git rebase -i/)&&A.used(/^git rebase --continue/)&&A.C(h).parents.length===1&&noMarks(A.treeOf(h)['documentos/tareas.txt']); }]]},
 'e-copiar':{ note:'GitHub (simulado): el original <code>https://github.com/robertovormittag/phonetic-website.git</code> (rama master) y tu repo vacía <code>git@github.com:usuario/phonetic-website.git</code>.',
  setup:T=>{ T.base(); T.gh('robertovormittag','phonetic-website',[['Initial commit',{'index.html':'<h1>Phonetic alphabet</h1>\n'}],['Add alphabet table',{'alphabet.html':'<p>Alfa Bravo Charlie</p>\n'}]],{b:'master'}); T.gh('usuario','phonetic-website'); },
  checks:[
@@ -1609,7 +1623,7 @@ function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SP
   const c=s.cloneNode(true); c.querySelectorAll('details.sol,.lab-open,.kicker,.copy').forEach(x=>x.remove()); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
   const st=document.createElement('div'); st.className='ex lab-st'; st.append(...c.childNodes);
   const res=document.createElement('div'); res.id='labRes'; res.innerHTML=env.res;
-  $('#labEx').replaceChildren(st,res); wireTabs(res); $('#labEx').scrollTop=0;
+  $('#labEx').replaceChildren(st,res); wireTabs(st); wireTabs(res); $('#labEx').scrollTop=0;
   const g=s.querySelector('.ba')&&window.labGraph?env.g0:null;  // grafo solo en los ejercicios de ramas y fusiones
   $('#labNote').innerHTML=spec.note?'<b>Punto de partida.</b> '+spec.note:''; setTabs(spec.parts);
   if(g){ const d=document.createElement('div'); d.className='lab-graph';  // en la columna izquierda: la terminal gana altura
@@ -1647,7 +1661,8 @@ document.addEventListener('keydown',e=>{ if($('#lab').hidden||e.target===In||e.t
 
 function wireTabs(root){ root.querySelectorAll('[data-tabgroup]').forEach(g=>{ const btns=[...g.querySelectorAll('button')], panes=[...g.parentElement.querySelectorAll(':scope > [data-pane]')];
   btns.forEach(b=>b.addEventListener('click',()=>{ btns.forEach(x=>x.setAttribute('aria-selected',x===b)); panes.forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab); })); }); }
-function solCmds(sol,pane){ let codes=[...sol.querySelectorAll('pre.sh code')]; const pn=pane&&sol.querySelector(`[data-pane="${pane}"]`); if(pn) codes=[...pn.querySelectorAll('pre.sh code')];
+function solCmds(sol,pane){ let codes=[...sol.querySelectorAll('pre.sh code')]; const pn=pane&&pane!=='all'&&sol.querySelector(`[data-pane="${pane}"]`); if(pane==='all');
+  else if(pn) codes=[...pn.querySelectorAll('pre.sh code')];
   else { const tabs=sol.querySelector('[data-pane]'); if(tabs) codes=[...tabs.querySelectorAll('pre.sh code')]; }
   const out=[]; for(const c of codes) for(const l of (c.dataset.raw||c.textContent).split('\n')){ if(/^│/.test(l)||/^\s*#/.test(l)||!l.trim()) continue;
     for(const p of splitCmds(l.replace(/\s{2,}#\s.*$/,''))) if(/^git /.test(p.cmd)&&!out.some(o=>o.shape===p.shape)) out.push(p); }
