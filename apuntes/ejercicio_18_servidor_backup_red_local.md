@@ -40,12 +40,9 @@ Es la versión en red del [ejercicio 7](ejercicio_7_servidor_backup_bare.md), do
    ```bash
    mkdir -p ~/mis_datos && cd ~/mis_datos
    mkdir -p documentos
-   echo "Inventario inicial del equipo - Copia 1" > notas.txt
-   echo "[Red]" > documentos/config.ini              # > crea el archivo
-   echo "IP=192.168.1.50" >> documentos/config.ini   # >> añade una línea al final
-   echo "Puerto=22" >> documentos/config.ini
-   echo "ID;Nombre;Estado" > documentos/registro.csv
-   echo "1;Servidor01;Activo" >> documentos/registro.csv
+   echo "Copia 1" > notas.txt     # > crea el archivo (cualquier texto vale)
+   echo "IP=192.168.1.50" > documentos/config.ini
+   echo "ID;Nombre" > documentos/registro.csv
    ls -laR                        # comprueba archivos y subcarpeta
    ```
 
@@ -106,9 +103,8 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
 1. **Cambia los datos:** una línea más en `notas.txt` y un archivo nuevo.
 
    ```bash
-   echo "Actualización: Añadido segundo servidor" >> notas.txt
-   echo "1. Revisar copias" > documentos/tareas.txt
-   echo "2. Verificar logs" >> documentos/tareas.txt
+   echo "Copia 2" >> notas.txt    # >> añade una línea al final
+   echo "Revisar copias" > documentos/tareas.txt
    ```
 
 2. **Mira qué ha cambiado antes del commit:**
@@ -116,7 +112,7 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
    ```bash
    git status                     # modificados y sin seguimiento, con explicación
    git status -s                  #  M notas.txt   ?? documentos/tareas.txt
-   git diff                       # +Actualización: Añadido segundo servidor
+   git diff                       # +Copia 2
    ```
 
    `git diff` solo muestra archivos **ya rastreados**: `tareas.txt` no aparece hasta que lo añades.
@@ -160,7 +156,7 @@ Al final del `push` verás `* [new branch]  main -> main`. La opción `-u` vincu
    cd ~/mis_datos
    git log --oneline                          # apunta el hash de la copia inicial
    git restore --source=d825cb6 notas.txt     # usa tu hash (o --source=HEAD~1)
-   cat notas.txt                              # Inventario inicial del equipo - Copia 1
+   cat notas.txt                              # Copia 1
    git status -s                              #  M notas.txt
    ```
 

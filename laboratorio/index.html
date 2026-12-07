@@ -143,7 +143,7 @@ pre.txt .cf{color:var(--bad)}
 .terminal-tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
 .terminal-tabs button{font:500 .85rem var(--f-body);border:0;background:transparent;color:var(--ink);padding:.3em .75em;border-radius:4px;cursor:pointer;white-space:nowrap}
 .terminal-tabs button:hover{background:var(--surface)}
-.terminal-tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.terminal-tabs button[aria-selected="true"],.terminal-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .terminal pre{margin:0;border-radius:0}
 .terminal .copy{position:static;margin-left:auto;background:var(--surface);color:var(--accent);border-color:var(--accent)}
 .legend-code{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted);margin:.3em 0}
@@ -312,7 +312,8 @@ body.lab-on{overflow:hidden}
 .lab-tw{display:flex;flex-direction:column;min-height:0;padding:12px;gap:8px;position:relative}
 .lab-note{font-size:.92rem;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px}
 .lab-note:empty{display:none}
-.lab-graph{margin-top:8px}
+.lab-graph{margin:0 0 1em}
+.lab-graph h4{margin:0 0 .4em;font-size:.95rem}
 .lab-graph svg{display:block;width:100%;max-height:10rem;background:var(--surface);border-radius:6px}
 .lab-graph p{margin:.35em 0 0;font-size:.8rem;color:var(--muted);line-height:1.4}
 .lab-tw .terminal{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
@@ -1152,14 +1153,13 @@ git status -sb
     <div class="prose">
       <p class="sit"><b>Situación.</b> Quieres guardar copias de tu carpeta <code>mis_datos</code> en un servidor Ubuntu de la red local (<code>192.168.1.50</code>) en lugar de en GitHub. Trabajas desde <b>WSL (Ubuntu)</b> en tu PC y entras al servidor por SSH con su usuario, <b><code>alumno</code></b>.</p>
       <ol class="goal">
-        <li>En WSL, crea <code>~/mis_datos</code> con <code>notas.txt</code>, <code>documentos/config.ini</code> y <code>documentos/registro.csv</code>; inicia la repo en <code>main</code> y haz el primer commit.</li>
+        <li>En WSL, crea <code>~/mis_datos</code> con <code>notas.txt</code>, <code>documentos/config.ini</code> y <code>documentos/registro.csv</code> (cualquier contenido: una línea en cada uno basta); inicia la repo en <code>main</code> y haz el primer commit.</li>
         <li>Entra al servidor como <code>alumno</code> y crea la repo <b>bare</b> <code>~/backups/mis_datos.git</code>.</li>
         <li>Añade el servidor como <code>origin</code> y haz el backup inicial con <code>git push -u</code>.</li>
-        <li>Añade una línea a <code>notas.txt</code> y crea <code>documentos/tareas.txt</code>. Antes de subir, mira qué ha cambiado y qué commits faltan en el servidor; después sube y comprueba que estás sincronizado.</li>
+        <li>Añade una línea cualquiera a <code>notas.txt</code> y crea <code>documentos/tareas.txt</code> con cualquier contenido. Antes de subir, mira qué ha cambiado y qué commits faltan en el servidor; después sube y comprueba que estás sincronizado.</li>
         <li><b>Prueba de recuperación</b>: clona el backup en <code>mis_datos_restaurados</code>.</li>
         <li>Recupera <code>notas.txt</code> tal como estaba en la copia inicial con <code>git restore --source</code>.</li>
         <li><b>Automatiza</b>: entra sin contraseña con una clave SSH y haz un script que suba los cambios con un solo comando.</li>
-        <li><b>Laboratorio</b>: repite los pasos 1 a 6 en tu equipo, con una carpeta haciendo de servidor.</li>
       </ol>
       <div class="cmds"><span>Comandos</span><code>git init --bare</code><code>git remote add</code><code>git push -u</code><code>git status -sb</code><code>git log origin/main..main</code><code>git clone</code><code>git restore --source</code><code>ssh-copy-id</code></div>
     </div>
@@ -1171,14 +1171,14 @@ git status -sb
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="red" aria-selected="true">Servidor en la red</button><button type="button" data-tab="auto" aria-selected="false">Claves SSH y script</button><button type="button" data-tab="lab" aria-selected="false">Laboratorio en tu equipo</button></div>
+  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="red" aria-selected="true">Servidor en la red</button><button type="button" data-tab="auto" aria-selected="false">Claves SSH y script</button></div>
   <div data-pane="red">
 <div class="codewrap"><pre class="sh"><code># ── 1. WSL: repo local con contenido ──
 mkdir -p ~/mis_datos && cd ~/mis_datos
 mkdir -p documentos
-echo "Inventario inicial del equipo - Copia 1" &gt; notas.txt
-printf "[Red]\nIP=192.168.1.50\nPuerto=22\n" &gt; documentos/config.ini
-printf "ID;Nombre;Estado\n1;Servidor01;Activo\n" &gt; documentos/registro.csv
+echo "Copia 1" &gt; notas.txt                   # &gt; crea el archivo (cualquier texto vale)
+echo "IP=192.168.1.50" &gt; documentos/config.ini
+echo "ID;Nombre" &gt; documentos/registro.csv
 ls -laR                                      # comprueba los archivos creados
 git init -b main
 git status
@@ -1208,15 +1208,15 @@ git push -u origin main                      # -u: en adelante basta con git pus
 │ branch 'main' set up to track 'origin/main'.
 
 # ── 4. WSL: cambios, revisar y subir ──
-echo "Actualización: Añadido segundo servidor" &gt;&gt; notas.txt
-printf "1. Revisar copias\n2. Verificar logs\n" &gt; documentos/tareas.txt
+echo "Copia 2" &gt;&gt; notas.txt                  # &gt;&gt; añade una línea al final
+echo "Revisar copias" &gt; documentos/tareas.txt
 git status -s                                # M = modificado, ?? = nuevo sin seguimiento
 │  M notas.txt
 │ ?? documentos/tareas.txt
 git diff                                     # líneas cambiadas en archivos ya rastreados
 │ @@ -1 +1,2 @@
-│  Inventario inicial del equipo - Copia 1
-│ +Actualización: Añadido segundo servidor
+│  Copia 1
+│ +Copia 2
 git add .
 git commit -m "Actualización de backup: notas y tareas"
 git status -sb                               # ¿voy por delante del servidor?
@@ -1247,7 +1247,7 @@ git restore notas.txt                        # deshace cambios de hoy aún sin c
 git log --oneline                            # busca el hash de la copia que quieres
 git restore --source=d825cb6 notas.txt       # notas.txt como en esa copia (o --source=HEAD~1)
 cat notas.txt
-│ Inventario inicial del equipo - Copia 1
+│ Copia 1
 # Para quedártela: git add . &amp;&amp; git commit. Para volver a la última: git restore notas.txt
 # Para probar sin tocar main: git switch -c pruebas_backup … y luego git switch main</code></pre></div>
   </div>
@@ -1287,45 +1287,6 @@ fi</code></pre></div>
   <tr><td><code>cd … || exit 1</code></td><td>Si la carpeta no existe, el script para en vez de hacer commit en otro sitio</td></tr>
 </table></div>
 <p style="margin:.6em 0 0">Sin contraseña, el script puede ejecutarse solo: <code>crontab -e</code> y una línea como <code>0 20 * * * $HOME/hacer_backup.sh</code> (cada día a las 20:00; en WSL, cron solo corre mientras WSL está abierto).</p>
-  </div>
-  <div data-pane="lab" hidden>
-<div class="codewrap"><pre class="sh"><code># El "servidor" es una carpeta: el remoto es una ruta en lugar de alumno@192.168.1.50:…
-git init --bare -b main ~/practicas-git/servidor/mis_datos.git
-│ Initialized empty Git repository in /home/alumno/practicas-git/servidor/mis_datos.git/
-
-mkdir -p ~/practicas-git/mis_datos &amp;&amp; cd ~/practicas-git/mis_datos
-mkdir -p documentos
-echo "Inventario inicial del equipo - Copia 1" &gt; notas.txt
-printf "[Red]\nIP=192.168.1.50\nPuerto=22\n" &gt; documentos/config.ini
-printf "ID;Nombre;Estado\n1;Servidor01;Activo\n" &gt; documentos/registro.csv
-git init -b main
-git add . &amp;&amp; git commit -m "Copia de seguridad inicial"
-git remote add origin ~/practicas-git/servidor/mis_datos.git
-git push -u origin main
-│  * [new branch]      main -&gt; main
-
-echo "Actualización: Añadido segundo servidor" &gt;&gt; notas.txt
-printf "1. Revisar copias\n2. Verificar logs\n" &gt; documentos/tareas.txt
-git status -s
-│  M notas.txt
-│ ?? documentos/tareas.txt
-git add . &amp;&amp; git commit -m "Actualización de backup: notas y tareas"
-git status -sb
-│ ## main...origin/main [ahead 1]
-git log origin/main..main --oneline
-git push
-git status -sb
-│ ## main...origin/main
-
-cd ..
-git clone servidor/mis_datos.git mis_datos_restaurados
-ls mis_datos_restaurados/documentos
-│ config.ini  registro.csv  tareas.txt
-
-cd mis_datos
-git restore --source=HEAD~1 notas.txt
-cat notas.txt
-│ Inventario inicial del equipo - Copia 1</code></pre></div>
   </div>
   <h3 style="margin:1em 0 .4em">Retos de ampliación</h3>
   <ul>
@@ -1407,7 +1368,8 @@ git clone servidor/proyecto.git pc-ana       # dos "ordenadores" = dos carpetas
 git clone servidor/proyecto.git pc-benat
 cd pc-ana
 git config user.name "Ana" &amp;&amp; git config user.email "ana@ejemplo.com"   # sin --global: solo esta repo
-printf "Lista de la compra\n- pan\n" &gt; lista.txt
+echo "Lista de la compra" &gt; lista.txt
+echo "- pan" &gt;&gt; lista.txt
 git add . &amp;&amp; git commit -m "Lista inicial" &amp;&amp; git push -u origin main
 cd ../pc-benat
 git config user.name "Beñat" &amp;&amp; git config user.email "benat@ejemplo.com"
@@ -1422,7 +1384,8 @@ git status -sb && git log --oneline           # situación inicial
 │ ## main...origin/main
 │ 9a9bb7a (HEAD -&gt; main, origin/main) Lista inicial
 
-printf -- "- leche\n- huevos\n" &gt;&gt; lista.txt
+echo "- leche" &gt;&gt; lista.txt
+echo "- huevos" &gt;&gt; lista.txt
 echo "Comprar el sábado" &gt; notas.txt
 git status -s
 │  M lista.txt
@@ -1950,7 +1913,7 @@ git log --oneline -1                       # situación final
   <h2><code>reset --hard</code>: tirar un experimento fallido</h2>
   <div class="cols wide-l">
     <div class="prose">
-      <p class="sit"><b>Situación A.</b> Hiciste "Experimento 1" y "Experimento 2" en local; no funcionan y no quieres conservar nada.<br><b>Situación B.</b> En otra repo en la que trabajas <b>solo</b>, subiste por error un commit y quieres que desaparezca también de GitHub.</p>
+      <p class="sit"><b>Situaciones.</b><b>A.</b> Hiciste "Experimento 1" y "Experimento 2" en local; no funcionan y no quieres conservar nada.<br><b>B.</b> En otra repo en la que trabajas <b>solo</b>, subiste por error un commit y quieres que desaparezca también de GitHub.</p>
       <ol class="goal">
         <li>A: vuelve a "Tema 4" borrando commits y archivos.</li>
         <li>B: elimina el último commit en local y fuerza el remoto de forma segura.</li>
@@ -2331,7 +2294,7 @@ git log --oneline --graph --all -4          # situación final
     <div class="prose">
       <h3>Receta en 4 pasos</h3>
       <ol>
-        <li><code>git status</code>: localiza los archivos en <i>both modified</i>.</li>
+        <li><code>git status</code>: localiza los archivos en <i>both modified</i> (<code>UU</code> con <code>git status -s</code>).</li>
         <li>Edita cada archivo: deja el contenido correcto y <b>borra las tres marcas</b>.</li>
         <li><code>git add archivo</code>: marca el conflicto como resuelto.</li>
         <li>Termina la operación: <code>git commit</code> (merge), <code>git rebase --continue</code>, <code>git cherry-pick --continue</code> o <code>git revert --continue</code>.</li>
@@ -2340,6 +2303,19 @@ git log --oneline --graph --all -4          # situación final
       <div class="callout warn"><b>En un rebase</b> los papeles se invierten: <code>HEAD</code> es la rama sobre la que te recolocas (lo remoto) y la otra parte es tu commit.</div>
     </div>
   </div>
+  <h3 style="margin-top:1em">Símbolos de <code>git status -s</code></h3>
+  <div class="tw" style="font-size:calc(1em - 2pt)"><table>
+    <tr><th>Símbolo</th><th>Estado</th><th>Qué significa</th></tr>
+    <tr><td><code>??</code></td><td>Sin seguimiento (<i>untracked</i>)</td><td>Archivo nuevo que Git todavía no rastrea</td></tr>
+    <tr><td><code>M</code></td><td>Modificado</td><td>Archivo rastreado con cambios respecto al último commit</td></tr>
+    <tr><td><code>A</code></td><td>Añadido</td><td>Archivo nuevo ya preparado con <code>git add</code></td></tr>
+    <tr><td><code>D</code></td><td>Eliminado</td><td>Borrado de la carpeta o marcado para borrarse</td></tr>
+    <tr><td><code>R</code></td><td>Renombrado</td><td>Cambió de nombre o de carpeta (<code>git mv</code>)</td></tr>
+    <tr><td><code>C</code></td><td>Copiado</td><td>Copia de otro archivo (poco habitual)</td></tr>
+    <tr><td><code>U</code></td><td>Conflicto (<i>unmerged</i>)</td><td>Cambios incompatibles tras un merge, pull o rebase: <code>UU</code> = modificado en los dos lados</td></tr>
+    <tr><td><code>!!</code></td><td>Ignorado</td><td>Excluido por <code>.gitignore</code> (solo con <code>git status -s --ignored</code>)</td></tr>
+  </table></div>
+  <p style="margin:.5em 0 0;font-size:calc(1em - 2pt)">La letra a la <b>izquierda</b> es lo preparado (<code>M&nbsp;</code>) y a la <b>derecha</b>, lo que está sin preparar en la carpeta (<code>&nbsp;M</code>). Más detalle en <a href="#s1-2">Estados de un archivo</a>.</p>
 </section>
 
 <section class="slide ex" id="e-conf-ramas" data-title="Conflicto entre dos ramas" data-level="2">
@@ -2524,7 +2500,7 @@ git log --oneline --graph -3                # situación final: línea recta
   <h2>Cuando una de las dos versiones sobra entera</h2>
   <div class="cols wide-l">
     <div class="prose">
-      <p class="sit"><b>Situación A.</b> Tu copia local es un desastre: quieres dejarla <b>idéntica</b> a la de GitHub.<br><b>Situación B.</b> El remoto tiene un commit equivocado que subiste tú; la buena es tu versión local y trabajas solo en esa rama.<br><b>Situación C.</b> Quieres actualizarte con el servidor, pero con cambios sin confirmar y dando preferencia a tus commits en los conflictos.</p>
+      <p class="sit"><b>Situaciones.</b><b>A.</b> Tu copia local es un desastre: quieres dejarla <b>idéntica</b> a la de GitHub.<br><b>B.</b> El remoto tiene un commit equivocado que subiste tú; la buena es tu versión local y trabajas solo en esa rama.<br><b>C.</b> Quieres actualizarte con el servidor, pero con cambios sin confirmar y dando preferencia a tus commits en los conflictos.</p>
       <div class="cmds"><span>Comandos</span><code>git reset --hard origin/main</code><code>git push --force-with-lease</code><code>git stash</code><code>git merge -X ours</code></div>
     </div>
     <div class="callout bad"><b>⚠️ A y B</b> descartan trabajo de un lado. Antes de lanzarlos, haz <code>git fetch</code> y mira <code>git log --oneline --graph --all</code> para saber qué vas a perder.</div>
@@ -2545,7 +2521,8 @@ git push --force-with-lease                 # ⚠️
 
 # ── C: actualizar priorizando lo mío y conservando cambios sin commit ──
 git fetch
-git stash && git merge -X ours origin/main --no-edit && git stash pop</code></pre></div>
+git stash && git merge -X ours origin/main --no-edit && git stash pop
+# git merge sin rama usa la vinculada (origin/main): git merge -X ours --no-edit</code></pre></div>
   </details>
 </section>
 

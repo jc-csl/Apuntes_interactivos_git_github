@@ -5,6 +5,8 @@
 (function(){
 "use strict";
 const HOME='/home/alumno', PRACT=HOME+'/practicas-git', GH='/.github';
+// servidor de la red simulado (ssh alumno@192.168.1.50): su disco vive bajo SRVFS
+const SRVFS='/.srv', SRVIP='192.168.1.50', isSrvUrl=u=>/^[\w.-]+@(192\.168\.1\.50|servidor):/.test(u);
 class Fail extends Error{}
 const die=m=>{ throw new Fail(m); };
 const dirname=p=>p.replace(/\/[^/]*$/,'')||'/', basename=p=>p.replace(/\/+$/,'').replace(/.*\//,'');
@@ -102,7 +104,9 @@ function rmPath(p){ delete E.files[p]; if(isDir(p)){ for(const f of Object.keys(
 function children(dir){ const s=new Set(), pre=dir==='/'?'/':dir+'/';
   for(const f of [...Object.keys(E.files),...E.dirs]) if(f!==dir&&f.startsWith(pre)) s.add(f.slice(pre.length).split('/')[0]);
   return [...s].sort(); }
-const abs=p=>resolve(E.cwd,p);
+const abs=p=>{ if(!E.host) return resolve(E.cwd,p); const q=p==='~'||p.startsWith('~/')?HOME+p.slice(1):p;
+  const r=q.startsWith('/')?SRVFS+resolve('/',q):resolve(E.cwd,q); return r===SRVFS||r.startsWith(SRVFS+'/')?r:SRVFS; };
+const disp=p=>p===SRVFS||p.startsWith(SRVFS+'/')?p.slice(SRVFS.length)||'/':p;  // ruta tal como se ve dentro del servidor
 
 /* ── repositorios ── */
 function newRepo(root,bare,branch){ const R={root,bare,head:branch,detached:null,heads:{},tags:{},rrefs:{},remotes:{},upstream:{},cfg:{},index:{},conf:{},op:null,reflog:[],stash:[]};
@@ -243,6 +247,7 @@ function graphLog(list,each){ let cols=[];
 /* ── remotos ── */
 function repoByUrl(url,base){ let p; let m=url.match(/^(?:git@github\.com:|https:\/\/github\.com\/)([^/]+)\/(.+?)(?:\.git)?\/?$/);
   if(m) p=`${GH}/${m[1]==='TU_USUARIO'?'usuario':m[1]}/${m[2]}.git`;
+  else if(isSrvUrl(url)){ const q=url.replace(/^[^:]+:/,''); p=SRVFS+resolve(HOME,q); }
   else { m=url.match(/^[\w.-]+@[\w.-]+:(\/.*)$/); p=m?m[1]:resolve(base||E.cwd,url.replace(/^file:\/\//,'')); }
   return E.repos[p]||E.repos[p.replace(/\/\.git$/,'')]||null; }
 const isGHurl=u=>/github\.com/.test(u);
@@ -251,7 +256,8 @@ function remoteRepo(R,name){ const url=R.remotes[name];
   const S=repoByUrl(url,R.root);
   if(!S) die(isGHurl(url)?'ERROR: Repository not found.\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.':`fatal: '${url}' does not appear to be a git repository\nfatal: Could not read from remote repository.`);
   return {S,url}; }
-function httpsAuth(url){ if(!/^https:/.test(url)||E.cred) return; hint(`Username for 'https://github.com': usuario\nPassword for 'https://usuario@github.com': ******** (pegas el token, no tu contraseña)`); if(getCfg(null,'credential.helper')) E.cred=true; }
+function httpsAuth(url){ if(isSrvUrl(url)){ if(!E.srvKey) hint(`${url.split('@')[0]}@${SRVIP}'s password: ********`); return; }
+  if(!/^https:/.test(url)||E.cred) return; hint(`Username for 'https://github.com': usuario\nPassword for 'https://usuario@github.com': ******** (pegas el token, no tu contraseña)`); if(getCfg(null,'credential.helper')) E.cred=true; }
 function fetchRemote(R,name,prune){ const {S,url}=remoteRepo(R,name); httpsAuth(url); const L=[];
   for(const [b,h] of Object.entries(S.heads)){ const k=name+'/'+b, old=R.rrefs[k]; if(old===h) continue;
     L.push(old==null?` * [new branch]      ${b} -> ${k}`:isAnc(old,h)?`   ${old}..${h}  ${b} -> ${k}`:` + ${old}...${h} ${b} -> ${k}  (forced update)`); R.rrefs[k]=h; }
@@ -359,7 +365,7 @@ const G={
   if(E.repos[dir]) return say(`Reinitialized existing Git repository in ${dir}${bare?'':'/.git'}/`);
   let br=f.b||f['initial-branch']||getCfg(null,'init.defaultBranch');
   if(!br){ br='master'; hint("hint: Using 'master' as the name for the initial branch. This default branch name\nhint: is subject to change. To configure the initial branch name to use in all\nhint: of your new repositories, which will suppress this warning, call:\nhint:\nhint: \tgit config --global init.defaultBranch <name>"); }
-  newRepo(dir,bare,br); say(`Initialized empty ${f.shared?'shared ':''}Git repository in ${dir}${bare?'':'/.git'}/`); },
+  newRepo(dir,bare,br); say(`Initialized empty ${f.shared?'shared ':''}Git repository in ${disp(dir)}${bare?'':'/.git'}/`); },
  config(a){ const {f,args}=P(a); const R=findRepo(); const scope=f.global||f.system?'global':f.local?'local':null;
   if(f.list||f.l){ const L=[], add=(o,src)=>Object.entries(o).forEach(([k,v])=>L.push((f['show-origin']?src+'\t':'')+k+'='+v));
     if(scope!=='local') add(E.cfg,'file:'+HOME+'/.gitconfig'); if(scope!=='global'&&R) add(R.cfg,'file:.git/config'); return say(L.join('\n')); }
@@ -502,7 +508,7 @@ const G={
   if(f.abort){ if(!R.op||R.op.type!=='merge') die('fatal: There is no merge to abort (MERGE_HEAD missing).'); hardTo(R,headHash(R)); R.op=null; return; }
   if(f.continue){ if(!R.op||R.op.type!=='merge') die('fatal: There is no merge in progress (MERGE_HEAD missing).'); return G.commit(['--no-edit']); }
   if(R.op) die(Object.keys(R.conf).length?"error: Merging is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.":'fatal: You have not concluded your merge (MERGE_HEAD exists).\nPlease, commit your changes before you merge.');
-  const name=args[0]; if(!name) die('fatal: No remote for the current branch.');
+  const u=R.head&&R.upstream[R.head], name=args[0]||(u&&u.remote+'/'+u.merge); if(!name) die('fatal: No remote for the current branch.');  // sin rama: la vinculada (como Git)
   const th=rev(R,name); if(!th) die(`merge: ${name} - not something we can merge`);
   doMerge(R,th,name,{X:f.X||f['strategy-option'],noff:f['no-ff'],ffonly:f['ff-only'],msg:f.m,unrelated:f['allow-unrelated-histories']}); },
  remote(a){ const R=needRepo(); const [cmd,...r]=a;
@@ -709,7 +715,7 @@ function edit(text,cb,title){ E.edit={text,cb,title}; }
 
 /* ════════════════ shell ════════════════ */
 const SH={
- help(){ say(HELP); }, clear(){ E.clearReq=true; }, pwd(){ say(E.cwd); },
+ help(){ say(HELP); }, clear(){ E.clearReq=true; }, pwd(){ say(disp(E.cwd)); },
  cd(a){ const p=abs(a[0]||'~'); if(!isDir(p)) die(`bash: cd: ${a[0]}: No such file or directory`); E.cwd=p; },
  ls(a){ const fl=a.filter(x=>/^-/.test(x)).join(''), all=fl.includes('a'), long=fl.includes('l'); const ps=a.filter(x=>!/^-/.test(x)); if(!ps.length) ps.push('.');
   const res=[];
@@ -768,10 +774,34 @@ const SH={
   if(!isFile(p)) die(`${x}: No such file or directory`);
   if(p.endsWith('.pub')) die(`Error loading key "${x}": invalid format\n(ssh-add necesita la clave PRIVADA, sin .pub)`);
   E.agent.push(p); say(`Identity added: ${x} (${(E.files[p+'.pub']||'').trim().split(' ')[2]||'alumno@aula'})`); },
- ssh(a){ const host=a.filter(v=>!/^-/.test(v))[0]||'';
+ ssh(a){ const pos=a.filter((v,i)=>!/^-/.test(v)&&a[i-1]!=='-o'&&a[i-1]!=='-p'), host=pos[0]||'';
+  const sm=host.match(/^(?:([\w.-]+)@)?(192\.168\.1\.50|servidor)$/);
+  if(sm){ if(E.host) die('(simulador) ya estás en el servidor: escribe exit para volver a tu PC');
+    if(pos.length>1) die(`(simulador) entra con ssh ${host} y escribe el comando ya en el servidor`);
+    if(!E.srvKnown){ hint(`The authenticity of host '${SRVIP} (${SRVIP})' can't be established.
+ED25519 key fingerprint is SHA256:q3vHk2mDqk9Zp0x7uX8sYc1rTn4fLw6bJe5aGd2oVzM.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '${SRVIP}' (ED25519) to the list of known hosts.`); E.srvKnown=true; }
+    if(!E.srvKey||a.some(v=>/PubkeyAuthentication=no/.test(v))){ if(E.srvNoPass) die(`${sm[1]||'alumno'}@${SRVIP}: Permission denied (publickey).`); hint(`${sm[1]||'alumno'}@${SRVIP}'s password: ********`); }
+    say('Welcome to Ubuntu 24.04 LTS (servidor simulado). Para volver a tu PC: exit');
+    mkdirp(SRVFS+HOME); E.pcCwd=E.cwd; E.host='servidor'; E.cwd=SRVFS+HOME; return; }
   if(!/github\.com/.test(host)) die(`ssh: connect to host ${host.replace(/^.*@/,'')} port 22: Connection timed out (simulador: solo github.com)`);
   if(!E.agent.length&&!Object.keys(E.files).some(f=>f.startsWith(HOME+'/.ssh/id_')&&!f.endsWith('.pub'))) die('git@github.com: Permission denied (publickey).');
   hint('# (simulado: se supone que ya has pegado la clave pública en GitHub → Settings → SSH and GPG keys)'); say("Hi usuario! You've successfully authenticated, but GitHub does not provide shell access."); },
+ exit(){ if(!E.host) return say('(simulador) estás en tu PC: no hay ninguna sesión SSH que cerrar');
+  say(`logout
+Connection to ${SRVIP} closed.`); E.host=null; E.cwd=E.pcCwd||HOME; },
+ 'ssh-copy-id'(a){ const host=a.filter(v=>!/^-/.test(v))[0]||''; if(E.host) die('(simulador) ejecuta ssh-copy-id desde tu PC: escribe exit');
+  if(!/^(?:[\w.-]+@)?(192\.168\.1\.50|servidor)$/.test(host)) die(`ssh: connect to host ${host.replace(/^.*@/,'')} port 22: Connection timed out (simulador: solo ${SRVIP})`);
+  const key=Object.keys(E.files).find(f=>f.startsWith(HOME+'/.ssh/id_')&&f.endsWith('.pub')); if(!key) die('/usr/bin/ssh-copy-id: ERROR: No identities found');
+  hint(`/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "${key.replace(HOME,'~')}"
+${host.includes('@')?host.split('@')[0]:'alumno'}@${SRVIP}'s password: ********`);
+  write(SRVFS+HOME+'/.ssh/authorized_keys',(E.files[SRVFS+HOME+'/.ssh/authorized_keys']||'')+E.files[key]); E.srvKey=true;
+  say(`
+Number of key(s) added: 1
+
+Now try logging into the machine, with:   "ssh '${host}'"
+and check to make sure that only the key(s) you wanted were added.`); },
  history(){ say(E.hist.map((h,i)=>String(i+1).padStart(4)+'  '+h.cmd).join('\n')); },
  git(a){ const sub=a[0]; if(!sub||sub==='--help') return G.help(); const g=G[sub]; if(!g) die(`git: '${sub}' is not a git command. See 'git --help'.`); return g(a.slice(1)); }
 };
@@ -939,6 +969,7 @@ const HELP=`Terminal simulada (Git 2.43 en memoria; nada sale de tu navegador).
             branch, switch, checkout, merge, rebase (-i), cherry-pick, stash, tag, reflog, blame,
             remote, clone, fetch, pull, push, check-ignore, ls-files, lfs
   Otros:    ssh-keygen, ssh-agent, ssh-add, ssh -T, bash script.sh, history, clear
+  Servidor: ssh alumno@192.168.1.50 (entra), exit (vuelve a tu PC), ssh-copy-id alumno@192.168.1.50
   GitHub:   gh (auth, repo, issue, pr, release, api…; "gh help")
   Aula:     reiniciar-equipo (simula el reinicio que borra C: y conserva D:)
   Teclas:   ↑/↓ historial · Tab completa · Ctrl+L limpia · Ctrl+C cancela la línea
@@ -1029,7 +1060,7 @@ return {
  cancelEdit(){ const ed=E.edit; E.edit=null; if(/^COMMIT|^TAG/.test(ed.title)){ say('Aborting commit due to empty commit message.','e'); if(ed.entry) ed.entry.ok=false; } else if(/^nano/.test(ed.title)) hint('# (sin guardar)'); else if(ed.title==='git-rebase-todo') hint('# rebase cancelado: no se ha cambiado nada'); else guard(()=>ed.cb(ed.text)); },
  prompt(){ const R=findRepo(); let br='';
   if(R&&!R.bare){ const op=R.op; br=R.head||'('+(R.detached||'').slice(0,7)+'...)'; if(op) br+='|'+{merge:'MERGING',rebase:'REBASE','cherry-pick':'CHERRY-PICKING',revert:'REVERTING'}[op.type]; }
-  return {path:E.cwd.replace(HOME,'~'),br}; },
+  return {path:disp(E.cwd).replace(HOME,'~'),br,host:E.host?'servidor':'aula'}; },
  complete(line){ const m=line.match(/^(.*?)(\S*)$/), before=m[1], word=m[2]; let opts;
   if(!before.trim()) opts=Object.keys(SH);
   else if(/^git\s+$/.test(before)) opts=Object.keys(G).filter(k=>!k.startsWith('-'));
@@ -1048,7 +1079,7 @@ const SCRIPT_RESTAURAR='#!/bin/bash\n# --- SCRIPT PARA RESTAURAR LA CONFIGURACI�
 const README_TIENDA='# Tienda online\n\nWeb de la **tienda del aula**. Se abre con `index.html`.\n\n## Estado\n\n- [x] Página de inicio\n- [ ] Carrito de la compra\n\n## Precios\n\n| Producto | Precio |\n|---|---:|\n| Camiseta | 12 € |\n| Taza | 6 € |\n\n## Instalación\n\n```bash\ngit clone git@github.com:usuario/web-tienda.git\n```\n\nMás información en [GitHub](https://github.com/usuario/web-tienda).\n';
 const HTML_TIENDA='<html>\n<head><title>Tienda</title></head>\n<body>\n<h1>Tienda</h1>\n</body>\n</html>\n';
 const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
-const SRV='equipo/servidor/proyecto.git', srv=A=>A.repo(SRV);
+const SRV='equipo/servidor/proyecto.git', srv=A=>A.repo(SRV), SRVBAK=SRVFS+HOME+'/backups/mis_datos.git';
 const rdm=A=>A.tree('web-tienda')['README.md']||'';
 const noMarks=s=>!/^(<{7}|={7}|>{7})/m.test(s||'');
 const SPECS={
@@ -1140,15 +1171,15 @@ const SPECS={
   ['El último commit es un merge con README.md y tus archivos',A=>{ const c=A.head('proyecto'); return c.parents.length===2&&'README.md' in c.tree&&'index.html' in c.tree; }],
   ['GitHub tiene tu main',A=>A.gh('usuario','proyecto').heads.main===A.br('proyecto','main')],
   ['main vinculada a origin/main',A=>!!A.repo('proyecto').upstream.main]]},
-'e-bare':{ pane:'lab', note:'Haz la variante <b>Laboratorio en tu equipo</b>: el servidor es la carpeta <code>~/practicas-git/servidor/mis_datos.git</code> y tu copia, <code>~/practicas-git/mis_datos</code>.',
- setup:T=>T.base(),
+'e-bare':{ pane:'red', parts:[['PC (WSL)',null,'aula'],['Servidor 192.168.1.50',null,'servidor']], note:'Tu PC (WSL) y el servidor <code>192.168.1.50</code> con el usuario <code>alumno</code>. Cambia de máquina con las pestañas de la terminal: la del servidor hace el <code>ssh</code> por ti y la del PC, el <code>exit</code>.',
+ setup:T=>{ T.base(); T.sh('cd ~'); },
  checks:[
-  ['Repo bare en servidor/mis_datos.git',A=>A.repo('servidor/mis_datos.git').bare],
-  ['mis_datos tiene origin → servidor/mis_datos.git',A=>/servidor\/mis_datos\.git$/.test(A.repo('mis_datos').remotes.origin)],
-  ['El servidor tiene la actualización (documentos/tareas.txt)',A=>'documentos/tareas.txt' in A.treeOf(A.repo('servidor/mis_datos.git').heads.main)],
-  ['main sincronizada con el servidor',A=>A.br('mis_datos','main')===A.repo('servidor/mis_datos.git').heads.main],
-  ['Copia restaurada en mis_datos_restaurados',A=>A.br('mis_datos_restaurados','main')===A.repo('servidor/mis_datos.git').heads.main],
-  ['notas.txt recuperado de la copia inicial con git restore --source',A=>A.used(/^git restore --source/)&&!/Actualización/.test(A.file('mis_datos/notas.txt'))]]},
+  ['Repo bare en el servidor: ~/backups/mis_datos.git',A=>A.repo(SRVBAK).bare],
+  ['~/mis_datos tiene origin → alumno@192.168.1.50:…/backups/mis_datos.git',A=>/@192\.168\.1\.50:.*backups\/mis_datos\.git$/.test(A.repo('../mis_datos').remotes.origin)],
+  ['El servidor tiene la actualización (documentos/tareas.txt)',A=>'documentos/tareas.txt' in A.treeOf(A.repo(SRVBAK).heads.main)],
+  ['main sincronizada con el servidor',A=>A.br('../mis_datos','main')===A.repo(SRVBAK).heads.main],
+  ['Copia restaurada en ~/mis_datos_restaurados',A=>A.br('../mis_datos_restaurados','main')===A.repo(SRVBAK).heads.main],
+  ['notas.txt recuperado de la copia inicial con git restore --source',A=>{ const L=A.log('../mis_datos'), f=A.file('../mis_datos/notas.txt'); return A.used(/^git restore --source/)&&L.length>1&&f===L[L.length-1].tree['notas.txt']&&f!==L[0].tree['notas.txt']; }]]},
 'e-copiar':{ note:'GitHub (simulado): el original <code>https://github.com/robertovormittag/phonetic-website.git</code> (rama master) y tu repo vacía <code>git@github.com:usuario/phonetic-website.git</code>.',
  setup:T=>{ T.base(); T.gh('robertovormittag','phonetic-website',[['Initial commit',{'index.html':'<h1>Phonetic alphabet</h1>\n'}],['Add alphabet table',{'alphabet.html':'<p>Alfa Bravo Charlie</p>\n'}]],{b:'master'}); T.gh('usuario','phonetic-website'); },
  checks:[
@@ -1268,7 +1299,7 @@ const SPECS={
   ['Commit "Prueba" creado y después deshecho',A=>A.used(/^git commit.*Prueba/)&&!A.log('notas').some(c=>/^Prueba/.test(c.msg))],
   ['Has usado reset mixto (sin --soft ni --hard)',A=>A.used(/^git reset( --mixed)? HEAD(~1|\^)$/)],
   ['prueba.md sigue en la carpeta, fuera de staging',A=>A.file('notas/prueba.md')!=null&&!('prueba.md' in A.repo('notas').index)]]},
-'e-resethard':{ note:'A: estás en <code>notas</code> ("Experimento 1" y "2" sin subir). B: <code>~/practicas-git/solo</code>, con "Commit por error" ya subido a GitHub.',
+'e-resethard':{ parts:[['A · notas','notas'],['B · solo','solo']], note:'A: "Experimento 1" y "2" sin subir. B: "Commit por error" ya subido a GitHub. Cambia de situación con las pestañas de la terminal.',
  setup:T=>{ T.base(); T.gh('usuario','solo'); T.repo('solo',[['Inicio',{'a.txt':'a\n'}],['Versión buena',{'b.txt':'b\n'}],['Commit por error',{'secreto.txt':'clave=1234\n'}]]); T.sh('git remote add origin git@github.com:usuario/solo.git'); T.sh('git push -u origin main');
   T.sh('cd ..'); T.repo('notas',[['Tema 3',{'tema3.md':'# Tema 3\n'}],['Tema 4',{'tema4.md':'# Tema 4\n'}],['Experimento 1',{'exp1.md':'prueba 1\n'}],['Experimento 2',{'exp2.md':'prueba 2\n'}]]); },
  checks:[
@@ -1297,7 +1328,7 @@ const SPECS={
   ['El último commit de main es un merge (dos padres)',A=>A.head('notas').parents.length===2],
   ['main tiene indice.md y tema6.md',A=>{ const t=A.tree('notas'); return 'indice.md' in t&&'tema6.md' in t; }],
   ['Rama indice borrada',A=>!('indice' in A.repo('notas').heads)]]},
-'e-rama-remota':{ note:'Laboratorio del equipo preparado. Empiezas en <code>pc-ana</code>; cambia de "ordenador" con <code>cd ../pc-benat</code>.',
+'e-rama-remota':{ parts:[['pc-ana','equipo/pc-ana'],['pc-benat','equipo/pc-benat']], note:'Laboratorio del equipo preparado. Empiezas en <code>pc-ana</code>; cambia de "ordenador" con las pestañas de la terminal.',
  setup:T=>{ T.base(); T.equipo(); T.sh('cd ../pc-ana'); },
  checks:[
   ['Ana subió login vinculada (push -u origin login)',A=>A.used(/^git push (-u|--set-upstream) origin login/)],
@@ -1345,7 +1376,7 @@ const SPECS={
   ['Merge de verde con -X ours',A=>A.used(/^git merge .*-X ?ours/)],
   ['En el merge de verde gana main en estilo.txt y llega verde.txt',A=>{ const c=A.head('colores'); return c.parents.length===2&&c.parents[1]===A.br('colores','verde')&&!/verde/.test(c.tree['estilo.txt'])&&'verde.txt' in c.tree; }],
   ['Nada pendiente',A=>A.clean('colores')]]},
-'e-conf-pull':{ note:'Laboratorio del equipo preparado. Empiezas en <code>pc-ana</code>; después <code>cd ../pc-benat</code>. Resuelve con <code>nano lista.txt</code>.',
+'e-conf-pull':{ parts:[['pc-ana','equipo/pc-ana'],['pc-benat','equipo/pc-benat']], note:'Laboratorio del equipo preparado. Empiezas en <code>pc-ana</code>; después, pestaña <code>pc-benat</code>. Resuelve con <code>nano lista.txt</code>.',
  setup:T=>{ T.base(); T.equipo(); T.sh('cd ../pc-ana'); },
  checks:[
   ['Ana subió "pan integral"',A=>A.logOf(srv(A).heads.main).some(c=>c.author==='Ana'&&/pan integral/.test(c.tree['lista.txt']))],
@@ -1362,7 +1393,7 @@ const SPECS={
   ['lista.txt con leche y huevos, sin marcas',A=>{ const f=A.file('equipo/pc-benat/lista.txt'); return /leche/.test(f)&&/huevos/.test(f)&&noMarks(f); }],
   ['Historial lineal: tu commit encima del de Ana',A=>{ const c=A.head('equipo/pc-benat'); return c.parents.length===1&&/huevos/.test(c.msg)&&/leche/.test(A.C(c.parents[0]).msg); }],
   ['Subido: servidor = pc-benat',A=>A.br('equipo/pc-benat','main')===srv(A).heads.main]]},
-'e-conf-ganar':{ note:'A: <code>equipo/pc-benat</code> (commit "Desastre", cambios y basura.tmp). B: <code>~/practicas-git/solo</code> (GitHub tiene "Commit equivocado"). C: <code>equipo/pc-ana</code> (commit local, notas.txt sin commit y el servidor con otro cambio en lista.txt).',
+'e-conf-ganar':{ parts:[['A · pc-benat','equipo/pc-benat'],['B · solo','solo'],['C · pc-ana','equipo/pc-ana']], note:'A: commit "Desastre", cambios y basura.tmp. B: GitHub tiene "Commit equivocado". C: commit local, notas.txt sin commit y el servidor con otro cambio en lista.txt. Cambia de situación con las pestañas de la terminal.',
  setup:T=>{ T.base(); T.gh('usuario','solo'); T.repo('solo',[['Inicio',{'a.txt':'a\n'}]]); T.sh('git remote add origin git@github.com:usuario/solo.git'); T.sh('git push -u origin main');
   T.sh('mkdir -p /tmp/otro'); T.sh('cd /tmp/otro'); T.sh('git clone git@github.com:usuario/solo.git'); T.sh('cd solo'); T.ci('Commit equivocado',{'a.txt':'mal\n'}); T.sh('git push'); T.sh('cd ~/practicas-git/solo'); T.sh('rm -rf /tmp/otro');
   T.ci('Versión buena',{'b.txt':'bien\n'});
@@ -1509,7 +1540,11 @@ function startGraph(env){ const E=env.E; let R=null;
   const used=new Set(), n=keep.map((h,i)=>({id:h,x:60+i*80,y:130-70*(lane[h]||0),label:abbr(E.C[h].msg,used),msg:E.C[h].msg,kind:E.C[h].parents.length>1?'m':undefined}));
   const e=[]; keep.forEach(h=>E.C[h].parents.forEach(p=>{ if(K.has(p)) e.push([p,h]); }));
   const at={}; tips.forEach(t=>{ if(K.has(t.h)) (at[t.h]=at[t.h]||[]).push(t); });
-  const l=Object.entries(at).map(([h,ts])=>[h,ts.map(t=>t.name).join(' · '),lane[h]?-32:34,ts[0].kind]);
+  const node=h=>n.find(z=>z.id===h), placed=[];
+  // etiqueta abajo (carril 0) o arriba; si choca con la del commit vecino, pasa al otro lado
+  const l=Object.entries(at).sort((a,b)=>node(a[0]).x-node(b[0]).x).map(([h,ts])=>{ const o=node(h), txt=ts.map(t=>t.name).join(' · '), w=txt.length*7.2+14;
+    const hit=d=>placed.some(q=>q.y===o.y+d&&Math.abs(q.x-o.x)<(q.w+w)/2+4); let dy=lane[h]?-32:34; if(hit(dy)) dy=dy>0?-32:34;
+    placed.push({x:o.x,y:o.y+dy,w}); return [h,txt,dy,ts[0].kind]; });
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const grow=(a,b,c,d)=>{ x0=Math.min(x0,a); x1=Math.max(x1,b); y0=Math.min(y0,c); y1=Math.max(y1,d); };
   n.forEach(o=>grow(o.x-22,o.x+22,o.y-22,o.y+22)); l.forEach(([h,txt,dy])=>{ const o=n.find(z=>z.id===h), w=txt.length*7.2+14; grow(o.x-w/2,o.x+w/2,o.y+dy-12,o.y+dy+10); });
   return {n,e,l,vb:[x0-6,y0-6,x1-x0+12,y1-y0+12].map(Math.round).join(' ')}; }
@@ -1540,13 +1575,13 @@ document.body.insertAdjacentHTML('beforeend',`
   <div class="lab-ex" id="labEx"></div>
   <div class="lab-tw">
    <div class="lab-note" id="labNote"></div>
-   <div class="terminal"><div class="terminal-bar"><span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="terminal-tabs"><button type="button" aria-selected="true" tabindex="-1">bash · terminal simulada</button></div></div>
+   <div class="terminal"><div class="terminal-bar"><span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="terminal-tabs" id="labTabs"></div></div>
    <div class="lab-term" id="labTerm"><div id="labOut" aria-live="polite"></div><label class="lab-in"><span id="labPs" class="ps"></span><input id="labIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Comando"></label></div></div>
    <div class="lab-ed" id="labEd" hidden><div class="lab-ed-h"><b id="labEdT"></b><span>Ctrl+S guarda y sale · Esc cancela</span></div><textarea id="labEdTa" spellcheck="false" aria-label="Editor"></textarea><div class="lab-ed-b"><button class="btn small primary" id="labEdSave" type="button">Guardar y salir</button><button class="btn small" id="labEdCancel" type="button">Cancelar</button></div></div>
   </div>
  </div>
 </div>`);
-const In=$('#labIn'), Out=$('#labOut'), Term=$('#labTerm');
+const In=$('#labIn'), Out=$('#labOut'), Term=$('#labTerm'), Tabs=$('#labTabs');
 
 EX.forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn lab-open'; b.innerHTML='🧪 Practicar en el laboratorio'; b.addEventListener('click',()=>open(i)); s.insertBefore(b,s.querySelector('details.sol')); });
 const tb=document.createElement('button'); tb.type='button'; tb.className='btn'; tb.title='Un ejercicio por página con terminal para practicar'; tb.innerHTML='🧪 <span class="hide-s">Laboratorio</span>';
@@ -1556,11 +1591,17 @@ $('#solBtn').before(tb);
 function fresh(id){ const e=Env(); const err=e.setup(SPECS[id]); e.html=''; e.ih=[]; e.res='';
   const w=`<span class="m"># Laboratorio: escribe los comandos como en una terminal real. "help" muestra lo que hay disponible.\n</span>`;
   e.html=err?w+`<span class="e">Error al preparar el ejercicio: ${esc(err.message)}\n</span>`:w; if(err) console.error(err);
-  e.g0=err?null:startGraph(e); return e; }
-function prompt(){ const p=env.prompt(); return `<span class="ps">alumno@aula:<b>${esc(p.path)}</b>${p.br?` <span class="br">(${esc(p.br)})</span>`:''}\n$</span> `; }
+  e.g0=err?null:startGraph(e); e.g0path=e.prompt().path; return e; }
+function prompt(){ const p=env.prompt(); return `<span class="ps">alumno@${p.host}:<b>${esc(p.path)}</b>${p.br?` <span class="br">(${esc(p.br)})</span>`:''}\n$</span> `; }
 function flush(){ for(const o of env.takeOut()) env.html+=o.c?`<span class="${o.c}">${esc(o.s)}</span>`:esc(o.s);
   if(env.E.clearReq){ env.html=''; env.E.clearReq=false; } Out.innerHTML=env.html; Term.scrollTop=Term.scrollHeight; }
-function setPs(){ $('#labPs').innerHTML=here?'<span class="ps">&gt;</span> ':prompt(); }
+function setPs(){ $('#labPs').innerHTML=here?'<span class="ps">&gt;</span> ':prompt(); markTab(); }
+// pestañas de la terminal: en los ejercicios con varias situaciones u ordenadores, cada una hace el cd por ti
+const tabCmd=b=>b.dataset.host?(b.dataset.host==='servidor'?'ssh alumno@192.168.1.50':'exit'):'cd ~/practicas-git/'+b.dataset.dir;
+function setTabs(parts){ Tabs.innerHTML=parts?parts.map(([t,d,h])=>{ const b=`<button type="button" ${h?`data-host="${h}"`:`data-dir="${esc(d)}"`}>${esc(t)}</button>`; return b; }).join(''):'<button type="button" aria-pressed="true" tabindex="-1">bash · terminal simulada</button>'; }
+function markTab(){ const p=env.prompt(); Tabs.querySelectorAll('[data-dir],[data-host]').forEach(b=>{ const d='~/practicas-git/'+b.dataset.dir;
+  b.title=tabCmd(b); b.setAttribute('aria-pressed',b.dataset.host?p.host===b.dataset.host:p.path===d||p.path.startsWith(d+'/')); }); }
+Tabs.addEventListener('click',e=>{ const b=e.target.closest('[data-dir],[data-host]'); if(!b||here||env.E.edit) return; if(b.dataset.host&&env.prompt().host===b.dataset.host) return In.focus(); const cmd=tabCmd(b); env.html+=prompt()+esc(cmd)+'\n'; exec(cmd); In.focus(); });
 function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SPECS[id]||{};
   env=envs[id]||(envs[id]=fresh(id)); here=null; hpos=env.ih.length;
   const lv=LV[s.dataset.level]||LV[1];
@@ -1570,8 +1611,10 @@ function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SP
   const res=document.createElement('div'); res.id='labRes'; res.innerHTML=env.res;
   $('#labEx').replaceChildren(st,res); wireTabs(res); $('#labEx').scrollTop=0;
   const g=s.querySelector('.ba')&&window.labGraph?env.g0:null;  // grafo solo en los ejercicios de ramas y fusiones
-  $('#labNote').innerHTML=((spec.note?'<b>Punto de partida.</b> '+spec.note:'')||'')+(g?`<div class="lab-graph"><svg viewBox="${g.vb}" style="max-width:${Math.round(g.vb.split(' ')[2]*1.1)}px" role="img" aria-label="Grafo de commits del punto de partida"></svg><p>${g.n.map(o=>`<b>${esc(o.label)}</b> ${esc(o.msg)}`).join(' · ')}</p></div>`:'');
-  if(g) window.labGraph($('#labNote svg'),g.n,g.e,g.l);
+  $('#labNote').innerHTML=spec.note?'<b>Punto de partida.</b> '+spec.note:''; setTabs(spec.parts);
+  if(g){ const d=document.createElement('div'); d.className='lab-graph';  // en la columna izquierda: la terminal gana altura
+    d.innerHTML=`<h4>Punto de partida en <code>${esc(env.g0path)}</code></h4><svg viewBox="${g.vb}" style="max-width:${Math.round(g.vb.split(' ')[2]*1.1)}px" role="img" aria-label="Grafo de commits del punto de partida"></svg><p>${g.n.map(o=>`<b>${esc(o.label)}</b> ${esc(o.msg)}`).join(' · ')}</p>`;
+    const ba=st.querySelector('.ba'); ba?ba.before(d):st.append(d); window.labGraph(d.querySelector('svg'),g.n,g.e,g.l); }
   flush(); setPs();
   document.body.classList.add('lab-on'); $('#lab').hidden=false; history.replaceState(null,'','#lab-'+id);
   if(env.E.edit) showEd(); else In.focus(); }
