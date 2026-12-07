@@ -11,7 +11,7 @@ Un único repositorio práctico para aprender Git y GitHub, con tres partes inde
 | Parte | Qué es | Abrir |
 |---|---|---|
 | 🧪 [laboratorio/](laboratorio/) | Web de **50 ejercicios por situaciones** en 12 unidades, con **terminal Git simulada** en el navegador, botón *Comprobar* y **soluciones** con la salida esperada. Modo presentación para el aula. | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) |
-| 📚 [apuntes/](apuntes/README.md) | **Apuntes en Markdown**: chuleta de bolsillo, resumen completo de comandos, **17 ejercicios guiados** para la terminal real con soluciones desplegables, y retos finales. Cada ejercicio enlaza con su laboratorio. | [Itinerario](apuntes/README.md) |
+| 📚 [apuntes/](apuntes/README.md) | **Apuntes en Markdown**: chuleta de bolsillo, resumen completo de comandos, **18 ejercicios guiados** para la terminal real con soluciones desplegables, y retos finales. Cada ejercicio enlaza con su laboratorio. | [Itinerario](apuntes/README.md) |
 | ✎ [editor/](editor/) | **Editor Markdown** de vista dividida para escribir apuntes y README (abrir y descargar `.md`, imágenes relativas, tablas, índice). | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/editor/) |
 
 Portada publicada: **<https://jc-csl.github.io/Apuntes_interactivos_git_github/>**
@@ -38,7 +38,7 @@ Apuntes_interactivos_git_github/
 │   ├── README.md                       itinerario y mapa apuntes ↔ laboratorio
 │   ├── GIT_acciones_habituales.md      chuleta de bolsillo
 │   ├── GIT_Resumen_comandos_de_interes.md  referencia completa
-│   ├── ejercicio_*.md                  17 ejercicios guiados con soluciones
+│   ├── ejercicio_*.md                  18 ejercicios guiados con soluciones
 │   └── recursos/                       PDF del ejercicio 2, solución, scripts
 ├── editor/             editor Markdown (index.html)
 │   ├── apuntes-datos.js        los .md de apuntes/ para el editor (generado)

@@ -232,7 +232,10 @@ git branch                   # * main
 **Prepara:**
 
 ```bash
-printf "línea 1\nlínea 2\nlínea 3\n" > informe.txt && git add . && git commit -m "Informe"
+echo "línea 1" > informe.txt
+echo "línea 2" >> informe.txt
+echo "línea 3" >> informe.txt
+git add . && git commit -m "Informe"
 sed -i 's/línea 2/línea 2 MAL/' informe.txt && git commit -am "Revisión del informe"
 echo "línea 4" >> informe.txt && git commit -am "Amplía el informe"
 ```

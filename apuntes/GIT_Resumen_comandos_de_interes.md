@@ -1050,7 +1050,7 @@ git backup                       # → commit "Backup 2026-11-20" y push
 
 > **Git no es una copia de seguridad completa del sistema:** solo guarda lo que confirmas con `commit`, e ignora lo que esté en `.gitignore`. Para archivos muy grandes o binarios que cambian a menudo, ver [18](#18-archivos-grandes-y-git-lfs).
 
-▶ **Practica:** [Ejercicio 7. Servidor de copias de seguridad con Git](ejercicio_7_servidor_backup_bare.md)
+▶ **Practica:** [Ejercicio 7. Servidor de copias de seguridad con Git](ejercicio_7_servidor_backup_bare.md) · [Ejercicio 18. Servidor de copias en la red local (WSL + SSH)](ejercicio_18_servidor_backup_red_local.md)
 
 ---
 

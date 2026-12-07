@@ -91,6 +91,8 @@ main{padding:24px clamp(16px,3vw,48px) 80px;min-width:0;overflow-x:hidden}
 .callout.copper{border-color:var(--accent);background:var(--accent-soft)}
 .callout b:first-child{font-family:var(--f-display)}
 .callout p:last-child{margin-bottom:0}
+.ex>.cols>*{font-size:calc(1em - 1pt)}  /* enunciado (izquierda) y notas (derecha) de los ejercicios */
+#e-bare .stack .callout code{white-space:normal}  /* la dirección del remoto parte tras los dos puntos (<wbr>) */
 .pill{display:inline-block;padding:.08em .6em;border-radius:999px;font:700 .72rem var(--f-display);letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
 .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.ind{background:var(--indigo-soft);color:var(--indigo)}
 .unit-cover{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,48px);align-items:center;background:linear-gradient(135deg,var(--surface) 55%,var(--accent-soft))}
@@ -317,8 +319,9 @@ body.lab-on{overflow:hidden}
 .lab-term{flex:1;min-height:0;overflow:auto;background:var(--code-bg);color:var(--code-ink);border-radius:0;padding:14px 16px;font:400 clamp(1rem,.6rem + .6vw,1.3rem)/1.5 var(--f-mono);cursor:text}
 .lab-term:focus-within{outline:3px solid var(--accent);outline-offset:-3px}  /* el input no dibuja foco: lo marca la terminal entera */
 #labOut{white-space:pre-wrap;word-break:break-word}
-.lab-in{display:flex;align-items:baseline}
-.lab-in input{flex:1;background:transparent;border:0;color:inherit;font:inherit;outline:none;padding:0;min-width:4em}
+.lab-in{display:block}  /* el prompt ocupa dos líneas (como Git Bash): el input sigue al "$ " en el flujo del texto */
+#labPs{white-space:pre}
+.lab-in input{width:calc(100% - 3ch);background:transparent;border:0;color:inherit;font:inherit;outline:none;padding:0;min-width:4em}
 .lab-term .ps{color:#9ece6a} .lab-term .ps b{color:#7acef4;font-weight:400} .lab-term .br{color:#ff9e64}
 .lab-term .e,.lab-term .del,.lab-term .rd{color:#ff7a90} .lab-term .m{color:#8a93b8} .lab-term .y{color:#e0af68} .lab-term .dc,.lab-term .hk{color:#7dcfff}
 .lab-term .add,.lab-term .ok{color:#9ece6a} .lab-term .b{font-weight:600} .lab-term .gr{color:#bb9af7}
@@ -444,7 +447,7 @@ git status -sb                  # comando (lo que escribes)
     </div>
     <div class="stack">
       <div class="callout copper"><b>Carpeta de prácticas.</b> Trabaja siempre dentro de <code>~/practicas-git</code>, una subcarpeta por ejercicio. Si algo se rompe, bórrala y empieza de nuevo.</div>
-      <div class="callout"><b>Remoto sin GitHub.</b> Los ejercicios de equipo y conflictos usan un <b>repositorio bare local</b> que simula el servidor: así dos "alumnos" (dos carpetas) pueden chocar en tu mismo equipo. Se prepara en el <a href="#e-bare">ejercicio de --bare</a>.</div>
+      <div class="callout"><b>Remoto sin GitHub.</b> Los ejercicios de equipo y conflictos usan un <b>repositorio bare local</b> que simula el servidor: así dos "alumnos" (dos carpetas) pueden chocar en tu mismo equipo. Se prepara al empezar <a href="#e-subircambios">Hacer cambios y subirlos</a>.</div>
       <div class="callout bad"><b>⚠️ Destructivo.</b> Los comandos marcados con ⚠️ borran trabajo o reescriben el historial. Antes de lanzarlos, lee el comentario.</div>
       <div class="callout ok"><b>Terminal.</b> Windows: <b>Git Bash</b> (se instala con Git). Linux: la terminal normal. Los comandos son los mismos.</div>
     </div>
@@ -1144,163 +1147,192 @@ git status -sb
 
 <section class="slide ex" id="e-bare" data-title="Servidor propio con --bare" data-level="2">
   <span class="kicker">Remotos</span>
-  <h2>Repo remota <code>--bare</code> en otro equipo</h2>
+  <h2>Servidor de copias de seguridad con Git (<code>--bare</code>)</h2>
   <div class="cols wide-l">
     <div class="prose">
-      <p class="sit"><b>Situación.</b> El departamento quiere un servidor Git propio (un Ubuntu en la red, <code>192.168.1.50</code>) en lugar de GitHub. Se usa el usuario que ya tiene el servidor, <b><code>alumno</code></b>, y las repos se guardan en su carpeta personal, <code>/home/alumno</code>. Ana y Beñat conocen la contraseña de ese usuario. Ana ya tiene el proyecto con <code>horario.txt</code> (<code>Reunión: lunes</code>).</p>
+      <p class="sit"><b>Situación.</b> Quieres guardar copias de tu carpeta <code>mis_datos</code> en un servidor Ubuntu de la red local (<code>192.168.1.50</code>) en lugar de en GitHub. Trabajas desde <b>WSL (Ubuntu)</b> en tu PC y entras al servidor por SSH con su usuario, <b><code>alumno</code></b>.</p>
       <ol class="goal">
-        <li>En el servidor, con el usuario <code>alumno</code>, crea la repo <b>bare</b> <code>~/proyecto.git</code>.</li>
-        <li>Ana sube su proyecto; Beñat lo clona. Cada uno firma con su nombre.</li>
-        <li>Los dos cambian la misma línea de <code>horario.txt</code>: Ana sube primero y a Beñat le rechazan el push.</li>
-        <li>Beñat resuelve el conflicto y sube; Ana actualiza. Comprueba en el servidor quién hizo cada commit.</li>
-        <li><b>Control de usuarios</b>: cambia la contraseña compartida por una clave SSH por persona, desactiva la entrada con contraseña y quita el acceso a Beñat.</li>
-        <li><b>Laboratorio</b>: repite los pasos 1 y 2 en tu equipo con carpetas, para usarlo en las unidades 7 y 8.</li>
+        <li>En WSL, crea <code>~/mis_datos</code> con <code>notas.txt</code>, <code>documentos/config.ini</code> y <code>documentos/registro.csv</code>; inicia la repo en <code>main</code> y haz el primer commit.</li>
+        <li>Entra al servidor como <code>alumno</code> y crea la repo <b>bare</b> <code>~/backups/mis_datos.git</code>.</li>
+        <li>Añade el servidor como <code>origin</code> y haz el backup inicial con <code>git push -u</code>.</li>
+        <li>Añade una línea a <code>notas.txt</code> y crea <code>documentos/tareas.txt</code>. Antes de subir, mira qué ha cambiado y qué commits faltan en el servidor; después sube y comprueba que estás sincronizado.</li>
+        <li><b>Prueba de recuperación</b>: clona el backup en <code>mis_datos_restaurados</code>.</li>
+        <li>Recupera <code>notas.txt</code> tal como estaba en la copia inicial con <code>git restore --source</code>.</li>
+        <li><b>Automatiza</b>: entra sin contraseña con una clave SSH y haz un script que suba los cambios con un solo comando.</li>
+        <li><b>Laboratorio</b>: repite los pasos 1 a 6 en tu equipo, con una carpeta haciendo de servidor.</li>
       </ol>
-      <div class="cmds"><span>Comandos</span><code>git init --bare</code><code>git remote add</code><code>git push -u</code><code>git clone</code><code>git pull</code><code>git log</code><code>ssh-keygen</code><code>chmod</code></div>
+      <div class="cmds"><span>Comandos</span><code>git init --bare</code><code>git remote add</code><code>git push -u</code><code>git status -sb</code><code>git log origin/main..main</code><code>git clone</code><code>git restore --source</code><code>ssh-copy-id</code></div>
     </div>
     <div class="stack">
-      <div class="callout"><b>¿Qué es bare?</b> Una repo con solo el contenido de <code>.git</code> (objetos, ramas, config) y <b>sin archivos de trabajo</b>. Nadie edita ahí: solo se hace push y pull. Por convenio el nombre acaba en <code>.git</code>. GitHub guarda así las repos.</div>
-      <div class="callout copper"><b>¿Con qué usuario?</b> Con el que ya tiene el servidor: todos se conectan igual (<code>alumno@192.168.1.50:proyecto.git</code>, la ruta es relativa a <code>/home/alumno</code>) y nadie necesita cuenta propia. Requisito: <code>git</code> y <code>openssh-server</code> instalados.</div>
-      <div class="callout ok"><b>Mismo usuario Linux, distintos autores:</b> el autor de cada commit sale de <code>user.name</code> en cada PC, no del usuario con el que entras por SSH.</div>
-      <div class="callout warn"><b>Contraseña compartida:</b> cómoda en el aula, pero quien la sabe entra al servidor con una shell completa. Mejor: una clave SSH por persona y sin entrada por contraseña (pestaña <b>Control de usuarios</b> de la solución).</div>
+      <div class="callout"><b>¿Qué es bare?</b> Una repo con solo el contenido de <code>.git</code> (objetos, ramas, config) y <b>sin archivos de trabajo</b>. Nadie edita ahí: solo recibe <code>push</code> y da <code>clone</code>/<code>pull</code>, sin conflictos con archivos a medio editar. Por convenio el nombre acaba en <code>.git</code>.</div>
+      <div class="callout copper"><b>Usuario y ruta.</b> Te conectas como <code>alumno</code>, así que la repo vive en <code>/home/alumno/backups/mis_datos.git</code> y el remoto es <code>alumno@192.168.1.50:<wbr>/home/alumno/backups/mis_datos.git</code>. Requisito en el servidor: <code>git</code> y <code>openssh-server</code>.</div>
+      <div class="callout ok"><b>Consejo en WSL:</b> trabaja en el sistema de archivos de Linux (<code>~/mis_datos</code>) y no en <code>/mnt/c/…</code>: Git va más rápido y no hay líos de permisos.</div>
+      <div class="callout warn"><b>Una copia que no se restaura no es una copia.</b> Por eso el paso 5 clona el backup en otra carpeta: es la prueba de que el servidor tiene todo.</div>
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="red" aria-selected="true">Servidor en la red</button><button type="button" data-tab="users" aria-selected="false">Control de usuarios</button><button type="button" data-tab="lab" aria-selected="false">Laboratorio en tu equipo</button></div>
+  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="red" aria-selected="true">Servidor en la red</button><button type="button" data-tab="auto" aria-selected="false">Claves SSH y script</button><button type="button" data-tab="lab" aria-selected="false">Laboratorio en tu equipo</button></div>
   <div data-pane="red">
-<div class="codewrap"><pre class="sh"><code># ── 1. SERVIDOR (con su usuario: ssh alumno@192.168.1.50) ──
-sudo apt install git openssh-server          # si no están
-git init --bare -b main ~/proyecto.git       # en la carpeta personal de alumno
-│ Initialized empty Git repository in /home/alumno/proyecto.git/
-ls ~/proyecto.git                            # sin archivos de trabajo: solo la estructura de .git
-│ HEAD  branches  config  description  hooks  info  objects  refs
+<div class="codewrap"><pre class="sh"><code># ── 1. WSL: repo local con contenido ──
+mkdir -p ~/mis_datos && cd ~/mis_datos
+mkdir -p documentos
+echo "Inventario inicial del equipo - Copia 1" &gt; notas.txt
+printf "[Red]\nIP=192.168.1.50\nPuerto=22\n" &gt; documentos/config.ini
+printf "ID;Nombre;Estado\n1;Servidor01;Activo\n" &gt; documentos/registro.csv
+ls -laR                                      # comprueba los archivos creados
+git init -b main
+git status
+git add .
+git commit -m "Copia de seguridad inicial"
+git status
+│ nothing to commit, working tree clean
+git log --oneline
+│ d825cb6 (HEAD -&gt; main) Copia de seguridad inicial
 
-# ── 2. PC de ANA: sube su proyecto (ya tiene commits) ──
-git config user.name "Ana" && git config user.email "ana@ejemplo.com"
-git remote add origin alumno@192.168.1.50:proyecto.git
-git push -u origin main
-│ alumno@192.168.1.50's password:            # la del usuario del servidor
+# ── 2. SERVIDOR: repo bare (ssh alumno@192.168.1.50) ──
+ssh alumno@192.168.1.50                      # la 1.ª vez: yes a la huella; luego la contraseña
+mkdir -p ~/backups/mis_datos.git
+cd ~/backups/mis_datos.git
+git init --bare -b main                       # -b main: misma rama que tu repo local
+│ Initialized empty Git repository in /home/alumno/backups/mis_datos.git/
+exit                                         # vuelves a WSL
+
+# ── 3. WSL: vincular y backup inicial (dentro de ~/mis_datos) ──
+git remote add origin alumno@192.168.1.50:/home/alumno/backups/mis_datos.git
+git remote -v
+│ origin  alumno@192.168.1.50:/home/alumno/backups/mis_datos.git (fetch)
+│ origin  alumno@192.168.1.50:/home/alumno/backups/mis_datos.git (push)
+git push -u origin main                      # -u: en adelante basta con git push
+│ alumno@192.168.1.50's password:
 │  * [new branch]      main -&gt; main
 │ branch 'main' set up to track 'origin/main'.
 
-# ── 2. PC de BEÑAT: clona ──
-git clone alumno@192.168.1.50:proyecto.git
-│ alumno@192.168.1.50's password:
-cd proyecto
-git config user.name "Beñat" && git config user.email "benat@ejemplo.com"
-
-# ── 3. Los dos cambian la misma línea ──
-# ANA (sube primero)
-sed -i 's/Reunión: lunes/Reunión: lunes a las 10/' horario.txt
-git commit -am "Hora de la reunión" && git push
-# BEÑAT (sin actualizar antes)
-sed -i 's/Reunión: lunes/Reunión: martes/' horario.txt
-git commit -am "Reunión el martes"
+# ── 4. WSL: cambios, revisar y subir ──
+echo "Actualización: Añadido segundo servidor" &gt;&gt; notas.txt
+printf "1. Revisar copias\n2. Verificar logs\n" &gt; documentos/tareas.txt
+git status -s                                # M = modificado, ?? = nuevo sin seguimiento
+│  M notas.txt
+│ ?? documentos/tareas.txt
+git diff                                     # líneas cambiadas en archivos ya rastreados
+│ @@ -1 +1,2 @@
+│  Inventario inicial del equipo - Copia 1
+│ +Actualización: Añadido segundo servidor
+git add .
+git commit -m "Actualización de backup: notas y tareas"
+git status -sb                               # ¿voy por delante del servidor?
+│ ## main...origin/main [ahead 1]
+git log origin/main..main --oneline          # commits que el servidor AÚN NO tiene
+│ 2ea200e (HEAD -&gt; main) Actualización de backup: notas y tareas
+git diff origin/main..main                   # diferencias exactas servidor → local
+git log --oneline --graph --decorate
+│ * 2ea200e (HEAD -&gt; main) Actualización de backup: notas y tareas
+│ * d825cb6 (origin/main) Copia de seguridad inicial
 git push
-│  ! [rejected]        main -&gt; main (fetch first)
-│ hint: Updates were rejected because the remote contains work that you do not have locally.
+git status -sb
+│ ## main...origin/main                      # sin [ahead]: sincronizado
+git log origin/main..main                    # no muestra nada
 
-# ── 4. BEÑAT resuelve ──
-git pull --no-rebase                         # trae el commit de Ana y fusiona
-│ CONFLICT (content): Merge conflict in horario.txt
-│ Automatic merge failed; fix conflicts and then commit the result.
-cat horario.txt
-│ &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
-│ Reunión: martes                            # lo de Beñat
-│ =======
-│ Reunión: lunes a las 10                    # lo de Ana
-│ &gt;&gt;&gt;&gt;&gt;&gt;&gt; 5d41c7e…
-nano horario.txt                             # acuerdan: "Reunión: martes a las 10", sin marcas
-git add horario.txt
-git commit -m "Reunión: martes a las 10"
-git push
+# ── 5. Prueba de recuperación ──
+cd ..
+git clone alumno@192.168.1.50:/home/alumno/backups/mis_datos.git mis_datos_restaurados
+cd mis_datos_restaurados
+ls -laR                                      # todos los archivos y subcarpetas
+git log --oneline                            # y todo el historial
+│ 2ea200e (HEAD -&gt; main, origin/main) Actualización de backup: notas y tareas
+│ d825cb6 Copia de seguridad inicial
 
-# ── ANA actualiza ──
-git pull
-cat horario.txt
-│ Reunión: martes a las 10
-
-# ── SERVIDOR: quién hizo cada commit ──
-git -C ~/proyecto.git log --graph --format='%h %an: %s'
-│ *   b7e20f4 Beñat: Reunión: martes a las 10
-│ |\
-│ | * 5d41c7e Ana: Hora de la reunión
-│ * | 9c3a8d1 Beñat: Reunión el martes
-│ |/
-│ * 2f6b0a3 Ana: Proyecto inicial</code></pre></div>
+# ── 6. Viajar en el tiempo con git restore ──
+cd ~/mis_datos
+git restore notas.txt                        # deshace cambios de hoy aún sin commit
+git log --oneline                            # busca el hash de la copia que quieres
+git restore --source=d825cb6 notas.txt       # notas.txt como en esa copia (o --source=HEAD~1)
+cat notas.txt
+│ Inventario inicial del equipo - Copia 1
+# Para quedártela: git add . &amp;&amp; git commit. Para volver a la última: git restore notas.txt
+# Para probar sin tocar main: git switch -c pruebas_backup … y luego git switch main</code></pre></div>
   </div>
-  <div data-pane="users" hidden>
-<div class="codewrap"><pre class="sh"><code># ── 5a. PC de ANA (y de BEÑAT): crea su clave; el comentario -C dice de quién es ──
-ssh-keygen -t ed25519 -C "ana"               # Enter a todo
-cat ~/.ssh/id_ed25519.pub                    # la parte PÚBLICA: se la pasa al administrador (correo, USB…)
-│ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI… ana
+  <div data-pane="auto" hidden>
+<div class="codewrap"><pre class="sh"><code># ── 7a. WSL: clave SSH y copiarla al servidor ──
+ssh-keygen -t ed25519 -C "backup_local_wsl"  # Enter a todo
+ssh-copy-id alumno@192.168.1.50              # pide la contraseña por última vez
+ssh alumno@192.168.1.50                      # ya entra sin contraseña
+exit
 
-# ── 5b. SERVIDOR (como alumno): carpeta de claves (una sola vez) ──
-mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys   # una línea = una persona que puede entrar
-chmod 700 ~/.ssh
-chmod 600 ~/.ssh/authorized_keys
-ls -la ~/.ssh
-│ drwx------ 2 alumno alumno 4096 nov 21 10:00 .
-│ -rw------- 1 alumno alumno    0 nov 21 10:00 authorized_keys
-
-# ── 5c. SERVIDOR: dar acceso = añadir una línea ──
-cat ana.pub   &gt;&gt; ~/.ssh/authorized_keys
-cat benat.pub &gt;&gt; ~/.ssh/authorized_keys
-cut -d' ' -f3 ~/.ssh/authorized_keys         # quién tiene acceso (el comentario)
-│ ana
-│ benat
-
-# ── 5d. SERVIDOR: SSH deja de aceptar contraseñas ──
-# ¡Antes, añade también tu propia clave o te quedarás fuera!
-echo "PasswordAuthentication no" | sudo tee /etc/ssh/sshd_config.d/00-sin-contrasena.conf
-sudo systemctl restart ssh
-
-# ── 5e. Comprobar desde el PC de ANA ──
-git push                                     # ya no pide contraseña
-ssh -o PubkeyAuthentication=no alumno@192.168.1.50   # forzar la contraseña
-│ alumno@192.168.1.50: Permission denied (publickey).
-
-# ── 5f. SERVIDOR: quitar el acceso a Beñat = borrar su línea ──
-sed -i '/ benat$/d' ~/.ssh/authorized_keys
-cut -d' ' -f3 ~/.ssh/authorized_keys
-│ ana
-# PC de BEÑAT
-git pull
-│ alumno@192.168.1.50: Permission denied (publickey).
-│ fatal: Could not read from remote repository.</code></pre></div>
+# ── 7b. WSL: script de backup ──
+nano ~/hacer_backup.sh                       # pega el script de abajo
+chmod +x ~/hacer_backup.sh                   # permiso de ejecución
+echo "Revisar discos" &gt;&gt; ~/mis_datos/documentos/tareas.txt
+~/hacer_backup.sh
+│ [2026-12-07 18:30] Backup completado correctamente.
+~/hacer_backup.sh                            # sin cambios nuevos
+│ Sin cambios que respaldar.
+cd ~/mis_datos &amp;&amp; git log origin/main..main  # vacío: el commit ya está en el servidor</code></pre></div>
+<div class="codewrap"><pre class="sh"><code>#!/bin/bash
+# ~/hacer_backup.sh: si hay cambios, commit con la fecha y push al servidor
+cd "$HOME/mis_datos" || exit 1
+if [ -n "$(git status --porcelain)" ]; then
+    fecha=$(date "+%Y-%m-%d %H:%M")
+    git add .
+    git commit -m "Backup automático: $fecha"
+    git push origin main
+    echo "[$fecha] Backup completado correctamente."
+else
+    echo "Sin cambios que respaldar."
+fi</code></pre></div>
 <div class="tw"><table>
-  <tr><th>Comando</th><th>Qué hace</th><th>Por qué</th></tr>
-  <tr><td><code>chmod 700 .ssh</code></td><td><code>drwx------</code>: el dueño lee, escribe y entra (7 = 4+2+1); grupo y otros, nada (0)</td><td>Si otro usuario pudiera escribir ahí, podría colar su clave. SSH lo sabe e <b>ignora las claves</b> si los permisos son más abiertos</td></tr>
-  <tr><td><code>chmod 600 authorized_keys</code></td><td><code>-rw-------</code>: el dueño lee y escribe (6 = 4+2); el resto, nada</td><td>La lista de quién entra solo la toca <code>alumno</code></td></tr>
-  <tr><td><code>&gt;&gt;</code></td><td>Añade al final sin borrar lo que había</td><td>Con un solo <code>&gt;</code> se pierden las claves anteriores. Cada clave ocupa <b>una sola línea</b></td></tr>
-  <tr><td><code>PasswordAuthentication no</code></td><td>SSH ya no acepta contraseñas</td><td>La contraseña compartida deja de servir: solo entra quien tiene su clave en <code>authorized_keys</code>. El archivo empieza por <code>00-</code> para que se lea antes que los demás de <code>sshd_config.d</code></td></tr>
-  <tr><td><code>sed -i '/ benat$/d'</code></td><td>Borra la línea que acaba en <code>benat</code></td><td>Quitar a alguien = borrar su línea. No hay que tocar a los demás</td></tr>
+  <tr><th>Pieza</th><th>Qué hace</th></tr>
+  <tr><td><code>ssh-copy-id</code></td><td>Añade tu clave pública a <code>~/.ssh/authorized_keys</code> de <code>alumno</code> en el servidor, con los permisos correctos</td></tr>
+  <tr><td><code>git status --porcelain</code></td><td>Lista los cambios en un formato pensado para scripts: si sale vacío, no hay nada que subir</td></tr>
+  <tr><td><code>[ -n "…" ]</code></td><td>Verdadero si el texto no está vacío</td></tr>
+  <tr><td><code>cd … || exit 1</code></td><td>Si la carpeta no existe, el script para en vez de hacer commit en otro sitio</td></tr>
 </table></div>
-<p style="margin:.6em 0 0">Con su clave, Ana y Beñat entran con terminal completa como <code>alumno</code>: vale para el aula. En un servidor real se crea un usuario <code>git</code> limitado a <code>git-shell</code>, como hacen GitHub y GitLab. Si no cuadran los permisos: <code>sudo tail /var/log/auth.log</code> muestra el motivo (<i>bad ownership or modes</i>).</p>
+<p style="margin:.6em 0 0">Sin contraseña, el script puede ejecutarse solo: <code>crontab -e</code> y una línea como <code>0 20 * * * $HOME/hacer_backup.sh</code> (cada día a las 20:00; en WSL, cron solo corre mientras WSL está abierto).</p>
   </div>
   <div data-pane="lab" hidden>
-<div class="codewrap"><pre class="sh"><code>mkdir -p ~/practicas-git/equipo && cd ~/practicas-git/equipo
-git init --bare servidor/proyecto.git        # el "servidor" es una carpeta
-git clone servidor/proyecto.git pc-ana       # dos "ordenadores" = dos carpetas
-│ warning: You appear to have cloned an empty repository.
-git clone servidor/proyecto.git pc-benat
+<div class="codewrap"><pre class="sh"><code># El "servidor" es una carpeta: el remoto es una ruta en lugar de alumno@192.168.1.50:…
+git init --bare -b main ~/practicas-git/servidor/mis_datos.git
+│ Initialized empty Git repository in /home/alumno/practicas-git/servidor/mis_datos.git/
 
-cd pc-ana
-git config user.name "Ana"                   # sin --global: solo para esta repo
-git config user.email "ana@ejemplo.com"
-printf "Lista de la compra\n- pan\n" &gt; lista.txt
-git add . && git commit -m "Lista inicial"
+mkdir -p ~/practicas-git/mis_datos &amp;&amp; cd ~/practicas-git/mis_datos
+mkdir -p documentos
+echo "Inventario inicial del equipo - Copia 1" &gt; notas.txt
+printf "[Red]\nIP=192.168.1.50\nPuerto=22\n" &gt; documentos/config.ini
+printf "ID;Nombre;Estado\n1;Servidor01;Activo\n" &gt; documentos/registro.csv
+git init -b main
+git add . &amp;&amp; git commit -m "Copia de seguridad inicial"
+git remote add origin ~/practicas-git/servidor/mis_datos.git
 git push -u origin main
+│  * [new branch]      main -&gt; main
+
+echo "Actualización: Añadido segundo servidor" &gt;&gt; notas.txt
+printf "1. Revisar copias\n2. Verificar logs\n" &gt; documentos/tareas.txt
+git status -s
+│  M notas.txt
+│ ?? documentos/tareas.txt
+git add . &amp;&amp; git commit -m "Actualización de backup: notas y tareas"
+git status -sb
+│ ## main...origin/main [ahead 1]
+git log origin/main..main --oneline
+git push
 git status -sb
 │ ## main...origin/main
 
-cd ../pc-benat
-git config user.name "Beñat" && git config user.email "benat@ejemplo.com"
-git pull                                     # trae el commit de Ana
-git log --oneline
-│ 9a9bb7a (HEAD -&gt; main, origin/main) Lista inicial</code></pre></div>
-<p style="margin:.6em 0 0">El conflicto entre Ana y Beñat, con esta misma carpeta: <a href="#e-conf-pull">Push rechazado: pull con conflicto</a>.</p>
+cd ..
+git clone servidor/mis_datos.git mis_datos_restaurados
+ls mis_datos_restaurados/documentos
+│ config.ini  registro.csv  tareas.txt
+
+cd mis_datos
+git restore --source=HEAD~1 notas.txt
+cat notas.txt
+│ Inventario inicial del equipo - Copia 1</code></pre></div>
   </div>
+  <h3 style="margin:1em 0 .4em">Retos de ampliación</h3>
+  <ul>
+    <li><b>Conflicto:</b> clona el backup en dos carpetas de WSL (<code>equipo1</code> y <code>equipo2</code>), cambia la misma línea de <code>notas.txt</code> en las dos, sube desde una y resuelve el conflicto en la otra con <code>git pull</code> y <code>git push</code>.</li>
+    <li><b>.gitignore:</b> crea un <code>.gitignore</code> en <code>mis_datos</code> para no subir temporales (<code>*.tmp</code>), cachés ni secretos (<code>.env</code>), y compruébalo con <code>git status</code>. Importante con el script, que hace <code>git add .</code>.</li>
+    <li><b>Puerto SSH:</b> cambia el puerto del SSH del servidor (por ejemplo, a 2222) y actualiza el remoto: <code>git remote set-url origin ssh://alumno@192.168.1.50:2222/home/alumno/backups/mis_datos.git</code>.</li>
+  </ul>
   </details>
 </section>
 
@@ -1368,6 +1400,19 @@ git remote remove upstream</code></pre></div>
         <li>Antes de subir, comprueba que vas 2 commits por delante; sube y compruébalo de nuevo.</li>
       </ol>
       <div class="cmds"><span>Comandos</span><code>git status -sb</code><code>git diff</code><code>git add</code><code>git commit</code><code>git push</code><code>git log origin/main..main</code></div>
+      <details><summary>Preparar el laboratorio del equipo (una sola vez)</summary>
+<div class="codewrap"><pre class="sh"><code>mkdir -p ~/practicas-git/equipo &amp;&amp; cd ~/practicas-git/equipo
+git init --bare servidor/proyecto.git        # el "servidor" es una carpeta
+git clone servidor/proyecto.git pc-ana       # dos "ordenadores" = dos carpetas
+git clone servidor/proyecto.git pc-benat
+cd pc-ana
+git config user.name "Ana" &amp;&amp; git config user.email "ana@ejemplo.com"   # sin --global: solo esta repo
+printf "Lista de la compra\n- pan\n" &gt; lista.txt
+git add . &amp;&amp; git commit -m "Lista inicial" &amp;&amp; git push -u origin main
+cd ../pc-benat
+git config user.name "Beñat" &amp;&amp; git config user.email "benat@ejemplo.com"
+git pull                                     # trae el commit de Ana</code></pre></div>
+      </details>
     </div>
     <div class="callout copper"><b>Mensajes de commit:</b> en presente e imperativo, diciendo <b>qué</b> cambia: "Añade leche y huevos", no "cambios" ni "asdf".</div>
   </div>
@@ -1635,8 +1680,7 @@ git diff app.py
 │ +basura
 git restore app.py                         # vuelve a la versión de staging (= último commit)
 git status -s                              # situación final: nada
-# Descartar TODO lo no añadido de la carpeta: git restore .
-# Forma antigua equivalente: git checkout -- app.py</code></pre></div>
+# Descartar TODO lo no añadido de la carpeta: git restore .</code></pre></div>
   </details>
 </section>
 
@@ -1700,8 +1744,7 @@ git status -s
 git diff --stat
 git add estilos.css
 git commit -m "Recupera estilos.css de 'Ajusta márgenes'"
-git log --oneline -2                         # situación final: historial intacto + 1 commit
-# Forma antigua equivalente: git checkout 412c7a3 -- estilos.css</code></pre></div>
+git log --oneline -2                         # situación final: historial intacto + 1 commit</code></pre></div>
   </details>
 </section>
 
@@ -2356,12 +2399,12 @@ git log --oneline --graph -4                # situación final
         <li>Durante un merge con conflicto, quédate con la versión de la rama que llega para un archivo.</li>
         <li>En otro merge, pide a Git que en las líneas en conflicto gane siempre tu rama, y el resto se fusione normal.</li>
       </ol>
-      <div class="cmds"><span>Comandos</span><code>git checkout --ours</code><code>git checkout --theirs</code><code>git merge -X ours</code><code>git merge -X theirs</code></div>
+      <div class="cmds"><span>Comandos</span><code>git restore --ours</code><code>git restore --theirs</code><code>git merge -X ours</code><code>git merge -X theirs</code></div>
     </div>
     <div class="tw"><table>
       <tr><th>En un merge</th><th>ours</th><th>theirs</th></tr>
       <tr><td>Es…</td><td>tu rama actual</td><td>la rama que fusionas</td></tr>
-      <tr><td>Por archivo</td><td><code>git checkout --ours f</code></td><td><code>git checkout --theirs f</code></td></tr>
+      <tr><td>Por archivo</td><td><code>git restore --ours f</code></td><td><code>git restore --theirs f</code></td></tr>
       <tr><td>Todo el merge</td><td><code>git merge -X ours rama</code></td><td><code>git merge -X theirs rama</code></td></tr>
     </table></div>
   </div>
@@ -2369,7 +2412,7 @@ git log --oneline --graph -4                # situación final
 <div class="codewrap"><pre class="sh"><code># ── Por archivo, durante el conflicto ──
 git merge color
 │ CONFLICT (content): Merge conflict in estilo.txt
-git checkout --theirs estilo.txt            # me quedo con la versión de 'color'
+git restore --theirs estilo.txt             # me quedo con la versión de 'color'
 cat estilo.txt
 │ color: azul
 git add estilo.txt && git commit --no-edit
@@ -2378,7 +2421,7 @@ git add estilo.txt && git commit --no-edit
 git merge -X ours --no-edit verde           # en las líneas en conflicto gana main
 │ Merge made by the 'ort' strategy.
 cat estilo.txt
-│ color: negro                              # la versión de main
+│ color: azul                               # la versión de main (tras el merge anterior)
 # Con el remoto: git fetch && git merge -X theirs origin/main  (gana lo remoto)</code></pre></div>
   </details>
 </section>
@@ -3055,7 +3098,7 @@ git config --global core.autocrlf input      # (Linux/WSL) convierte a LF al hac
       <tr><td><code>git branch -d</code> / <code>-D</code> ⚠️</td><td>Borrar fusionada / forzar</td></tr>
       <tr><td><code>git push origin --delete rama</code></td><td>Borrar en remoto</td></tr>
       <tr><td><code>git cherry-pick &lt;h&gt;</code></td><td>Copiar un commit</td></tr>
-      <tr><td><code>git checkout --ours/--theirs f</code></td><td>Elegir versión en conflicto</td></tr>
+      <tr><td><code>git restore --ours/--theirs f</code></td><td>Elegir versión en conflicto</td></tr>
       <tr><th colspan="2">Rebase</th></tr>
       <tr><td><code>git rebase main</code></td><td>Recolocar la rama actual</td></tr>
       <tr><td><code>git rebase -i HEAD~n</code></td><td>Editar los n últimos commits</td></tr>
@@ -3335,7 +3378,7 @@ const BA={
   despues:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az'],[4,310,130,'M','m','morado']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main',-32,'h'],[3,'color',-32,'b']]},
   nota:'Rojo (Ro) y Azul (Az) cambian la misma línea: el merge se para, lo resuelves a mano (<code>color: morado</code>) y el commit de merge M lo cierra.'},
 'e-conf-version':{pasos:[
- {cmd:'git merge color → git checkout --theirs estilo.txt → git add estilo.txt && git commit --no-edit',
+ {cmd:'git merge color → git restore --theirs estilo.txt → git add estilo.txt && git commit --no-edit',
   antes:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'color',-32,'b']]},
   despues:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az'],[5,300,130,'M1','m','azul']],e:[[1,2],[1,3],[2,5],[3,5]],l:[[5,'HEAD → main',-32,'h'],[3,'color',-32,'b']]},
   nota:'Rojo (Ro) y Azul (Az) chocan en <code>estilo.txt</code>. Con <code>--theirs</code> te quedas con la versión <b>entera</b> de <code>color</code>: el commit de merge M1 deja <code>color: azul</code>.'},

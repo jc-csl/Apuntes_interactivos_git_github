@@ -437,7 +437,7 @@ const G={
   else if(staged){ A=tree(headHash(R)); B=R.index; }
   else { A=R.index; B=wtT({}); }
   if(f.stat) say(statText(A,B,paths)); else if(f['name-only']) say(statRows(A,B,paths).map(r=>r[0]).join('\n')); else showDiff(A,B,paths); },
- restore(a){ const R=needWT(); const {f,args,pp}=P(a,'s,source'); const specs=[...args,...pp]; const src=f.source||f.s; const staged=f.staged||f.S, work=f.worktree||f.W||!staged;
+ restore(a){ const R=needWT(); const {f,args,pp}=P(a,'s,source'); const specs=[...args,...pp]; if(f.ours||f.theirs) return pickSide(R,f,specs); const src=f.source||f.s; const staged=f.staged||f.S, work=f.worktree||f.W||!staged;
   if(!specs.length) die('fatal: you must specify path(s) to restore');
   let srcT=null; if(src){ const h=rev(R,src); if(!h) die(`fatal: could not resolve ${src}`); srcT=tree(h); }
   const H=tree(headHash(R)), W=wt(R);
@@ -448,11 +448,7 @@ const G={
       if(staged){ const t=srcT||H; if(p in t) R.index[p]=t[p]; else delete R.index[p]; }
       if(work){ const t=srcT||(staged?H:R.index); if(p in t) wfile(R,p,t[p]); else if(!srcT) rfile(R,p); } } } },
  checkout(a){ const R=needWT(); const {f,args,pp}=P(a,'b,B');
-  if(f.ours||f.theirs){ for(const s of [...args,...pp]){ const p=relArg(R,s); if(!R.conf[p]) die(`error: path '${p}' does not have ${f.ours?'our':'their'} version`);
-      const op=R.op, oursH=headHash(R), theirsH=op&&op.type==='merge'?op.theirs:op&&op.type==='rebase'&&op.cur?op.cur.h:null;
-      // en un rebase, "ours" es la base nueva y "theirs" tu commit
-      const t=f.ours?tree(oursH):tree(theirsH); if(p in t) wfile(R,p,t[p]); else rfile(R,p); }
-    return say(`Updated ${plural([...args,...pp].length,'path')} from the index`); }
+  if(f.ours||f.theirs){ pickSide(R,f,[...args,...pp]); return say(`Updated ${plural([...args,...pp].length,'path')} from the index`); }
   if(f.b||f.B) return G.switch([f.B?'-C':'-c',f.b||f.B,...args]);
   if(pp.length||(args.length&&!rev(R,args[0])&&!R.rrefs['origin/'+args[0]])){ const paths=pp.length?pp:args, src=pp.length?args[0]:null;
     if(src){ const h=rev(R,src); if(!h) die(badRev(src)); const t=tree(h); for(const s of paths){ const rel=relArg(R,s); const c=Object.keys(t).filter(p=>p===rel||p.startsWith(rel+'/')); if(!c.length) die(`error: pathspec '${s}' did not match any file(s) known to git`); c.forEach(p=>{ R.index[p]=t[p]; wfile(R,p,t[p]); }); } }
@@ -701,6 +697,11 @@ const G={
   die(`Error: unknown command "${cmd}" for "git-lfs"`); }
 };
 G['--version']=G.version;
+// --ours / --theirs en un conflicto (git restore y git checkout)
+function pickSide(R,f,specs){ for(const s of specs){ const p=relArg(R,s); if(!R.conf[p]) die(`error: path '${p}' does not have ${f.ours?'our':'their'} version`);
+    const op=R.op, oursH=headHash(R), theirsH=op&&op.type==='merge'?op.theirs:op&&op.type==='rebase'&&op.cur?op.cur.h:null;
+    // en un rebase, "ours" es la base nueva y "theirs" tu commit
+    const t=f.ours?tree(oursH):tree(theirsH); if(p in t) wfile(R,p,t[p]); else rfile(R,p); } }
 function moveTo(R,h,branch,create){ const oldT=tree(headHash(R)), newT=tree(h); guardLocal(R,oldT,newT,'checkout');
   checkoutTree(R,newT,oldT); const from=R.head||headHash(R); if(create) R.heads[branch]=h;
   R.head=branch; R.detached=branch?null:h; R.reflog.unshift({h,msg:`checkout: moving from ${from} to ${branch||h}`}); }
@@ -1139,15 +1140,15 @@ const SPECS={
   ['El último commit es un merge con README.md y tus archivos',A=>{ const c=A.head('proyecto'); return c.parents.length===2&&'README.md' in c.tree&&'index.html' in c.tree; }],
   ['GitHub tiene tu main',A=>A.gh('usuario','proyecto').heads.main===A.br('proyecto','main')],
   ['main vinculada a origin/main',A=>!!A.repo('proyecto').upstream.main]]},
-'e-bare':{ pane:'lab', note:'Haz la variante <b>Laboratorio en tu equipo</b>: el servidor y los dos PCs son carpetas dentro de <code>~/practicas-git/equipo</code>.',
+'e-bare':{ pane:'lab', note:'Haz la variante <b>Laboratorio en tu equipo</b>: el servidor es la carpeta <code>~/practicas-git/servidor/mis_datos.git</code> y tu copia, <code>~/practicas-git/mis_datos</code>.',
  setup:T=>T.base(),
  checks:[
-  ['Repo bare en equipo/servidor/proyecto.git',A=>srv(A).bare],
-  ['pc-ana y pc-benat clonados del servidor',A=>['pc-ana','pc-benat'].every(p=>/servidor\/proyecto\.git$/.test(A.repo('equipo/'+p).remotes.origin))],
-  ['Usuario local de pc-ana: Ana',A=>A.repo('equipo/pc-ana').cfg['user.name']==='Ana'],
-  ['El servidor tiene lista.txt',A=>'lista.txt' in A.treeOf(srv(A).heads.main)],
-  ['pc-benat ha traído el commit de Ana',A=>A.br('equipo/pc-benat','main')===srv(A).heads.main],
-  ['Usuario local de pc-benat: Beñat',A=>A.repo('equipo/pc-benat').cfg['user.name']==='Beñat']]},
+  ['Repo bare en servidor/mis_datos.git',A=>A.repo('servidor/mis_datos.git').bare],
+  ['mis_datos tiene origin → servidor/mis_datos.git',A=>/servidor\/mis_datos\.git$/.test(A.repo('mis_datos').remotes.origin)],
+  ['El servidor tiene la actualización (documentos/tareas.txt)',A=>'documentos/tareas.txt' in A.treeOf(A.repo('servidor/mis_datos.git').heads.main)],
+  ['main sincronizada con el servidor',A=>A.br('mis_datos','main')===A.repo('servidor/mis_datos.git').heads.main],
+  ['Copia restaurada en mis_datos_restaurados',A=>A.br('mis_datos_restaurados','main')===A.repo('servidor/mis_datos.git').heads.main],
+  ['notas.txt recuperado de la copia inicial con git restore --source',A=>A.used(/^git restore --source/)&&!/Actualización/.test(A.file('mis_datos/notas.txt'))]]},
 'e-copiar':{ note:'GitHub (simulado): el original <code>https://github.com/robertovormittag/phonetic-website.git</code> (rama master) y tu repo vacía <code>git@github.com:usuario/phonetic-website.git</code>.',
  setup:T=>{ T.base(); T.gh('robertovormittag','phonetic-website',[['Initial commit',{'index.html':'<h1>Phonetic alphabet</h1>\n'}],['Add alphabet table',{'alphabet.html':'<p>Alfa Bravo Charlie</p>\n'}]],{b:'master'}); T.gh('usuario','phonetic-website'); },
  checks:[
@@ -1556,7 +1557,7 @@ function fresh(id){ const e=Env(); const err=e.setup(SPECS[id]); e.html=''; e.ih
   const w=`<span class="m"># Laboratorio: escribe los comandos como en una terminal real. "help" muestra lo que hay disponible.\n</span>`;
   e.html=err?w+`<span class="e">Error al preparar el ejercicio: ${esc(err.message)}\n</span>`:w; if(err) console.error(err);
   e.g0=err?null:startGraph(e); return e; }
-function prompt(){ const p=env.prompt(); return `<span class="ps">alumno@aula:<b>${esc(p.path)}</b>${p.br?` <span class="br">(${esc(p.br)})</span>`:''}$</span> `; }
+function prompt(){ const p=env.prompt(); return `<span class="ps">alumno@aula:<b>${esc(p.path)}</b>${p.br?` <span class="br">(${esc(p.br)})</span>`:''}\n$</span> `; }
 function flush(){ for(const o of env.takeOut()) env.html+=o.c?`<span class="${o.c}">${esc(o.s)}</span>`:esc(o.s);
   if(env.E.clearReq){ env.html=''; env.E.clearReq=false; } Out.innerHTML=env.html; Term.scrollTop=Term.scrollHeight; }
 function setPs(){ $('#labPs').innerHTML=here?'<span class="ps">&gt;</span> ':prompt(); }

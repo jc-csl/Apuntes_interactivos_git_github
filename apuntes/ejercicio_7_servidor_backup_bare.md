@@ -96,6 +96,8 @@ Un remoto puede ser **otra carpeta**. Así practicas el flujo completo sin SSH. 
 
 ## Parte B: servidor real por SSH
 
+> Versión completa, paso a paso desde WSL y con el usuario `alumno`: [ejercicio 18](ejercicio_18_servidor_backup_red_local.md).
+
 Necesitas una máquina Linux accesible por SSH (servidor del aula, máquina virtual, Raspberry Pi o el equipo de un compañero) con `git` y `openssh-server` instalados. Sustituye `usuario` e `ip_del_servidor` (p. ej. `192.168.1.50`) por los tuyos.
 
 1. **(Recomendado) Entra con clave en lugar de contraseña:**

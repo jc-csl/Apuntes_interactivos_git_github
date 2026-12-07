@@ -14,7 +14,7 @@
 |---|---|
 | [Acciones habituales](GIT_acciones_habituales.md) | **Chuleta de bolsillo:** unos 50 comandos imprescindibles en cinco tablas. Para tener a mano o imprimir. |
 | [Resumen de comandos](GIT_Resumen_comandos_de_interes.md) | **Teoría y referencia completa:** tablas, recetas y explicaciones ordenadas por tema. Se consulta, no se lee de corrido. |
-| Ejercicios guiados (1-16) | **Práctica paso a paso en tu terminal real:** cada uno indica qué secciones de la chuleta necesita, muestra el resultado esperado y termina con preguntas de comprobación y sus **soluciones desplegables**. |
+| Ejercicios guiados (1-16 y 18) | **Práctica paso a paso en tu terminal real:** cada uno indica qué secciones de la chuleta necesita, muestra el resultado esperado y termina con preguntas de comprobación y sus **soluciones desplegables**. |
 | [🧪 Laboratorio](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) | **Práctica sin riesgo en el navegador:** 50 ejercicios con terminal simulada, *Comprobar* y solución. Cada ejercicio guiado enlaza con los suyos (columna *Laboratorio* de las tablas). |
 | [✎ Editor Markdown](../editor/) | Para escribir y previsualizar tus `.md` (ejercicio 2). |
 | [Ejercicio 17. Retos finales](ejercicio_17_retos_finales.md) | **Evaluación:** diez problemas reales sin pasos guiados, solo con pistas. |
@@ -53,7 +53,7 @@ Los ejercicios conservan su número para no romper enlaces ya compartidos: **sig
 |:---:|---|---|---|---|
 | 13 | Cherry-pick y rebase interactivo | [15.2](GIT_Resumen_comandos_de_interes.md#152-rebase-interactivo) · [15.3](GIT_Resumen_comandos_de_interes.md#153-cherry-pick) | [Ejercicio 15. Cherry-pick y rebase interactivo](ejercicio_15_cherry_pick_rebase_interactivo.md) | [cherry](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-cherry) · [rebase-i](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase-i) · [rebase-i2](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase-i2) |
 | 14 | GitHub desde la terminal y trabajo en equipo | [4](GIT_Resumen_comandos_de_interes.md#4-github-cli-gh) · [16](GIT_Resumen_comandos_de_interes.md#16-colaborar-en-github-fork-pull-request-y-trabajo-en-equipo) | [Ejercicio 8. GitHub CLI](ejercicio_8_github_cli.md) | [gh](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-gh) · [fork](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-fork) · [equipo](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-equipo) |
-| 15 | Servidor propio de copias de seguridad | [17](GIT_Resumen_comandos_de_interes.md#17-servidor-propio-de-copias-de-seguridad-repositorio-bare) | [Ejercicio 7. Servidor de copias con --bare](ejercicio_7_servidor_backup_bare.md) | [bare](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-bare) |
+| 15 | Servidor propio de copias de seguridad | [17](GIT_Resumen_comandos_de_interes.md#17-servidor-propio-de-copias-de-seguridad-repositorio-bare) | [Ejercicio 7. Servidor de copias con --bare](ejercicio_7_servidor_backup_bare.md) → [Ejercicio 18. Servidor de copias en la red local](ejercicio_18_servidor_backup_red_local.md) | [bare](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-bare) |
 | 16 | **Evaluación final** | [21](GIT_Resumen_comandos_de_interes.md#21-problemas-frecuentes-qué-comando-uso) | [Ejercicio 17. Retos finales](ejercicio_17_retos_finales.md) | Todos (repaso) |
 
 **Solo para consultar cuando haga falta:** [18 Git LFS](GIT_Resumen_comandos_de_interes.md#18-archivos-grandes-y-git-lfs) · [19 finales de línea CRLF/LF](GIT_Resumen_comandos_de_interes.md#19-finales-de-línea-en-windows-y-linux-crlf-y-lf) · [20 alias](GIT_Resumen_comandos_de_interes.md#20-alias)
@@ -65,7 +65,7 @@ Los ejercicios conservan su número para no romper enlaces ya compartidos: **sig
 | Solo Git en local | 1, 4, 5, 6, 7 (Parte A), 9, 12, 13, 14, 15, 16, 17 |
 | Cuenta de GitHub | 3, 8, 10 |
 | Disco persistente `D:` | 11 |
-| Un servidor Linux con SSH | 7 (Parte B) |
+| Un servidor Linux con SSH | 7 (Parte B), 18 (desde WSL) |
 
 ## Recursos
 
