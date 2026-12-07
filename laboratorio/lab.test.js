@@ -35,6 +35,7 @@ const S={
 'e-undolocal':['git status -sb && git log --oneline -3','git reset --soft HEAD~1','git status -sb','nano app.py',ed(t=>t.replace('pritn','print')),'git add app.py','git commit -m "C3: login"','git push','git log --oneline -3'],
 'e-revertfile':['git log --oneline -3','git show --stat --oneline HEAD','git revert HEAD',ed(t=>t),'git log --oneline -3','git push','git status -sb'],
 'e-revertold':['git log --oneline','git log --oneline -- banner.js','git revert --no-edit HEAD~3','git log --oneline -2','git push'],
+'e-revertconf':['git log --oneline','git log --oneline -- banner.js','git revert HEAD~2','git status -s','git revert --abort','git status -sb','git revert HEAD~2','cat index.html','nano index.html',ed(()=> '<h1>Mi web</h1>\n<script src="menu.js" defer></script>\n'),'git add index.html','git status -s','git revert --continue','git log --oneline -3','git push'],
 'e-resetsoft':['git log --oneline','git reset --soft HEAD~2','git status -s','git commit -m "Tema 4"','git log --oneline -2','git add prueba.md && git commit -m "Prueba"','git reset HEAD~1','git status -s','git log --oneline -1'],
 'e-resethard':['git log --oneline -3','git reset --hard HEAD~2','git log --oneline -1 && ls','git status -sb','cd ../solo','git log --oneline -2','git reset --hard HEAD~1','git status -sb','git push --force-with-lease','git status -sb'],
 'e-reflog':['git log --oneline -2','git reflog','git reset --hard HEAD@{1}','git log --oneline -3'],

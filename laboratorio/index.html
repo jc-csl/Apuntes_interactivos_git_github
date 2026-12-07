@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Git y GitHub en la práctica</title>
+<title>Git y GitHub · Apuntes interactivos</title>
 <style>
 /* Estilo de apuntes técnicos (fondo blanco, azul #0769ad, código en azul marino, fuentes del sistema):
    verde = correcto, rojo = destructivo. Cada ejercicio: situación → tareas → solución en una terminal con pestañas. */
@@ -306,6 +306,13 @@ body.lab-on{overflow:hidden}
 .lab-title{font:600 1rem var(--f-display);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lab-top .sp{flex:1}
 .lab-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);min-height:0}
+.lab-body.idx{grid-template-columns:15rem minmax(0,1fr) minmax(0,1.35fr)}
+.lab-idx{overflow:auto;padding:12px 10px 40px;border-right:1px solid var(--line);font-size:.82rem;background:var(--surface)}
+.lab-idx h4{margin:.9em 0 .3em;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.lab-idx a{display:flex;gap:.3em;padding:3px 6px;border-radius:4px;color:var(--ink);text-decoration:none;line-height:1.35}
+.lab-idx a b{color:var(--accent);flex:none;min-width:1.6em}
+.lab-idx a:hover{background:var(--surface-2)}
+.lab-idx a.on,.lab-idx a.on b{background:var(--accent);color:var(--on-accent)}
 .lab-ex{overflow:auto;padding:20px 24px 40px;border-right:1px solid var(--line)}
 .lab-ex .cols,.lab-ex .cols.wide-l,.lab-ex .cols.wide-r{grid-template-columns:1fr}
 .lab-ex h2{font-size:1.45rem}
@@ -364,9 +371,10 @@ body.lab-on{overflow:hidden}
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#inicio"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="var(--accent)"/><path d="M9 6v14M9 11c0 3 8 2 8 6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="9" cy="6.5" r="2.3" fill="#fff"/><circle cx="9" cy="19.5" r="2.3" fill="#fff"/><circle cx="17" cy="17.5" r="2.3" fill="#fff"/></svg>Git y GitHub · Práctica</a>
+  <a class="brand" href="#inicio"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="var(--accent)"/><path d="M9 6v14M9 11c0 3 8 2 8 6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="9" cy="6.5" r="2.3" fill="#fff"/><circle cx="9" cy="19.5" r="2.3" fill="#fff"/><circle cx="17" cy="17.5" r="2.3" fill="#fff"/></svg>Git y GitHub · Apuntes interactivos</a>
   <span class="sp"></span>
   <a class="btn" href="../index.html" title="Volver a la portada del curso">⌂ <span class="hide-s">Inicio</span></a>
+  <a class="btn" href="../editor/index.html?doc=../apuntes/README.md" title="Apuntes en Markdown">📚 <span class="hide-s">Apuntes</span></a>
   <button class="btn" id="solBtn" type="button" aria-pressed="false" title="Abrir o cerrar todas las soluciones">✓ <span class="hide-s">Soluciones</span></button>
   <button class="btn" id="themeBtn" type="button" title="Cambiar tema claro/oscuro">◐ <span class="hide-s">Tema</span></button>
   <button class="btn primary" id="presBtn" type="button" title="Tecla P">▶ <span class="hide-s">Modo presentación</span></button>
@@ -381,7 +389,7 @@ body.lab-on{overflow:hidden}
   <canvas id="heroCanvas" width="540" height="520" aria-hidden="true"></canvas>
   <div class="inner">
     <p class="meta" style="margin:0 0 .6em">Cloud, IoT and Quantum Computing · CFGS ASIR</p>
-    <h1>Git y GitHub en la práctica: ejercicios por situaciones</h1>
+    <h1>Git y GitHub · Apuntes interactivos: ejercicios por situaciones</h1>
     <p class="sub">Del primer <code style="background:rgba(255,255,255,.12);color:#fff">git init</code> a resolver conflictos y reescribir el historial. Cada situación del día a día se plantea como un ejercicio y se resuelve con comandos de terminal, comprobando antes y después con <code style="background:rgba(255,255,255,.12);color:#fff">git status</code> y <code style="background:rgba(255,255,255,.12);color:#fff">git log --oneline</code>.</p>
     <div class="btns">
       <a class="btn primary" href="#como">Empezar</a>
@@ -2013,12 +2021,11 @@ git push</code></pre></div>
       <p class="sit"><b>Situación.</b> Hace cuatro commits se añadió <code>banner.js</code>, que ahora da errores. Los commits posteriores tocaron otros archivos y están bien.</p>
       <ol class="goal">
         <li>Busca el commit que añadió <code>banner.js</code>.</li>
-        <li>Reviértelo sin tocar los posteriores.</li>
-        <li>Practica qué hacer si el revert da conflicto.</li>
+        <li>Reviértelo sin tocar los posteriores y sube el resultado.</li>
       </ol>
-      <div class="cmds"><span>Comandos</span><code>git log --oneline -- archivo</code><code>git revert --no-edit</code><code>git revert --continue</code><code>git revert --abort</code></div>
+      <div class="cmds"><span>Comandos</span><code>git log --oneline -- archivo</code><code>git revert --no-edit</code></div>
     </div>
-    <div class="callout warn"><b>Conflictos:</b> si commits posteriores cambiaron las mismas líneas, Git no sabe "deshacer" solo. Lo resuelves como un conflicto de merge (unidad 8) y sigues con <code>git revert --continue</code>.</div>
+    <div class="callout warn"><b>Aquí no hay conflicto</b> porque los commits posteriores tocaron otros archivos. Si hubieran cambiado las mismas líneas, Git se pararía: lo practicas en el <a href="#e-revertconf">ejercicio siguiente</a>.</div>
   </div>
   <details class="sol"><summary>Solución</summary>
 <div class="codewrap"><pre class="sh"><code>git log --oneline                             # situación inicial
@@ -2035,14 +2042,79 @@ git revert --no-edit 5be8d21                  # o HEAD~3
 git log --oneline -2                          # situación final
 │ 6f0e2b8 (HEAD -&gt; main) Revert "Añade banner animado"
 │ 9e1d0c2 (origin/main) Pie de página
-git push
+git push</code></pre></div>
+  </details>
+</section>
 
-# Si hubiera conflicto:
+<section class="slide ex" id="e-revertconf" data-title="Revertir un commit con conflicto" data-level="3">
+  <span class="kicker">Deshacer · commit subido</span>
+  <h2>Revertir un commit antiguo que da conflicto</h2>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación.</b> El commit «Añade banner» creó <code>banner.js</code> y añadió su <code>&lt;script&gt;</code> a <code>index.html</code>. Después, «Añade menú» cambió esa misma línea (le puso <code>defer</code>) y añadió el script del menú. Todo está ya en GitHub y quieres quitar el banner sin perder el menú.</p>
+      <ol class="goal">
+        <li>Localiza el commit que añadió <code>banner.js</code>.</li>
+        <li>Reviértelo: Git se para con un conflicto en <code>index.html</code>. Mira qué ha pasado con <code>git status -s</code>.</li>
+        <li>Cancela con <code>git revert --abort</code> y comprueba que todo vuelve a estar como antes.</li>
+        <li>Repite el revert y resuélvelo: <code>index.html</code> sin el banner y con el menú. Termina el revert y súbelo.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git log --oneline -- archivo</code><code>git revert</code><code>git revert --abort</code><code>git add</code><code>git revert --continue</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout warn"><b>¿Por qué hay conflicto?</b> Deshacer «Añade banner» es borrar la línea del <code>&lt;script&gt;</code>, pero un commit posterior la cambió. Git no sabe si borrar la versión nueva, así que te pregunta, como en un conflicto de merge.</div>
+      <div class="callout"><b>En las marcas</b>, <code>HEAD</code> es lo que tienes ahora y <code>parent of …</code> es cómo estaba antes del banner (aquí, nada). Te quedas con la línea del menú y quitas la del banner.</div>
+      <div class="callout ok"><b>Revert no reescribe el historial:</b> añade un commit nuevo. Por eso es la forma segura de deshacer algo que ya está en GitHub.</div>
+    </div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code># ── 1. Localizar el commit ──
+git log --oneline                             # situación inicial
+│ ffe7750 (HEAD -&gt; main, origin/main) Añade footer
+│ ea4ff1c Añade menú
+│ 92dd436 Añade banner                        ← este
+│ 9e2e05b Primera versión
+git log --oneline -- banner.js
+│ 92dd436 Añade banner
+
+# ── 2. Revert con conflicto ──
+git revert 92dd436                            # o HEAD~2
 │ CONFLICT (content): Merge conflict in index.html
-│ error: could not revert 5be8d21... Añade banner animado
-nano index.html                               # resolver las marcas &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt;
+│ error: could not revert 92dd436... Añade banner
+git status -s
+│ UU index.html                               # UU = en conflicto
+│ D  banner.js                                # este se borra sin problema
+
+# ── 3. Cancelar: todo como antes ──
+git revert --abort
+git status -sb
+│ ## main...origin/main                      # limpio, sin cambios
+
+# ── 4. Repetir y resolver ──
+git revert 92dd436
+cat index.html
+│ &lt;h1&gt;Mi web&lt;/h1&gt;
+│ &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+│ &lt;script src="banner.js" defer&gt;&lt;/script&gt;
+│ &lt;script src="menu.js" defer&gt;&lt;/script&gt;
+│ =======
+│ &gt;&gt;&gt;&gt;&gt;&gt;&gt; parent of 92dd436 (Añade banner)
+nano index.html                               # deja solo el h1 y la línea de menu.js, sin marcas
+cat index.html
+│ &lt;h1&gt;Mi web&lt;/h1&gt;
+│ &lt;script src="menu.js" defer&gt;&lt;/script&gt;
 git add index.html
-git revert --continue                         # o git revert --abort para cancelar</code></pre></div>
+git status -s
+│ D  banner.js
+│ M  index.html
+git revert --continue                         # si se abre el editor con «Revert "Añade banner"», guarda y sal
+│ [main 18caa01] Revert "Añade banner"
+│  2 files changed, 2 deletions(-)
+│  delete mode 100644 banner.js
+git log --oneline -3                          # situación final
+│ 18caa01 (HEAD -&gt; main) Revert "Añade banner"
+│ ffe7750 (origin/main) Añade footer
+│ ea4ff1c Añade menú
+git push</code></pre></div>
   </details>
 </section>
 
@@ -2477,12 +2549,21 @@ git log --oneline --graph --all -4          # situación final
         <li><code>git status</code>: localiza los archivos en <i>both modified</i> (<code>UU</code> con <code>git status -s</code>).</li>
         <li>Edita cada archivo: deja el contenido correcto y <b>borra las tres marcas</b>.</li>
         <li><code>git add archivo</code>: marca el conflicto como resuelto.</li>
-        <li>Termina la operación: <code>git commit</code> (merge), <code>git rebase --continue</code>, <code>git cherry-pick --continue</code> o <code>git revert --continue</code>.</li>
+        <li>Termina la operación con <code>git commit</code> o con <code>--continue</code>; en un <b>rebase</b>, siempre <code>git rebase --continue</code> (tabla de abajo).</li>
       </ol>
       <div class="callout"><b>¿Te has liado?</b> <code>git merge --abort</code> / <code>git rebase --abort</code> lo deja todo como antes de empezar.</div>
       <div class="callout warn"><b>En un rebase</b> los papeles se invierten: <code>HEAD</code> es la rama sobre la que te recolocas (lo remoto) y la otra parte es tu commit.</div>
     </div>
   </div>
+  <h3 style="margin-top:1em">Tras resolver: ¿<code>git add</code> + <code>git commit</code> o <code>git add</code> + <code>--continue</code>?</h3>
+  <div class="tw" style="font-size:calc(1em - 2pt)"><table>
+    <tr><th>Operación con conflicto</th><th><code>git add</code> + <code>git commit</code></th><th>Resultado</th></tr>
+    <tr><td><code>git merge</code> / <code>git pull</code></td><td><b>Totalmente válido</b></td><td>Equivale exactamente a <code>git merge --continue</code>: crea el commit de merge.</td></tr>
+    <tr><td><code>git cherry-pick</code> (1 commit)</td><td><b>Totalmente válido</b></td><td>Guarda el cambio y finaliza el cherry-pick, como <code>git cherry-pick --continue</code>.</td></tr>
+    <tr><td><code>git revert</code> (1 commit)</td><td><b>Totalmente válido</b></td><td>Guarda el revert y lo finaliza, como <code>git revert --continue</code> (cambia el mensaje por defecto <i>Revert "…"</i> por el tuyo).</td></tr>
+    <tr><td><code>git rebase</code> / <code style="white-space:nowrap">git pull --rebase</code></td><td><b>Incompleto</b></td><td>Guarda un commit, pero deja el rebase sin terminar: falta <code>git rebase --continue</code> para aplicar el resto de commits y volver a la rama.</td></tr>
+  </table></div>
+  <p style="margin:.5em 0 0;font-size:calc(1em - 2pt)">Regla práctica: después de editar y hacer <code>git add</code>, usa siempre <code>--continue</code> (<code>git merge --continue</code>, <code>git cherry-pick --continue</code>, <code>git revert --continue</code>, <code>git rebase --continue</code>) y no te equivocarás. Si dudas de qué operación está en marcha, <code>git status</code> lo dice en la primera línea.</p>
   <h3 style="margin-top:1em">Símbolos de <code>git status -s</code></h3>
   <div class="tw" style="font-size:calc(1em - 2pt)"><table>
     <tr><th>Símbolo</th><th>Estado</th><th>Qué significa</th></tr>
@@ -3309,7 +3390,7 @@ git config --global core.autocrlf input      # (Linux/WSL) convierte a LF al hac
   <h2>Sobre este material</h2>
   <div class="cols">
     <div class="prose">
-      <p><b>Git y GitHub en la práctica: ejercicios por situaciones.</b> Cloud, IoT and Quantum Computing · CFGS ASIR · Centro San Luis.</p>
+      <p><b>Git y GitHub · Apuntes interactivos: ejercicios por situaciones.</b> Cloud, IoT and Quantum Computing · CFGS ASIR · Centro San Luis.</p>
       <p>Autor: <b>Juan Carlos San Román</b>.</p>
       <p>Basado en los apuntes del profesorado "GIT. Resumen de comandos de interés" y "Git, GitHub. Resumen de comandos" (taller). Todos los escenarios se han ejecutado con Git 2.43 en Linux para comprobar comandos y salidas.</p>
       <p>Forma parte del repositorio <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github">Apuntes_interactivos_git_github</a>, junto con los <a href="https://github.com/jc-csl/Apuntes_interactivos_git_github/blob/main/apuntes/README.md">apuntes en Markdown</a> (chuleta, 18 ejercicios guiados con soluciones y retos) y el <a href="../editor/index.html">editor Markdown</a>.</p>
@@ -3322,7 +3403,7 @@ git config --global core.autocrlf input      # (Linux/WSL) convierte a LF al hac
   </div>
 </section>
 
-<footer class="footer"><span>Git y GitHub en la práctica · CFGS ASIR · Centro San Luis</span><span>Juan Carlos San Román · 2026-27</span></footer>
+<footer class="footer"><span>Git y GitHub · Apuntes interactivos · CFGS ASIR · Centro San Luis</span><span>Juan Carlos San Román · 2026-27</span></footer>
 </main>
 </div>
 

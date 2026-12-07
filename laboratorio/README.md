@@ -1,4 +1,4 @@
-# Web de ejercicios · Git y GitHub en la práctica
+# Web de ejercicios · Git y GitHub · Apuntes interactivos
 
 Módulo Cloud, IoT and Quantum Computing · CFGS ASIR · Centro San Luis. Autor: Juan Carlos San Román. Generada el 18/11/2026 a partir de "GIT. Resumen de comandos de interés" y "01. Git, GitHub. Resumen de comandos" (docx). **Versión 2** (20/11/2026): integrada en el repositorio [Apuntes_interactivos_git_github](../README.md) junto con los [apuntes en Markdown](../apuntes/README.md) y el [editor Markdown](../editor/); 4 ejercicios nuevos y simulador ampliado (`gh`, scripts de bash, `cp -r`, `~/.gitconfig`, `reiniciar-equipo`).
 

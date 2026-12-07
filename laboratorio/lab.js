@@ -1326,6 +1326,17 @@ const SPECS={
   ['menu.js, footer.html y los textos siguen',A=>{ const t=A.tree('web'); return 'menu.js' in t&&'footer.html' in t&&/Mi web/.test(t['index.html']); }],
   ['El último commit es el revert de "Añade banner"',A=>/^Revert "Añade banner"/.test(A.head('web').msg)],
   ['Historial intacto y subido',A=>A.isAnc(A.mark.top,A.br('web','main'))&&A.gh('usuario','web').heads.main===A.br('web','main')]]},
+'e-revertconf':{ note:'<code>web</code>: "Añade banner" (HEAD~2) creó banner.js y su &lt;script&gt; en index.html; después "Añade menú" cambió esa misma línea. Ya está en GitHub.',
+ setup:T=>{ T.base(); T.gh('usuario','web'); T.repo('web',[['Primera versión',{'index.html':'<h1>Mi web</h1>\n'}],['Añade banner',{'banner.js':'mostrarBanner();\n','index.html':'<h1>Mi web</h1>\n<script src="banner.js"></script>\n'}],['Añade menú',{'menu.js':'crearMenu();\n','index.html':'<h1>Mi web</h1>\n<script src="banner.js" defer></script>\n<script src="menu.js" defer></script>\n'}],['Añade footer',{'footer.html':'<footer>2026</footer>\n'}]]);
+  T.sh('git remote add origin git@github.com:usuario/web.git'); T.sh('git push -u origin main'); T.mark('top'); },
+ checks:[
+  ['Has localizado el commit (log -- banner.js)',A=>A.used(/^git log.*banner\.js/)],
+  ['Has cancelado un intento con git revert --abort',A=>A.used(/^git revert --abort/)],
+  ['banner.js ya no está',A=>!('banner.js' in A.tree('web'))],
+  ['index.html sin el banner, con el menú y sin marcas',A=>{ const f=A.tree('web')['index.html']||''; return !/banner/.test(f)&&/menu\.js/.test(f)&&noMarks(f); }],
+  ['menu.js y footer.html siguen',A=>{ const t=A.tree('web'); return 'menu.js' in t&&'footer.html' in t; }],
+  ['El último commit es el revert de "Añade banner" (sin merge)',A=>/^Revert "Añade banner"/.test(A.head('web').msg)&&A.head('web').parents.length===1],
+  ['Historial intacto y subido',A=>A.isAnc(A.mark.top,A.br('web','main'))&&A.gh('usuario','web').heads.main===A.br('web','main')]]},
 'e-resetsoft':{ note:'<code>notas</code>: "Tema 4 parte A" y "Tema 4 parte B" sin subir; <code>prueba.md</code> existe sin seguimiento.',
  setup:T=>{ T.base(); T.repo('notas',[['Tema 3',{'tema3.md':'# Tema 3\n'}],['Tema 4 parte A',{'tema4.md':'# Tema 4\nParte A\n'}],['Tema 4 parte B',{'tema4.md':'# Tema 4\nParte A\nParte B\n'}]]); T.put('prueba.md','probando\n'); },
  checks:[
@@ -1597,6 +1608,7 @@ const envs={}; let cur=-1, env=null, here=null, hpos=0;
 document.body.insertAdjacentHTML('beforeend',`
 <div id="lab" class="lab" hidden role="dialog" aria-modal="true" aria-labelledby="labTitle">
  <div class="lab-top">
+  <button class="btn small" id="labIdxBtn" type="button" aria-pressed="false" aria-controls="labIdx" title="Mostrar u ocultar el índice de ejercicios">☰ <span class="hide-s">Índice</span></button>
   <button class="btn small" id="labPrev" type="button" aria-label="Ejercicio anterior">←</button>
   <div class="lab-title" id="labTitle"></div>
   <button class="btn small" id="labNext" type="button" aria-label="Ejercicio siguiente">→</button>
@@ -1604,9 +1616,12 @@ document.body.insertAdjacentHTML('beforeend',`
   <button class="btn small" id="labReset" type="button" title="Vuelve al punto de partida">↺ <span class="hide-s">Reiniciar</span></button>
   <button class="btn small" id="labCheck" type="button" title="Corrige sin enseñar la solución">✔ Comprobar</button>
   <button class="btn small primary" id="labSol" type="button">Solución</button>
+  <a class="btn small" href="../editor/index.html?doc=../apuntes/README.md" title="Apuntes en Markdown">📚 <span class="hide-s">Apuntes</span></a>
+  <a class="btn small" href="../index.html" title="Portada del curso">⌂ <span class="hide-s">Inicio</span></a>
   <button class="btn small" id="labClose" type="button" aria-label="Cerrar el laboratorio (Esc)">✕</button>
  </div>
  <div class="lab-body">
+  <nav class="lab-idx" id="labIdx" aria-label="Ejercicios" hidden></nav>
   <div class="lab-ex" id="labEx"></div>
   <div class="lab-tw">
    <div class="lab-note" id="labNote"></div>
@@ -1652,6 +1667,7 @@ function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SP
     const ba=st.querySelector('.ba'); ba?ba.before(d):st.append(d); window.labGraph(d.querySelector('svg'),g.n,g.e,g.l); }
   flush(); setPs();
   document.body.classList.add('lab-on'); $('#lab').hidden=false; history.replaceState(null,'','#lab-'+id);
+  markIdx();
   if(env.E.edit) showEd(); else In.focus(); }
 function close(){ if(cur<0) return; $('#lab').hidden=true; document.body.classList.remove('lab-on'); const s=EX[cur]; history.replaceState(null,'','#'+s.id); s.scrollIntoView({block:'start'}); }
 function exec(line,body){ env.run(line,body); flush(); setPs(); if(env.E.edit) showEd(); }
@@ -1673,6 +1689,17 @@ Term.addEventListener('click',()=>{ if(!getSelection().toString()) In.focus(); }
 $('#labEdTa').addEventListener('keydown',e=>{ if(e.key==='s'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); closeEd(true); } else if(e.key==='Escape'){ e.preventDefault(); closeEd(false); }
   else if(e.key==='Tab'){ e.preventDefault(); const t=e.target, p=t.selectionStart; t.value=t.value.slice(0,p)+'    '+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=p+4; } });
 $('#labEdSave').addEventListener('click',()=>closeEd(true)); $('#labEdCancel').addEventListener('click',()=>closeEd(false));
+// índice de ejercicios a la izquierda, agrupado por unidades; se recuerda si estaba abierto
+{ let h='', grp=false;
+  $$('main > section').forEach(s=>{ if(s.dataset.unit){ h+=(grp?'</div>':'')+`<div class="grp"><h4>${s.dataset.unit} · ${esc(s.dataset.title.replace(/^Unidad \d+ · /,''))}</h4>`; grp=true; }
+    else if(s.classList.contains('ex')) h+=`<a href="#lab-${s.id}" data-i="${EX.indexOf(s)}"><b>${s.dataset.n}</b> ${esc(s.dataset.title.replace(/^Ej \d+ · /,''))}</a>`; });
+  $('#labIdx').innerHTML=h+(grp?'</div>':''); }
+function markIdx(){ $$('#labIdx a').forEach(a=>{ const on=+a.dataset.i===cur; a.classList.toggle('on',on); if(on){ a.setAttribute('aria-current','true'); a.scrollIntoView({block:'nearest'}); } else a.removeAttribute('aria-current'); }); }
+markIdx();
+const idxShow=on=>{ $('#labIdx').hidden=!on; $('.lab-body').classList.toggle('idx',on); $('#labIdxBtn').setAttribute('aria-pressed',on); if(on) markIdx(); try{ localStorage.setItem('labIdx',on?'1':''); }catch(e){} };
+idxShow((()=>{ try{ return !!localStorage.getItem('labIdx'); }catch(e){ return false; } })());
+$('#labIdxBtn').addEventListener('click',()=>idxShow($('#labIdx').hidden));
+$('#labIdx').addEventListener('click',e=>{ const a=e.target.closest('a[data-i]'); if(!a) return; e.preventDefault(); open(+a.dataset.i); });
 $('#labPrev').addEventListener('click',()=>open(cur-1)); $('#labNext').addEventListener('click',()=>open(cur+1)); $('#labClose').addEventListener('click',close);
 // confirm() está bloqueado en la web publicada: se confirma pulsando dos veces
 const rb=$('#labReset'), rbHtml=rb.innerHTML; let rbArm=0;

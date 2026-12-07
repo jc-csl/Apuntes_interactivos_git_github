@@ -1,4 +1,4 @@
-# Git y GitHub en la práctica
+# Git y GitHub · Apuntes interactivos
 
 <img src="imagenes/logo-centro-san-luis.jpg" alt="Centro San Luis" width="200">
 
@@ -10,7 +10,7 @@ Un único repositorio práctico para aprender Git y GitHub, con tres partes inde
 
 | Parte | Qué es | Abrir |
 |---|---|---|
-| 🧪 [laboratorio/](laboratorio/) | Web de **51 ejercicios por situaciones** en 12 unidades, con **terminal Git simulada** en el navegador, botón *Comprobar* y **soluciones** con la salida esperada. Modo presentación para el aula. | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) |
+| 🧪 [laboratorio/](laboratorio/) | Web de **52 ejercicios por situaciones** en 12 unidades, con **terminal Git simulada** en el navegador, botón *Comprobar* y **soluciones** con la salida esperada. Modo presentación para el aula. | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) |
 | 📚 [apuntes/](apuntes/README.md) | **Apuntes en Markdown**: chuleta de bolsillo, resumen completo de comandos, **18 ejercicios guiados** para la terminal real con soluciones desplegables, y retos finales. Cada ejercicio enlaza con su laboratorio. | [Itinerario](apuntes/README.md) |
 | ✎ [editor/](editor/) | **Editor Markdown** de vista dividida para escribir apuntes y README (abrir y descargar `.md`, imágenes relativas, tablas, índice). | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/editor/) |
 

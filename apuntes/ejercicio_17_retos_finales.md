@@ -189,7 +189,7 @@ echo "envío: gratis" >> tienda.txt && git commit -am "Añade envío"
 
 Imagina que todo esto ya está en GitHub y tus compañeros lo tienen.
 **Objetivo:** `tienda.txt` ya no tiene la línea del descuento, **sin borrar ningún commit** del historial.
-**Pista:** [9. Deshacer cambios](GIT_Resumen_comandos_de_interes.md#9-deshacer-cambios-restore-reset-revert-amend) (¡puede haber conflicto!) · 🧪 [Revertir un commit antiguo](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-revertold)
+**Pista:** [9. Deshacer cambios](GIT_Resumen_comandos_de_interes.md#9-deshacer-cambios-restore-reset-revert-amend) (¡puede haber conflicto!) · 🧪 [Revertir un commit antiguo](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-revertold) · 🧪 [Revertir con conflicto](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-revertconf)
 
 <details>
 <summary><b>Solución</b></summary>
