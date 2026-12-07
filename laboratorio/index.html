@@ -860,7 +860,15 @@ git show --stat HEAD                   # autor, fecha, mensaje y archivos del ú
       <div class="cmds"><span>Comandos</span><code>.gitignore</code><code>git rm --cached</code><code>git check-ignore -v</code><code>git status --ignored</code></div>
     </div>
     <div class="stack">
-      <div class="callout warn"><b>Clave.</b> <code>.gitignore</code> solo afecta a archivos <b>no rastreados</b>. Si ya estaba en un commit, hay que sacarlo del índice con <code>git rm --cached</code>.</div>
+      <div class="callout warn"><b>Clave.</b> <code>.gitignore</code> solo afecta a archivos <b>no rastreados</b>. Si el archivo ya entró en un commit (<code>git add</code> + <code>git commit</code>), Git lo sigue vigilando: hay que sacarlo del seguimiento con <code>git rm --cached</code>.</div>
+      <div class="tw" style="font-size:calc(1em - 2pt)"><table>
+        <tr><th>El archivo…</th><th>Qué haces</th></tr>
+        <tr><td>Es nuevo, nunca hiciste <code>git add</code></td><td>Basta con <code>.gitignore</code></td></tr>
+        <tr><td>Ya está en un commit y quieres <b>conservarlo en tu disco</b></td><td><code>.gitignore</code> + <code>git rm --cached archivo</code> + commit</td></tr>
+        <tr><td>Ya está en un commit y no lo quieres <b>ni en Git ni en el disco</b></td><td><code>git rm archivo</code> + commit</td></tr>
+        <tr><td>Es una carpeta entera ya rastreada</td><td><code>git rm -r --cached carpeta/</code> + commit</td></tr>
+      </table></div>
+      <div class="callout"><b>El historial no se borra:</b> los commits anteriores siguen teniendo el archivo. Si era una contraseña, cámbiala.</div>
 <pre class="txt"><code># .gitignore
 logs/
 .env
@@ -873,11 +881,9 @@ logs/
 git status -s                              # situación inicial: aparecen como nuevos
 │ ?? .env
 │ ?? logs/
-cat &gt; .gitignore &lt;&lt;EOF
-logs/
-.env
-*.log
-EOF
+echo "logs/" &gt; .gitignore                   # &gt; crea el archivo
+echo ".env" &gt;&gt; .gitignore                   # &gt;&gt; añade una línea
+echo "*.log" &gt;&gt; .gitignore
 git status -s                              # ya no aparecen
 │ ?? .gitignore
 git add .gitignore && git commit -m "Añade .gitignore"

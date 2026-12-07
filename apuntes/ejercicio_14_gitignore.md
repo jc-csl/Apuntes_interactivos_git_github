@@ -111,6 +111,16 @@ git status -s                               # nada: ahora sí está ignorado
 ls config.local                             # y sigue en tu disco
 ```
 
+**¿Qué hago con un archivo que no quiero seguir?**
+
+| El archivo… | Qué haces |
+|---|---|
+| Es nuevo, nunca hiciste `git add` | Basta con `.gitignore` |
+| Ya está en un commit (`git add` + `git commit`) y quieres **conservarlo en tu disco** | `.gitignore` + `git rm --cached archivo` + commit |
+| Ya está en un commit y no lo quieres **ni en Git ni en el disco** | `git rm archivo` + commit |
+| Es una carpeta entera ya rastreada | `git rm -r --cached carpeta/` + commit |
+
+
 > ⚠️ Si lo que se subió era una **contraseña o token**, `git rm --cached` no basta: sigue en el historial (y en GitHub). Lo primero es **revocar/cambiar la credencial** y después limpiar el historial (`git filter-repo`).
 
 ---

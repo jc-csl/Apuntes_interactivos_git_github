@@ -691,13 +691,11 @@ El archivo `.gitignore` (en la raíz de la repo) indica qué **no** debe rastrea
 | `.env` | Archivo con credenciales; nunca debe subirse |
 
 ```bash
-cat <<EOF > .gitignore
-/logs/*
-!logs/.gitkeep
-/tmp
-*.swp
-.env
-EOF
+echo "/logs/*" > .gitignore          # > crea el archivo
+echo '!logs/.gitkeep' >> .gitignore  # >> añade; comillas simples: con dobles, bash interpreta el !
+echo "/tmp" >> .gitignore
+echo "*.swp" >> .gitignore
+echo ".env" >> .gitignore
 ```
 
 | Comando | Comentario |
@@ -716,6 +714,17 @@ git rm -r --cached db_bob/
 git commit -m "Remover carpetas de base de datos del seguimiento de Git"
 git push origin main
 ```
+
+**¿Qué hago con un archivo que no quiero seguir?**
+
+| El archivo… | Qué haces |
+|---|---|
+| Es nuevo, nunca hiciste `git add` | Basta con `.gitignore` |
+| Ya está en un commit (`git add` + `git commit`) y quieres **conservarlo en tu disco** | `.gitignore` + `git rm --cached archivo` + commit |
+| Ya está en un commit y no lo quieres **ni en Git ni en el disco** | `git rm archivo` + commit |
+| Es una carpeta entera ya rastreada | `git rm -r --cached carpeta/` + commit |
+
+Los commits anteriores siguen guardando el archivo: `git rm` y `git rm --cached` solo lo quitan **a partir de ahora**. Si era una contraseña, cámbiala.
 
 ▶ **Practica:** [Ejercicio 14. .gitignore](ejercicio_14_gitignore.md)
 
