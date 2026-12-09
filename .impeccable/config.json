@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "editor/index.html"
+        ],
+        "createdAt": "2026-12-04T19:45:25.720Z",
+        "reason": "Claude: <img> de vista previa del modal de imagen; el src lo pone el JS (localPreviewImg.src / urlPreviewImg.src) al elegir imagen"
+      }
+    ]
+  }
+}

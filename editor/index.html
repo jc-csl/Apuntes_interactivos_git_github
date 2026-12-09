@@ -1634,14 +1634,6 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         } else sel.hidden = true;
         if (docBase && docBase.type === 'url') localStorage.setItem(STORAGE_KEY_DOCURL, docBase.url); else localStorage.removeItem(STORAGE_KEY_DOCURL);
       }
-      function leavingDocOk() {
-        // con el original a mano se compara; si no (texto propio, archivo local), vale la marca de cambios sin descargar
-        const changed = docBase && docBase.original != null ? markdownInput.value !== docBase.original : hasUnsavedDiskChanges;
-        if (changed) {
-          return window.confirm('Has modificado este documento y no lo has descargado. ¿Abrir otro igualmente? (Puedes descargarlo antes con "Descargar .md")');
-        }
-        return true;
-      }
       function setDocument(text, name, base, anchor, pushHistory) {
         if (pushHistory && docBase) docHistory.push({ ...docBase, scroll: previewPane.scrollTop });
         docBase = base;
@@ -1684,13 +1676,11 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         }
       }
       async function openDocRef(href) {
-        if (!leavingDocOk()) return;
         const [pathPart, anchor] = href.split('#');
         return loadDocFromUrl(new URL(pathPart, docBase.url).href, anchor, true);
       }
       document.getElementById('docSelect').addEventListener('change', async (e) => {
         if (!docBase || docBase.type !== 'url') return;
-        if (!leavingDocOk()) { e.target.value = bundleKey(docBase.url) || ''; return; }
         await loadDocFromUrl(bundleUrl(e.target.value), null, true);
       });
 
@@ -1719,7 +1709,6 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
       openDocList.addEventListener('click', async (e) => {
         const b = e.target.closest('button[data-key]');
         if (!b) return;
-        if (!leavingDocOk()) return;
         openDocModal.classList.remove('open');
         await loadDocFromUrl(bundleUrl(b.dataset.key), null, !!docBase);
       });
@@ -1729,7 +1718,6 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
       document.getElementById('btnDocBack').addEventListener('click', async () => {
         const prev = docHistory.pop();
         if (!prev) return;
-        if (!leavingDocOk()) { docHistory.push(prev); return; }
         const ok = await loadDocFromUrl(prev.url, null, false);
         if (ok) previewPane.scrollTo({ top: prev.scroll || 0, behavior: 'instant' });
         refreshDocNav();
@@ -1748,7 +1736,7 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
       }
       document.getElementById('docIndex').addEventListener('click', async (e) => {
         const b = e.target.closest('button[data-key]');
-        if (!b || !leavingDocOk()) return;
+        if (!b) return;
         await loadDocFromUrl(bundleUrl(b.dataset.key), null, !!docBase);
       });
       const STORAGE_KEY_INDEX = 'md_editor_index_v1';
@@ -1781,7 +1769,6 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
       // Apertura de archivo local (.md)
       async function openLocalMarkdownFile() {
         // Ventana de archivos del navegador (<input type="file">): funciona en todos los navegadores, también en local
-        if (!leavingDocOk()) return;
         fallbackFileInput.value = '';
         fallbackFileInput.click();
       }
@@ -2208,7 +2195,7 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
       refreshDocNav();
       // ?doc=../apuntes/README.md abre directamente un documento (en local, solo los incluidos en apuntes-datos.js)
       const docParam = new URLSearchParams(location.search).get('doc');
-      if (docParam && (/^https?:$/.test(location.protocol) || bundleKey(new URL(docParam.split('#')[0], location.href).href)) && leavingDocOk()) {
+      if (docParam && (/^https?:$/.test(location.protocol) || bundleKey(new URL(docParam.split('#')[0], location.href).href))) {
         const [pp, anc] = docParam.split('#');
         loadDocFromUrl(new URL(pp, location.href).href, anc, false);
       }
