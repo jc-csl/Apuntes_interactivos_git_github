@@ -18,7 +18,7 @@ Recorrer el **ciclo de vida completo de una rama**: crearla para una nueva funci
 
 **Teoría de apoyo:** [10. Ramas y merge](GIT_Resumen_comandos_de_interes.md#10-ramas-y-merge)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Rama de funcionalidad y merge](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rama-ff) · [Eliminar ramas: -d y -D](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-borrar-ramas)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Rama de funcionalidad y merge](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rama-ff) · [Eliminar ramas: -d y -D](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-borrar-ramas)
 
 ---
 

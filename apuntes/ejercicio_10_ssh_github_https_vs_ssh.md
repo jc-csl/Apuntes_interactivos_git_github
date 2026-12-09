@@ -15,7 +15,7 @@
 
 **Teoría de apoyo:** [2. Configuración inicial](GIT_Resumen_comandos_de_interes.md#2-instalación-y-configuración-inicial) · [3. Autenticación SSH](GIT_Resumen_comandos_de_interes.md#3-autenticación-ssh-con-github) · [6. Gestión de remotos](GIT_Resumen_comandos_de_interes.md#6-gestión-de-remotos)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Autenticación SSH](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-ssh) · [HTTPS con token y set-url](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-https)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Autenticación SSH](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-ssh) · [HTTPS con token y set-url](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-https)
 
 > **¿Aula con disco C: que se reinicia?** Al terminar este ejercicio haz el [ejercicio 11](ejercicio_11_config_entorno_volatil.md) para no perder la clave en el próximo reinicio.
 

@@ -1,2 +1,5 @@
+# Finales de línea: LF en el repositorio; Git detecta solo los binarios
+* text=auto
 # Los scripts de bash siempre con LF, también al clonar en Windows (con CRLF, bash falla: "$'\r': command not found")
 *.sh text eol=lf
+.githooks/* text eol=lf

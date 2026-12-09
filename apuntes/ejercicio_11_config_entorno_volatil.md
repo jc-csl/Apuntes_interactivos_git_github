@@ -20,7 +20,7 @@ AL EMPEZAR:   D:/git_backup            ── restaurar-config.sh ──►  ~/.
 
 **Teoría de apoyo:** [3.4 Equipos que se reinician](GIT_Resumen_comandos_de_interes.md#34-equipos-que-se-reinician-guardar-gitconfig-y-ssh)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Configuración persistente](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-persist)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Configuración persistente](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-persist)
 
 ---
 

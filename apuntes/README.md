@@ -15,7 +15,7 @@
 | [Acciones habituales](GIT_acciones_habituales.md) | **Chuleta de bolsillo:** unos 50 comandos imprescindibles en cinco tablas. Para tener a mano o imprimir. |
 | [Resumen de comandos](GIT_Resumen_comandos_de_interes.md) | **Teoría y referencia completa:** tablas, recetas y explicaciones ordenadas por tema. Se consulta, no se lee de corrido. |
 | Ejercicios guiados (1-16 y 18) | **Práctica paso a paso en tu terminal real:** cada uno indica qué secciones de la chuleta necesita, muestra el resultado esperado y termina con preguntas de comprobación y sus **soluciones desplegables**. |
-| [🧪 Laboratorio](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) | **Práctica sin riesgo en el navegador:** 52 ejercicios con terminal simulada, *Comprobar* y solución. Cada ejercicio guiado enlaza con los suyos (columna *Laboratorio* de las tablas). |
+| [🧪 Laboratorio](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) | **Práctica sin riesgo en el navegador:** 52 ejercicios con terminal simulada, *Comprobación* y solución. Cada ejercicio guiado enlaza con los suyos (columna *Laboratorio* de las tablas). |
 | [✎ Editor Markdown](../editor/) | Para escribir y previsualizar tus `.md` (ejercicio 2). |
 | [Ejercicio 17. Retos finales](ejercicio_17_retos_finales.md) | **Evaluación:** diez problemas reales sin pasos guiados, solo con pistas. |
 

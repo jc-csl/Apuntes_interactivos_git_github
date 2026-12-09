@@ -113,10 +113,11 @@ details[open] summary{margin-bottom:.4em}
 .cmds>span{font:700 .75rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .cmds code{background:var(--surface);border:1px solid var(--line);color:var(--accent-dk);font-weight:600}
 details.sol{border:1px solid var(--line);background:var(--surface);padding:.6em 1em;margin-top:1em}
-details.sol>summary{color:var(--ok);font-family:var(--f-display);font-size:1rem;list-style:none;display:flex;align-items:center;gap:.5em}
-details.sol>summary::-webkit-details-marker{display:none}
-details.sol>summary::before{content:"▸";transition:transform .15s}
-details.sol[open]>summary::before{transform:rotate(90deg)}
+details.sol>summary{color:var(--ok);font-family:var(--f-display);font-size:1rem}
+details.sol>summary,.lab-acc>summary{list-style:none;display:flex;align-items:center;gap:.5em}
+:is(details.sol,.lab-acc)>summary::-webkit-details-marker{display:none}
+:is(details.sol,.lab-acc)>summary::before{content:"▸";transition:transform .15s}
+:is(details.sol,.lab-acc)[open]>summary::before{transform:rotate(90deg)}
 details.sol>summary .hint{font:400 .85rem var(--f-body);color:var(--muted)}
 .steps-sol{counter-reset:st;display:grid;gap:10px}
 .steps-sol>h4{font:700 .95rem var(--f-display);margin:.6em 0 0;color:var(--ink)}
@@ -264,6 +265,8 @@ pre.txt .cf{color:var(--bad)}
 .ba-z h4{flex:0 0 8.5em;font:800 .7rem var(--f-display);margin:0;text-transform:uppercase;letter-spacing:.04em}
 .ba-z .file{display:inline-flex;font-size:.78rem;padding:.25em .5em}
 .ba-z .file .v{white-space:nowrap}
+.ba figure.cj{flex:1 1 11rem}
+.ba figure.cj pre{margin:0}
 .ba-z em{color:var(--muted);font-size:.8rem}
 
 /* mapa y glosario */
@@ -319,7 +322,7 @@ body.lab-on{overflow:hidden}
 .lab-tw{display:flex;flex-direction:column;min-height:0;padding:12px;gap:8px;position:relative}
 .lab-note{font-size:.92rem;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px}
 .lab-note:empty{display:none}
-.lab-graph{margin:0 0 1em}
+.lab-graph{margin:1em 0}
 .lab-graph h4{margin:0 0 .4em;font-size:.95rem}
 .lab-graph svg{display:block;width:100%;max-height:10rem;background:var(--surface);border-radius:6px}
 .lab-graph p{margin:.35em 0 0;font-size:.8rem;color:var(--muted);line-height:1.4}
@@ -338,9 +341,10 @@ body.lab-on{overflow:hidden}
 .lab-ed textarea{flex:1;font:400 clamp(1rem,.6rem + .6vw,1.3rem)/1.5 var(--f-mono);background:var(--code-bg);color:var(--code-ink);border-radius:8px;border:0;padding:10px;resize:none}
 .lab-ed-h{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
 .lab-ed-b{display:flex;gap:8px}
-.lab-res{margin-top:18px;border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
-.lab-res:empty{display:none}
-.lab-res.all{border-color:var(--ok)}
+details.lab-acc{padding:0 1em;margin:.6em 0}
+.lab-acc>summary{padding:.6em 0;font-family:var(--f-display);font-size:1.05rem}
+details.lab-acc[open]{padding-bottom:1em}
+.lab-res.all h3{color:var(--ok)}
 .lab-res h3{margin:0 0 .5em} .lab-res h4{margin:1em 0 .3em}
 .lab-res .mut{color:var(--muted);font-size:.88rem;margin:0 0 .4em}
 .lab-chk{list-style:none;padding:0;margin:0;display:grid;gap:4px}
@@ -870,10 +874,11 @@ git show --stat HEAD                   # autor, fecha, mensaje y archivos del ú
       </table></div>
       <div class="callout"><b>El historial no se borra:</b> los commits anteriores siguen teniendo el archivo. Si era una contraseña, cámbiala.</div>
 <pre class="txt"><code># .gitignore
-logs/
+logs/*
 .env
 *.log
-!logs/.gitkeep   # excepción: este sí</code></pre>
+# excepción: este sí se guarda
+!logs/.gitkeep</code></pre>
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
@@ -1232,263 +1237,136 @@ git status -sb
 <section class="slide ex" id="e-bare" data-title="Servidor propio con --bare" data-level="2">
   <span class="kicker">Remotos</span>
   <h2>Servidor de copias de seguridad con Git (<code>--bare</code>)</h2>
+  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="Backup" aria-selected="true">1 · Backup</button><button type="button" data-tab="Recuperar" aria-selected="false">2 · Recuperar</button><button type="button" data-tab="Rebase" aria-selected="false">3 · Rebase interactivo</button></div>
+  <div class="parte" data-pane="Backup">
   <div class="cols wide-l">
     <div class="prose">
       <p class="sit"><b>Situación.</b> Quieres guardar copias de tu carpeta <code>mis_datos</code> en un servidor Ubuntu de la red local (<code>192.168.1.50</code>) en lugar de en GitHub. Trabajas desde <b>WSL (Ubuntu)</b> en tu PC y entras al servidor por SSH con su usuario, <b><code>alumno</code></b>.</p>
-      <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="b1" aria-selected="true">1 · Backup</button><button type="button" data-tab="b2" aria-selected="false">2 · Recuperar</button><button type="button" data-tab="b3" aria-selected="false">3 · Automatizar</button><button type="button" data-tab="b4" aria-selected="false">4 · Ampliaciones</button></div>
-      <ol class="goal" data-pane="b1">
-        <li>En WSL, crea <code>~/mis_datos</code> con <code>notas.txt</code>, <code>documentos/config.ini</code> y <code>documentos/registro.csv</code> (cualquier contenido: una línea en cada uno basta); inicia la repo en <code>main</code> y haz el primer commit.</li>
-        <li>Entra al servidor como <code>alumno</code> y crea la repo <b>bare</b> <code>~/backups/mis_datos.git</code>.</li>
-        <li>Añade el servidor como <code>origin</code> y haz el backup inicial con <code>git push -u</code>.</li>
-        <li>Añade una línea cualquiera a <code>notas.txt</code> y crea <code>documentos/tareas.txt</code> con cualquier contenido. Antes de subir, mira qué ha cambiado y qué commits faltan en el servidor; después sube y comprueba que estás sincronizado.</li>
+      <ol class="goal">
+        <li>En WSL, crea <code>~/mis_datos</code> con <code>notas.txt</code> y <code>config.ini</code> (una línea en cada uno); inicia la repo en <code>main</code> y haz el primer commit.</li>
+        <li>Entra al servidor y crea la repo <b>bare</b> <code>~/backups/mis_datos.git</code>.</li>
+        <li>De vuelta en WSL, añade el servidor como <code>origin</code> y haz el primer backup con <code>git push -u</code>.</li>
+        <li>Añade una línea a <code>notas.txt</code>, haz commit y súbelo.</li>
       </ol>
-      <ol class="goal" data-pane="b2" start="5" hidden>
-        <li><b>Prueba de recuperación</b>: clona el backup en <code>~/mis_datos_restaurados</code>.</li>
-        <li>En <code>~/mis_datos</code>, pon <code>notas.txt</code> como estaba en la copia inicial con <code>git restore --source=&lt;hash&gt;</code>; después vuelve a la última versión.</li>
-        <li>Borra <code>documentos/config.ini</code> en local con <code>rm</code> y recupéralo del servidor con <code>git restore --source=origin/main documentos/config.ini</code>.</li>
-      </ol>
-      <ol class="goal" data-pane="b3" start="8" hidden>
-        <li>Crea una clave SSH y cópiala al servidor con <code>ssh-copy-id</code>: a partir de ahí entras sin contraseña.</li>
-        <li>Ya conectado una vez (huella del servidor aceptada), crea <code>~/.ssh/config</code> con el alias <code>servidor</code> (IP, usuario y puerto) para entrar con <code>ssh servidor</code>. Cambia <code>origin</code> a <code>servidor:backups/mis_datos.git</code>.</li>
-        <li>Haz un script <code>~/hacer_backup.sh</code> que, si hay cambios, haga commit con la fecha y los suba.</li>
-      </ol>
-      <ol class="goal" data-pane="b4" start="11" hidden>
-        <li><b>.gitignore</b>: en <code>~/mis_datos</code>, que no se suban temporales (<code>*.tmp</code>) ni secretos (<code>.env</code>). Compruébalo con <code>git status</code> y sube el <code>.gitignore</code>.</li>
-        <li><b>Conflicto con merge</b>: clona el backup en <code>~/equipo1</code> y <code>~/equipo2</code>. Cambia la misma línea de <code>notas.txt</code> en las dos, sube desde <code>equipo1</code> y en <code>equipo2</code> resuelve el conflicto con <code>git pull</code> antes de subir.</li>
-        <li><b>Conflicto con <code>rebase -i</code></b>: <code>equipo2</code> cambia la primera línea de <code>documentos/tareas.txt</code> y la sube. En <code>equipo1</code> haces dos commits: uno cambia esa misma línea y otro es un «wip». Con <code>git rebase -i origin/main</code> une el «wip» al primero (<code>fixup</code>), resuelve el conflicto y sube un historial en línea recta, sin commit de merge.</li>
-        <li>Trae a <code>~/mis_datos</code> lo que han subido los equipos.</li>
-      </ol>
-      <div class="cmds"><span>Comandos</span><code>git init --bare</code><code>git remote add</code><code>git push -u</code><code>git log origin/main..main</code><code>git clone</code><code>git restore --source</code><code>ssh-copy-id</code><code>~/.ssh/config</code><code>git remote set-url</code><code>git rebase -i</code></div>
+      <div class="cmds"><span>Comandos</span><code>git init --bare</code><code>git remote add</code><code>git push -u</code></div>
     </div>
     <div class="stack">
-      <div class="callout"><b>¿Qué es bare?</b> Una repo con solo el contenido de <code>.git</code> (objetos, ramas, config) y <b>sin archivos de trabajo</b>. Nadie edita ahí: solo recibe <code>push</code> y da <code>clone</code>/<code>pull</code>, sin conflictos con archivos a medio editar. Por convenio el nombre acaba en <code>.git</code>.</div>
-      <div class="callout copper"><b>Usuario y ruta.</b> Te conectas como <code>alumno</code>, así que la repo vive en <code>/home/alumno/backups/mis_datos.git</code> y el remoto es <code>alumno@192.168.1.50:<wbr>/home/alumno/backups/mis_datos.git</code>. Con el alias del paso 9 basta <code>servidor:<wbr>backups/mis_datos.git</code>. Requisito en el servidor: <code>git</code> y <code>openssh-server</code>.</div>
-      <div class="callout ok"><b>Consejo en WSL:</b> trabaja en el sistema de archivos de Linux (<code>~/mis_datos</code>) y no en <code>/mnt/c/…</code>: Git va más rápido y no hay líos de permisos.</div>
-      <div class="callout warn"><b>Una copia que no se restaura no es una copia.</b> Por eso la pestaña 2 clona el backup en otra carpeta y recupera archivos: es la prueba de que el servidor tiene todo.</div>
+      <div class="callout"><b>¿Qué es bare?</b> Una repo con solo el contenido de <code>.git</code> y <b>sin archivos de trabajo</b>. Nadie edita ahí: solo recibe <code>push</code> y da <code>clone</code>/<code>pull</code>. Por convenio el nombre acaba en <code>.git</code>.</div>
+      <div class="callout"><b>¿Qué hay guardado en el servidor? <code>git ls-tree</code></b> En una repo bare, <code>ls</code> no muestra tus archivos. Después del push, entra en ella y escribe <code>git ls-tree -r --name-only main</code>: lista los archivos del último commit de <code>main</code> (<code>-r</code>: también los de las subcarpetas; <code>--name-only</code>: solo los nombres).</div>
+      <div class="callout copper"><b>Usuario y ruta.</b> Te conectas como <code>alumno</code>, así que la repo vive en <code>/home/alumno/backups/mis_datos.git</code> y el remoto es <code>alumno@192.168.1.50:<wbr>/home/alumno/backups/mis_datos.git</code>.</div>
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="b1" aria-selected="true">1 · Backup</button><button type="button" data-tab="b2" aria-selected="false">2 · Recuperar</button><button type="button" data-tab="b3" aria-selected="false">3 · Automatizar</button><button type="button" data-tab="b4" aria-selected="false">4 · Ampliaciones</button></div>
-  <div data-pane="b1">
 <div class="codewrap"><pre class="sh"><code># ── 1. WSL: repo local con contenido ──
-mkdir -p ~/mis_datos && cd ~/mis_datos
-mkdir -p documentos
-echo "Copia 1" &gt; notas.txt                   # &gt; crea el archivo (cualquier texto vale)
-echo "IP=192.168.1.50" &gt; documentos/config.ini
-echo "ID;Nombre" &gt; documentos/registro.csv
-ls -laR                                      # comprueba los archivos creados
+mkdir -p ~/mis_datos &amp;&amp; cd ~/mis_datos
+echo "Copia 1" &gt; notas.txt                   # &gt; crea el archivo
+echo "IP=192.168.1.50" &gt; config.ini
 git init -b main
-git status
 git add .
 git commit -m "Copia de seguridad inicial"
-git status
-│ nothing to commit, working tree clean
-git log --oneline
-│ d825cb6 (HEAD -&gt; main) Copia de seguridad inicial
 
-# ── 2. SERVIDOR: repo bare (ssh alumno@192.168.1.50) ──
+# ── 2. SERVIDOR: repo bare ──
 ssh alumno@192.168.1.50                      # la 1.ª vez: yes a la huella; luego la contraseña
 mkdir -p ~/backups/mis_datos.git
 cd ~/backups/mis_datos.git
-git init --bare -b main                       # -b main: misma rama que tu repo local
+git init --bare -b main                      # -b main: misma rama que tu repo local
 │ Initialized empty Git repository in /home/alumno/backups/mis_datos.git/
 exit                                         # vuelves a WSL
 
-# ── 3. WSL: vincular y backup inicial (dentro de ~/mis_datos) ──
+# ── 3. WSL: vincular y primer backup ──
 git remote add origin alumno@192.168.1.50:/home/alumno/backups/mis_datos.git
-git remote -v
-│ origin  alumno@192.168.1.50:/home/alumno/backups/mis_datos.git (fetch)
-│ origin  alumno@192.168.1.50:/home/alumno/backups/mis_datos.git (push)
 git push -u origin main                      # -u: en adelante basta con git push
-│ alumno@192.168.1.50's password:
-│  * [new branch]      main -&gt; main
 │ branch 'main' set up to track 'origin/main'.
 
-# ── 4. WSL: cambios, revisar y subir ──
+# ── 4. WSL: cambio y nueva copia ──
 echo "Copia 2" &gt;&gt; notas.txt                  # &gt;&gt; añade una línea al final
-echo "Revisar copias" &gt; documentos/tareas.txt
-git status -s                                # M = modificado, ?? = nuevo sin seguimiento
-│  M notas.txt
-│ ?? documentos/tareas.txt
-git diff                                     # líneas cambiadas en archivos ya rastreados
-│ @@ -1 +1,2 @@
-│  Copia 1
-│ +Copia 2
 git add .
-git commit -m "Actualización de backup: notas y tareas"
-git status -sb                               # ¿voy por delante del servidor?
-│ ## main...origin/main [ahead 1]
-git log origin/main..main --oneline          # commits que el servidor AÚN NO tiene
-│ 2ea200e (HEAD -&gt; main) Actualización de backup: notas y tareas
-git diff origin/main..main                   # diferencias exactas servidor → local
-git log --oneline --graph --decorate
-│ * 2ea200e (HEAD -&gt; main) Actualización de backup: notas y tareas
-│ * d825cb6 (origin/main) Copia de seguridad inicial
+git commit -m "Actualiza notas"
 git push
 git status -sb
-│ ## main...origin/main                      # sin [ahead]: sincronizado
-git log origin/main..main                    # no muestra nada</code></pre></div>
+│ ## main...origin/main                      # sin [ahead]: sincronizado</code></pre></div>
+  </details>
   </div>
-  <div data-pane="b2" hidden>
-<div class="codewrap"><pre class="sh"><code># ── 5. Prueba de recuperación ──
+  <div class="parte" data-pane="Recuperar" hidden>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación.</b> La copia ya está en el servidor. Compruebas que sirve: la descargas entera en otra carpeta y recuperas un archivo que has borrado sin querer.</p>
+      <ol class="goal">
+        <li>Clona el backup en <code>~/mis_datos_restaurados</code>.</li>
+        <li>En <code>~/mis_datos</code>, borra <code>config.ini</code> con <code>rm</code> y recupéralo del servidor con <code>git restore --source=origin/main config.ini</code>.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git clone</code><code>git restore --source</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout warn"><b>Una copia que no se restaura no es una copia.</b> Clonarla en otra carpeta demuestra que el servidor tiene todos los archivos y todo el historial.</div>
+    </div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code># ── 1. Prueba de recuperación ──
 cd ~
 git clone alumno@192.168.1.50:/home/alumno/backups/mis_datos.git mis_datos_restaurados
-cd mis_datos_restaurados
-ls -laR                                      # todos los archivos y subcarpetas
-git log --oneline                            # y todo el historial
-│ 2ea200e (HEAD -&gt; main, origin/main) Actualización de backup: notas y tareas
-│ d825cb6 Copia de seguridad inicial
+ls mis_datos_restaurados
+│ config.ini  notas.txt
 
-# ── 6. Viajar en el tiempo con git restore ──
+# ── 2. Borrar un archivo y recuperarlo del servidor ──
 cd ~/mis_datos
-git log --oneline                            # busca el hash de la copia que quieres
-git restore --source=d825cb6 notas.txt       # notas.txt como en esa copia (o --source=HEAD~1)
-cat notas.txt
-│ Copia 1
-git status -s                                # solo cambia tu carpeta: el historial sigue igual
-│  M notas.txt
-git restore notas.txt                        # vuelve a la última (para quedártela: git add + git commit)
-# Para probar sin tocar main: git switch -c pruebas_backup … y luego git switch main
-
-# ── 7. Borrar un archivo y recuperarlo del servidor ──
-rm documentos/config.ini
-git status -s
-│  D documentos/config.ini
-git fetch                                    # origin/main = lo que tiene el servidor
-git restore --source=origin/main documentos/config.ini
-ls documentos
-│ config.ini  registro.csv  tareas.txt
-git status -s                                # vacío: igual que en el servidor</code></pre></div>
+rm config.ini
+git restore --source=origin/main config.ini  # origin/main = la copia del servidor
+ls
+│ config.ini  notas.txt</code></pre></div>
+  </details>
   </div>
-  <div data-pane="b3" hidden>
-<div class="codewrap"><pre class="sh"><code># ── 8. WSL: clave SSH y copiarla al servidor ──
-ssh-keygen -t ed25519 -C "backup_local_wsl"  # Enter a todo
-ssh-copy-id alumno@192.168.1.50              # pide la contraseña por última vez
-ssh alumno@192.168.1.50                      # ya entra sin contraseña
-exit
-
-# ── 9. WSL: alias en ~/.ssh/config (tras la primera conexión) ──
-echo "Host servidor" &gt;&gt; ~/.ssh/config          # &gt;&gt;: si ya tienes un config, no lo borra
-echo "    HostName 192.168.1.50" &gt;&gt; ~/.ssh/config
-echo "    User alumno" &gt;&gt; ~/.ssh/config
-echo "    Port 22" &gt;&gt; ~/.ssh/config            # cámbialo si el SSH del servidor usa otro puerto
-chmod 600 ~/.ssh/config                      # ssh exige que solo tú puedas leerlo
-ssh servidor                                 # = ssh -p 22 alumno@192.168.1.50
-exit
-cd ~/mis_datos
-git remote set-url origin servidor:backups/mis_datos.git   # ruta relativa a /home/alumno
-git remote -v
-│ origin  servidor:backups/mis_datos.git (fetch)
-│ origin  servidor:backups/mis_datos.git (push)
-git fetch                                    # sin errores: el alias funciona
-
-# ── 10. WSL: script de backup ──
-nano ~/hacer_backup.sh                       # pega el script de abajo
-chmod +x ~/hacer_backup.sh                   # permiso de ejecución
-echo "Revisar discos" &gt;&gt; ~/mis_datos/documentos/tareas.txt
-~/hacer_backup.sh
-│ [2026-12-07 18:30] Backup completado correctamente.
-~/hacer_backup.sh                            # sin cambios nuevos
-│ Sin cambios que respaldar.
-cd ~/mis_datos &amp;&amp; git log origin/main..main  # vacío: el commit ya está en el servidor</code></pre></div>
-<div class="codewrap"><pre class="sh"><code>#!/bin/bash
-# ~/hacer_backup.sh: si hay cambios, commit con la fecha y push al servidor
-cd "$HOME/mis_datos" || exit 1
-if [ -n "$(git status --porcelain)" ]; then
-    fecha=$(date "+%Y-%m-%d %H:%M")
-    git add .
-    git commit -m "Backup automático: $fecha"
-    git push origin main
-    echo "[$fecha] Backup completado correctamente."
-else
-    echo "Sin cambios que respaldar."
-fi</code></pre></div>
-<div class="tw"><table>
-  <tr><th>Pieza</th><th>Qué hace</th></tr>
-  <tr><td><code>ssh-copy-id</code></td><td>Añade tu clave pública a <code>~/.ssh/authorized_keys</code> de <code>alumno</code> en el servidor, con los permisos correctos</td></tr>
-  <tr><td><code>Host</code> / <code>HostName</code></td><td>El alias que escribes y la IP (o nombre) real a la que se conecta</td></tr>
-  <tr><td><code>git status --porcelain</code></td><td>Lista los cambios en un formato pensado para scripts: si sale vacío, no hay nada que subir</td></tr>
-  <tr><td><code>[ -n "…" ]</code></td><td>Verdadero si el texto no está vacío</td></tr>
-  <tr><td><code>cd … || exit 1</code></td><td>Si la carpeta no existe, el script para en vez de hacer commit en otro sitio</td></tr>
-</table></div>
-<p style="margin:.6em 0 0">Sin contraseña, el script puede ejecutarse solo: <code>crontab -e</code> y una línea como <code>0 20 * * * $HOME/hacer_backup.sh</code> (cada día a las 20:00; en WSL, cron solo corre mientras WSL está abierto).</p>
+  <div class="parte" data-pane="Rebase" hidden>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación.</b> Tu portátil es la carpeta <code>~/mis_datos_restaurados</code> de la pestaña 2. Desde él subes un cambio; mientras, en tu PC (<code>~/mis_datos</code>) haces dos commits sin haber actualizado. Quieres subirlos como <b>un solo commit</b>, detrás del cambio del portátil.</p>
+      <ol class="goal">
+        <li>En el portátil, cambia la última línea de <code>notas.txt</code>, haz commit y súbelo.</li>
+        <li>En el PC haz dos commits sin subir: «Revisa notas», que cambia <b>esa misma línea</b>, y «wip», que añade una línea a <code>config.ini</code>.</li>
+        <li>Descarga con <code>git fetch</code> y lanza <code>git rebase -i origin/main</code>. Une el «wip» al anterior con <code>fixup</code>.</li>
+        <li>Resuelve el conflicto de <code>notas.txt</code>, continúa el rebase y sube.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git fetch</code><code>git rebase -i origin/main</code><code>fixup</code><code>git rebase --continue</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout"><b>¿Por qué rebase y no pull?</b> <code>git pull</code> crearía un commit de merge y subiría también el «wip». El rebase interactivo pone tus commits <b>detrás</b> de <code>origin/main</code> y, de paso, te deja unirlos.</div>
+      <div class="callout warn"><b>Solo con commits sin subir.</b> El rebase los sustituye por otros nuevos. ¿Te has liado? <code>git rebase --abort</code> y vuelves al principio.</div>
+    </div>
   </div>
-  <div data-pane="b4" hidden>
-<div class="codewrap"><pre class="sh"><code># ── 11. .gitignore en ~/mis_datos ──
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code># ── 1. Portátil: sube un cambio ──
+cd ~/mis_datos_restaurados
+sed -i 's/Copia 2/Copia 2 del portátil/' notas.txt   # o con nano
+git commit -am "Portátil: revisa notas"
+git push
+
+# ── 2. PC: dos commits sin subir ──
 cd ~/mis_datos
-echo "*.tmp" &gt; .gitignore                    # temporales
-echo ".env" &gt;&gt; .gitignore                    # secretos: contraseñas, tokens
-echo "borrador" &gt; prueba.tmp
-echo "CLAVE=1234" &gt; .env
-git status -s                                # solo aparece .gitignore
-│ ?? .gitignore
-git add .gitignore
-git commit -m "Añade .gitignore"
-git push
-git status --ignored -s                      # !! = ignorado: nunca se sube
-│ !! .env
-│ !! prueba.tmp
-
-# ── 12. Conflicto resuelto con merge (dos copias del equipo) ──
-cd ~
-git clone servidor:backups/mis_datos.git equipo1
-git clone servidor:backups/mis_datos.git equipo2
-cd ~/equipo1
-sed -i 's/Copia 2/Copia 2 revisada por equipo1/' notas.txt
-git commit -am "equipo1: revisa notas"
-git push
-cd ~/equipo2
-sed -i 's/Copia 2/Copia 2 revisada por equipo2/' notas.txt
-git commit -am "equipo2: revisa notas"
-git push                                     # rechazado: el servidor tiene un commit que no tienes
-│  ! [rejected]        main -&gt; main (fetch first)
-git pull --no-rebase                         # trae y une
-│ CONFLICT (content): Merge conflict in notas.txt
-nano notas.txt                               # deja una sola versión y borra &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt;
-git add notas.txt
-git commit -m "Une las notas de equipo1 y equipo2"
-git push
-git log --oneline --graph -4                 # el commit de unión junta las dos ramas
-
-# ── 13. Conflicto resuelto con git rebase -i (historial sin merge) ──
-cd ~/equipo1
-git pull                                     # al día: trae la unión del paso 12
-cd ~/equipo2
-sed -i 's/Revisar copias/Revisar copias cada lunes/' documentos/tareas.txt
-git commit -am "equipo2: revisar copias los lunes"
-git push
-cd ~/equipo1                                 # mientras, equipo1 trabaja sin subir
-sed -i 's/Revisar copias/Revisar copias a diario/' documentos/tareas.txt
-git commit -am "equipo1: revisar copias a diario"
-echo "2;Servidor02" &gt;&gt; documentos/registro.csv
+sed -i 's/Copia 2/Copia 2 del PC/' notas.txt         # la misma línea
+git commit -am "Revisa notas"
+echo "PUERTO=22" &gt;&gt; config.ini
 git commit -am "wip"
+
+# ── 3. Rebase interactivo ──
 git fetch
 git status -sb
 │ ## main...origin/main [ahead 2, behind 1]
-git rebase -i origin/main                    # se abre el editor con tus 2 commits (el más antiguo arriba)</code></pre></div>
-  <div class="cols" style="gap:12px">
-<pre class="txt"><code># Lo que ves:
-pick 3f1c2a9 equipo1: revisar copias a diario
-pick 8b7d4e0 wip</code></pre>
-<pre class="txt"><code># Lo que escribes (guardar y salir):
-pick  3f1c2a9 equipo1: revisar copias a diario
-fixup 8b7d4e0 wip</code></pre>
-  </div>
-<div class="codewrap"><pre class="sh"><code>│ CONFLICT (content): Merge conflict in documentos/tareas.txt
-nano documentos/tareas.txt                   # p. ej. "Revisar copias a diario y cada lunes", sin marcas
-git add documentos/tareas.txt
+git rebase -i origin/main                    # se abre el editor: en la línea del wip, pick → fixup
+│ CONFLICT (content): Merge conflict in notas.txt
+
+# ── 4. Resolver y subir ──
+nano notas.txt                               # una sola línea buena, sin marcas
+git add notas.txt
 git rebase --continue                        # guarda el mensaje; después aplica el fixup
 │ Successfully rebased and updated refs/heads/main.
-git log --oneline --graph -3                 # en línea recta: sin commit de merge
-git push
-
-# ── 14. ~/mis_datos al día ──
-cd ~/mis_datos
-git pull
-git status -sb
-│ ## main...origin/main</code></pre></div>
-  </div>
+git log --oneline --graph                    # en línea recta, sin merge
+│ * 4b1c9e2 (HEAD -&gt; main) Revisa notas
+│ * a93f0d7 (origin/main) Portátil: revisa notas
+│ * 2ea200e Actualiza notas
+│ * d825cb6 Copia de seguridad inicial
+git push</code></pre></div>
   </details>
+  </div>
 </section>
 
 <section class="slide ex" id="e-copiar" data-title="Copiar un proyecto ajeno a tu cuenta" data-level="2">
@@ -1764,11 +1642,12 @@ git switch --detach v0.9                             # consultar cómo era la v0
   <details class="sol"><summary>Solución</summary>
 <div class="codewrap"><pre class="sh"><code>git log --oneline --graph --all -5
 git log --oneline -- precios.html            # commits que tocaron ese archivo
-│ e4c21aa Rebajas de enero
-│ 2b41d1f Primera versión de la web
+│ 7f3a9c0 Corrige pantalón
+│ e4c21aa Rebajas de invierno
+│ 2b41d1f Añade precios
 git log -p -1 -- precios.html                # el último cambio, con su diff
 git blame precios.html                       # quién y en qué commit cambió cada línea
-│ e4c21aa (Beñat 2026-11-10 10:12:03 +0100 3) &lt;td&gt;19,90 €&lt;/td&gt;
+│ e4c21aa (Beñat 2026-11-10 10:12:03 +0100 1) Camiseta: 1.5 €   # el precio mal es de Beñat
 git show e4c21aa                             # detalle completo de ese commit
 git diff 2b41d1f e4c21aa -- precios.html     # el archivo entre dos commits
 git diff HEAD~1 HEAD -- precios.html         # entre el commit anterior y el último
@@ -2169,44 +2048,59 @@ git log --oneline -1                       # situación final
 <section class="slide ex" id="e-resethard" data-title="Reset (2): tirar commits con --hard" data-level="3">
   <span class="kicker">Deshacer · reset situación 2</span>
   <h2><code>reset --hard</code>: tirar un experimento fallido</h2>
+  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="A" aria-selected="true">A · Commits sin subir</button><button type="button" data-tab="B" aria-selected="false">B · Commit ya subido</button></div>
+  <div class="parte" data-pane="A">
   <div class="cols wide-l">
     <div class="prose">
-      <p class="sit"><b>Situaciones.</b><b>A.</b> Hiciste "Experimento 1" y "Experimento 2" en local; no funcionan y no quieres conservar nada.<br><b>B.</b> En otra repo en la que trabajas <b>solo</b>, subiste por error un commit y quieres que desaparezca también de GitHub.</p>
+      <p class="sit"><b>Situación A.</b> En <code>notas</code> hiciste "Experimento 1" y "Experimento 2" en local; no funcionan y no quieres conservar nada.</p>
       <ol class="goal">
-        <li>A: vuelve a "Tema 4" borrando commits y archivos.</li>
-        <li>B: elimina el último commit en local y fuerza el remoto de forma segura.</li>
+        <li>Mira el historial y localiza "Tema 4".</li>
+        <li>Vuelve a "Tema 4" borrando commits y archivos.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git log --oneline</code><code>git reset --hard</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout bad"><b>⚠️ --hard</b> borra también los cambios <b>sin commit</b> de la carpeta: esos no se recuperan nunca. Los commits sí, con <code>reflog</code> (siguiente ejercicio).</div>
+    </div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code>git log --oneline -3                       # situación inicial
+│ d7cb419 (HEAD -&gt; main) Experimento 2
+│ fad9ae4 Experimento 1
+│ fb762dc Tema 4
+git reset --hard HEAD~2                    # ⚠️ o: git reset --hard fb762dc
+│ HEAD is now at fb762dc Tema 4
+git log --oneline -1 &amp;&amp; ls                 # situación final: exp1.md y exp2.md han desaparecido</code></pre></div>
+  </details>
+  </div>
+  <div class="parte" data-pane="B" hidden>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación B.</b> En la repo <code>solo</code>, en la que trabajas <b>solo</b>, subiste por error un commit y quieres que desaparezca también de GitHub.</p>
+      <ol class="goal">
+        <li>Elimina el último commit en local.</li>
+        <li>Fuerza el remoto de forma segura.</li>
       </ol>
       <div class="cmds"><span>Comandos</span><code>git reset --hard</code><code>git push --force-with-lease</code></div>
     </div>
     <div class="stack">
-      <div class="callout bad"><b>⚠️ --hard</b> borra también los cambios <b>sin commit</b> de la carpeta: esos no se recuperan nunca. Los commits sí, con <code>reflog</code> (siguiente ejercicio).</div>
       <div class="callout warn"><b>--force-with-lease</b> fuerza solo si el remoto está como tú lo viste por última vez; si otra persona subió algo entretanto, falla en lugar de borrárselo. <code>--force</code> lo borraría sin avisar.</div>
     </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-<div class="codewrap"><pre class="sh"><code># ── Situación A: commits solo locales ──
-git log --oneline -3                       # situación inicial
-│ d7cb419 (HEAD -&gt; main) Experimento 2
-│ fad9ae4 Experimento 1
-│ fb762dc (origin/main) Tema 4
-git reset --hard HEAD~2                    # ⚠️ o: git reset --hard fb762dc
-│ HEAD is now at fb762dc Tema 4
-git log --oneline -1 && ls                 # situación final: exp1.md y exp2.md han desaparecido
-git status -sb
-│ ## main...origin/main
-
-# ── Situación B: commit ya subido, rama solo tuya ──
+<div class="codewrap"><pre class="sh"><code>cd ~/practicas-git/solo
 git log --oneline -2
-│ 9f3e1aa (HEAD -&gt; main, origin/main) Commit erróneo
-│ fb762dc Tema 4
+│ 9f3e1aa (HEAD -&gt; main, origin/main) Commit por error
+│ 5c7d210 Versión buena
 git reset --hard HEAD~1                    # ⚠️
 git status -sb
 │ ## main...origin/main [behind 1]          # el remoto aún tiene el commit
 git push --force-with-lease                # ⚠️ reescribe el remoto
-│  + 9f3e1aa...fb762dc main -&gt; main (forced update)
+│  + 9f3e1aa...5c7d210 main -&gt; main (forced update)
 git status -sb                             # situación final
 │ ## main...origin/main</code></pre></div>
   </details>
+  </div>
 </section>
 
 <section class="slide ex" id="e-reflog" data-title="Reflog: recuperar commits perdidos" data-level="2">
@@ -2765,32 +2659,74 @@ git log --oneline --graph -3                # situación final: línea recta
 <section class="slide ex" id="e-conf-ganar" data-title="Gana el remoto o gana el local" data-level="3">
   <span class="kicker">Conflictos · con el remoto</span>
   <h2>Cuando una de las dos versiones sobra entera</h2>
+  <div class="tabs" data-tabgroup role="tablist"><button type="button" data-tab="A" aria-selected="true">A · Gana el remoto</button><button type="button" data-tab="B" aria-selected="false">B · Gana el local</button><button type="button" data-tab="C" aria-selected="false">C · Mezclar con preferencia</button></div>
+  <div class="parte" data-pane="A">
   <div class="cols wide-l">
     <div class="prose">
-      <p class="sit"><b>Situaciones.</b><b>A.</b> Tu copia local es un desastre: quieres dejarla <b>idéntica</b> a la de GitHub.<br><b>B.</b> El remoto tiene un commit equivocado que subiste tú; la buena es tu versión local y trabajas solo en esa rama.<br><b>C.</b> Quieres actualizarte con el servidor, pero con cambios sin confirmar y dando preferencia a tus commits en los conflictos.</p>
-      <div class="cmds"><span>Comandos</span><code>git reset --hard origin/main</code><code>git push --force-with-lease</code><code>git stash</code><code>git merge -X ours</code></div>
+      <p class="sit"><b>Situación A.</b> En <code>pc-benat</code>, tu copia local es un desastre: quieres dejarla <b>idéntica</b> a la del servidor.</p>
+      <ol class="goal">
+        <li>Descarga el estado del servidor y mira en qué os diferenciáis.</li>
+        <li>Deja <code>main</code> igual que <code>origin/main</code>.</li>
+        <li>Borra los archivos nuevos que sobran.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git fetch</code><code>git reset --hard origin/main</code><code>git clean -fd</code></div>
     </div>
-    <div class="callout bad"><b>⚠️ A y B</b> descartan trabajo de un lado. Antes de lanzarlos, haz <code>git fetch</code> y mira <code>git log --oneline --graph --all</code> para saber qué vas a perder.</div>
+    <div class="stack">
+      <div class="callout bad"><b>⚠️ Pierdes tu trabajo local.</b> Antes, haz <code>git fetch</code> y mira <code>git log --oneline --graph --all</code> para saber qué vas a perder.</div>
+    </div>
   </div>
   <details class="sol"><summary>Solución</summary>
-<div class="codewrap"><pre class="sh"><code># ── A: quedarme con el remoto (pierdo commits y cambios locales) ──
-git fetch origin
+<div class="codewrap"><pre class="sh"><code>git fetch origin
 git status -sb
-│ ## main...origin/main [ahead 2, behind 1]
+│ ## main...origin/main [ahead 1, behind 2]
 git reset --hard origin/main                # ⚠️
 git status -sb
 │ ## main...origin/main
-git clean -fd                               # ⚠️ si además quieres borrar archivos nuevos
-
-# ── B: sobrescribir el remoto con mi local (pierdo commits remotos) ──
-git fetch && git log --oneline main..origin/main    # lo que voy a borrar del remoto
-git push --force-with-lease                 # ⚠️
-
-# ── C: actualizar priorizando lo mío y conservando cambios sin commit ──
+git clean -fd                               # ⚠️ borra los archivos nuevos</code></pre></div>
+  </details>
+  </div>
+  <div class="parte" data-pane="B" hidden>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación B.</b> En la repo <code>solo</code>, GitHub tiene un commit equivocado que subiste tú; la buena es tu versión local y trabajas <b>solo</b> en esa rama.</p>
+      <ol class="goal">
+        <li>Mira qué commits vas a borrar de GitHub.</li>
+        <li>Sustituye la versión de GitHub por la tuya, de forma segura.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git fetch</code><code>git log main..origin/main</code><code>git push --force-with-lease</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout bad"><b>⚠️ Borras commits del remoto.</b> Solo si nadie más usa esa rama. <code>--force-with-lease</code> falla si alguien ha subido algo que no has visto.</div>
+    </div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code>cd ~/practicas-git/solo
+git fetch &amp;&amp; git log --oneline main..origin/main    # lo que voy a borrar del remoto
+git push --force-with-lease                 # ⚠️</code></pre></div>
+  </details>
+  </div>
+  <div class="parte" data-pane="C" hidden>
+  <div class="cols wide-l">
+    <div class="prose">
+      <p class="sit"><b>Situación C.</b> En <code>pc-ana</code> quieres actualizarte con el servidor, pero tienes cambios sin confirmar en <code>notas.txt</code> y, si hay conflicto, quieres que gane <b>lo tuyo</b>.</p>
+      <ol class="goal">
+        <li>Descarga los cambios y aparta los tuyos sin confirmar.</li>
+        <li>Fusiona <code>origin/main</code> dando preferencia a tus líneas.</li>
+        <li>Recupera los cambios apartados.</li>
+      </ol>
+      <div class="cmds"><span>Comandos</span><code>git fetch</code><code>git stash</code><code>git merge -X ours</code><code>git stash pop</code></div>
+    </div>
+    <div class="stack">
+      <div class="callout"><b><code>-X ours</code></b> solo decide en las líneas en conflicto: lo que no choca se fusiona igual.</div>
+    </div>
+  </div>
+  <details class="sol"><summary>Solución</summary>
+<div class="codewrap"><pre class="sh"><code>cd ~/practicas-git/equipo/pc-ana
 git fetch
-git stash && git merge -X ours origin/main --no-edit && git stash pop
+git stash &amp;&amp; git merge -X ours origin/main --no-edit &amp;&amp; git stash pop
 # git merge sin rama usa la vinculada (origin/main): git merge -X ours --no-edit</code></pre></div>
   </details>
+  </div>
 </section>
 
 <!-- ═════════════════════════════ UNIDAD 9 ═════════════════════════════ -->
@@ -2826,12 +2762,12 @@ git stash && git merge -X ours origin/main --no-edit && git stash pop
       </ol>
       <div class="cmds"><span>Comandos</span><code>git rebase main</code><code>git merge</code><code>git log --graph --all</code></div>
     </div>
-    <div class="callout"><b>Fíjate en los hashes:</b> "Formulario de contacto" pasa de <code>9861551</code> a <code>6989a65</code>. Mismo cambio, commit nuevo.</div>
+    <div class="callout"><b>Fíjate en los hashes:</b> "Página de contacto" pasa de <code>9861551</code> a <code>6989a65</code>. Mismo cambio, commit nuevo.</div>
   </div>
   <details class="sol"><summary>Solución</summary>
 <div class="codewrap"><pre class="sh"><code>git log --oneline --graph --all             # situación inicial
-│ * 1a06069 (contacto) Valida email
-│ * 9861551 Formulario de contacto
+│ * 1a06069 (contacto) Formulario de contacto
+│ * 9861551 Página de contacto
 │ | * 6d13e11 (HEAD -&gt; main) Portada
 │ |/
 │ * ac2f4a7 Inicio
@@ -2839,8 +2775,8 @@ git switch contacto
 git rebase main                             # re-aplica mis commits encima de main
 │ Successfully rebased and updated refs/heads/contacto.
 git log --oneline --graph --all
-│ * 90612d5 (HEAD -&gt; contacto) Valida email
-│ * 6989a65 Formulario de contacto
+│ * 90612d5 (HEAD -&gt; contacto) Formulario de contacto
+│ * 6989a65 Página de contacto
 │ * 6d13e11 (main) Portada
 │ * ac2f4a7 Inicio
 git switch main
@@ -2848,8 +2784,8 @@ git merge contacto
 │ Fast-forward
 git branch -d contacto
 git log --oneline                           # situación final: historial lineal
-│ 90612d5 (HEAD -&gt; main) Valida email
-│ 6989a65 Formulario de contacto
+│ 90612d5 (HEAD -&gt; main) Formulario de contacto
+│ 6989a65 Página de contacto
 │ 6d13e11 Portada
 │ ac2f4a7 Inicio</code></pre></div>
   </details>
@@ -2885,7 +2821,7 @@ git log --oneline                           # situación final: historial lineal
 │ cdbe435 arreglo typo
 │ 2bc4db2 wip
 │ 4a930fd FAQ
-│ 90612d5 (origin/main) Valida email
+│ 90612d5 (origin/main) Inicio
 git rebase -i HEAD~4                        # se abre el editor (el más ANTIGUO arriba)</code></pre></div>
   <div class="cols" style="gap:12px">
 <pre class="txt"><code># Lo que ves:
@@ -2903,7 +2839,7 @@ drop   7c6c871 prueba temporal</code></pre>
 │ Successfully rebased and updated refs/heads/main.
 git log --oneline -3                        # situación final
 │ aafa56a (HEAD -&gt; main) FAQ completa
-│ 90612d5 (origin/main) Valida email
+│ 90612d5 (origin/main) Inicio
 git status -sb
 │ ## main...origin/main [ahead 1]
 ls prueba.tmp                               # el archivo del commit eliminado ya no existe
@@ -3495,7 +3431,8 @@ $$('pre.sh code').forEach(c=>{
     return `<span class="ln">${(cmd+(com?`<span class="c">${esc(com)}</span>`:''))||' '}</span>`;
   }).join('');
 });
-$$('pre.txt code').forEach(c=>{ c.innerHTML=c.textContent.replace(/^\n/,'').split('\n').map(l=>CF.test(l)?`<span class="cf">${esc(l)}</span>`:/^#/.test(l)?`<span class="c">${esc(l)}</span>`:esc(l)).join('\n'); });
+const txtHtml=t=>t.split('\n').map(l=>CF.test(l)?`<span class="cf">${esc(l)}</span>`:/^#/.test(l)?`<span class="c">${esc(l)}</span>`:esc(l)).join('\n');
+$$('pre.txt code').forEach(c=>{ c.innerHTML=txtHtml(c.textContent.replace(/^\n/,'')); });
 $$('.codewrap').forEach(w=>{ const b=document.createElement('button'); b.type='button'; b.className='btn small copy'; b.textContent='Copiar';
   b.addEventListener('click',async()=>{ const c=w.querySelector('[role=tabpanel]:not([hidden]) code')||w.querySelector('code'), raw=c.dataset.raw||c.textContent;
     const txt=raw.split('\n').filter(l=>!/^│/.test(l)).join('\n').trim();
@@ -3516,7 +3453,7 @@ function enter(i){ const k=i==null?currentIndex():i; present=true; document.body
 function exit(){ present=false; document.body.classList.remove('present'); pres.forEach(s=>s.classList.remove('active'));
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); const s=pres[cur]; requestAnimationFrame(()=>s.scrollIntoView({block:'start'})); }
 function currentIndex(){ let best=0,bd=1e9; pres.forEach((s,k)=>{ const d=Math.abs(s.getBoundingClientRect().top-70); if(d<bd){bd=d;best=k;} }); return best; }
-function togSol(){ const d=pres[cur]&&pres[cur].querySelector('details.sol'); if(d){ d.open=!d.open; if(d.open) setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'}),30); } }
+function togSol(){ const d=pres[cur]&&[...pres[cur].querySelectorAll('details.sol')].find(x=>x.offsetParent); if(d){ d.open=!d.open; if(d.open) setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'}),30); } }
 $('#presBtn').addEventListener('click',()=>enter());
 $$('[data-present]').forEach(b=>b.addEventListener('click',()=>enter(0)));
 $('#pPrev').addEventListener('click',()=>show(cur-1)); $('#pNext').addEventListener('click',()=>show(cur+1)); $('#pExit').addEventListener('click',exit); $('#pSol').addEventListener('click',togSol);
@@ -3595,8 +3532,121 @@ $$('#gTabs button').forEach(b=>b.addEventListener('click',()=>{ gIdx=+b.dataset.
 
 /* ── antes → después en los ejercicios de fusión (merge, rebase, cherry-pick, reset) ──
    n: [id, x, y, etiqueta, tipo, texto debajo]   tipo: m = commit de merge, new = commit nuevo, g = ya no está en ninguna rama
-   e: [de, a]   ·   l: [id, texto, dy, h = HEAD | r = remota | b = rama]   ·   arriba (y menor) = la otra rama */
+   e: [de, a]   ·   l: [id, texto, dy, h = HEAD | r = remota | b = rama]   ·   arriba (y menor) = la otra rama
+   za/zd: zonas antes y después   ·   cajas: [título, texto] de un archivo (conflicto, lista del rebase -i)   ·   'ejercicio/pestaña' = gráfico de una pestaña */
 const BA={
+'e-bare/Backup':{pasos:[
+ {cmd:'git push -u origin main',
+  antes:{n:[[1,60,130,'CI']],e:[],l:[[1,'HEAD → main',34,'h']]},
+  despues:{n:[[1,60,130,'CI']],e:[],l:[[1,'HEAD → main · origin/main',34,'h']]},
+  nota:'CI = Copia de seguridad inicial. Tras el push, el servidor tiene el mismo commit y aparece <code>origin/main</code>: dónde está <code>main</code> en el servidor.'},
+ {cmd:'git commit → git push',
+  antes:{n:[[1,60,130,'CI']],e:[],l:[[1,'HEAD → main · origin/main',34,'h']]},
+  despues:{n:[[1,60,130,'CI'],[2,160,130,'AN']],e:[[1,2]],l:[[2,'HEAD → main · origin/main',34,'h']]},
+  nota:'Cada backup es un commit más (AN = Actualiza notas). Las copias anteriores siguen ahí.'}]},
+'e-bare/Recuperar':{cmd:'git restore --source=origin/main config.ini',
+  za:[['Tu carpeta',[['notas.txt','',''],['config.ini','mod','borrado']]],['Servidor (origin/main)',[['notas.txt','',''],['config.ini','stg','']]]],
+  zd:[['Tu carpeta',[['notas.txt','',''],['config.ini','stg','recuperado']]],['Servidor (origin/main)',[['notas.txt','',''],['config.ini','stg','']]]],
+  nota:'El archivo borrado vuelve desde la copia del servidor. Tus otros archivos y los commits no cambian.'},
+'e-bare/Rebase':{pasos:[
+ {cmd:'git rebase -i origin/main',
+  antes:{n:[[1,60,130,'CI'],[2,160,130,'AN'],[3,260,130,'Rn'],[4,360,130,'wip'],[5,260,55,'Po']],e:[[1,2],[2,3],[3,4],[2,5]],l:[[4,'HEAD → main',34,'h'],[5,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'CI'],[2,160,130,'AN'],[5,260,130,'Po'],[6,380,130,'Rn′','new'],[3,260,55,'Rn','g'],[4,360,55,'wip','g']],e:[[1,2],[2,5],[5,6],[2,3],[3,4]],l:[[5,'origin/main',34,'r'],[6,'HEAD → main',34,'h']]},
+  nota:'Po (Portátil: revisa notas) ya está en el servidor. Tus dos commits, Rn (Revisa notas) y wip, se unen en uno nuevo, <b>Rn′</b>, detrás de Po. Historial recto: el push ya no se rechaza.'},
+ {cmd:'La lista del editor (el commit más antiguo, arriba)',
+  cajas:[['Lo que ves','pick 3f1c2a9 Revisa notas\npick 8b7d4e0 wip'],['Lo que escribes','pick  3f1c2a9 Revisa notas\nfixup 8b7d4e0 wip']],
+  nota:'<code>fixup</code> une el «wip» al commit de la línea de arriba y descarta su mensaje.'},
+ {cmd:'El conflicto en notas.txt',
+  cajas:[['Cada uno tiene','# portátil (servidor)\nCopia 2 del portátil\n# PC (tu commit)\nCopia 2 del PC'],['Git deja','Copia 1\n<<<<<<< HEAD\nCopia 2 del portátil\n=======\nCopia 2 del PC\n>>>>>>> 3f1c2a9 (Revisa notas)'],['Tú lo resuelves','Copia 1\nCopia 2 del portátil y del PC']],
+  nota:'En un rebase, <code>HEAD</code> es lo que ya está en el servidor y abajo está <b>tu</b> commit. Después: <code>git add</code> y <code>git rebase --continue</code>.'}]},
+'e-resethard/B':{cmd:'git reset --hard HEAD~1 → git push --force-with-lease',
+  antes:{n:[[1,60,130,'In'],[2,160,130,'VB'],[3,260,130,'CE']],e:[[1,2],[2,3]],l:[[3,'HEAD → main · origin/main',34,'h']]},
+  despues:{n:[[1,60,130,'In'],[2,160,130,'VB'],[3,260,55,'CE','g']],e:[[1,2],[2,3]],l:[[2,'HEAD → main · origin/main',34,'h']]},
+  nota:'El reset quita <i>Commit por error</i> (CE) de tu <code>main</code>, y el push forzado lo quita también de GitHub. VB = Versión buena.'},
+'e-conf-ganar/B':{cmd:'git push --force-with-lease',
+  antes:{n:[[1,60,130,'In'],[2,180,130,'VB'],[3,180,55,'CE']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'In'],[2,180,130,'VB'],[3,180,55,'CE','g']],e:[[1,2],[1,3]],l:[[2,'HEAD → main · origin/main',34,'h']]},
+  nota:'Gana el local: GitHub pasa a tener tu <i>Versión buena</i> (VB) y el <i>Commit equivocado</i> (CE) desaparece del remoto.'},
+'e-conf-ganar/C':{pasos:[
+ {cmd:'Qué decide -X ours',
+  cajas:[['Cada uno tiene','# Ana (local)\n- leche entera\n# servidor\n- leche desnatada'],['Sin -X: conflicto','<<<<<<< HEAD\n- leche entera\n=======\n- leche desnatada\n>>>>>>> origin/main'],['Con -X ours','- leche entera']],
+  nota:'Git no se para: en la línea que choca se queda con la tuya. Con <code>-X theirs</code> ganaría la del servidor.'},
+ {cmd:'git merge -X ours origin/main --no-edit',
+  antes:{n:[[1,60,130,'An'],[2,180,130,'LE'],[3,180,55,'LD']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
+  despues:{n:[[1,60,130,'An'],[2,180,130,'LE'],[3,180,55,'LD'],[4,310,130,'M','m','2 padres']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main',-32,'h'],[3,'origin/main',-32,'r']]},
+  nota:'An = Ana: notas, LE = leche entera (tuyo), LD = leche desnatada (servidor). El merge M une los dos; el stash guarda mientras tanto tus cambios de <code>notas.txt</code>.'}]},
+'e-revertconf':{pasos:[
+ {cmd:'git revert HEAD~2',
+  cajas:[['La línea del banner','# la añadió «Añade banner»\n<script src="banner.js">\n# la cambió «Añade menú»\n<script src="banner.js" defer>'],['Git deja en index.html','<h1>Mi web</h1>\n<<<<<<< HEAD\n<script src="banner.js" defer><\/script>\n<script src="menu.js" defer><\/script>\n=======\n>>>>>>> parent of 92dd436 (Añade banner)'],['Tú lo resuelves','<h1>Mi web</h1>\n<script src="menu.js" defer><\/script>']],
+  nota:'Deshacer el banner es borrar su línea, pero otro commit la cambió después: Git no sabe qué hacer y te pregunta.'},
+ {cmd:'git add index.html → git revert --continue → git push',
+  antes:{n:[[1,60,130,'PV'],[2,140,130,'AB'],[3,220,130,'AM'],[4,300,130,'AF']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main · origin/main',34,'h'],[2,'HEAD~2',-32,'t']]},
+  despues:{n:[[1,60,130,'PV'],[2,140,130,'AB'],[3,220,130,'AM'],[4,300,130,'AF'],[5,380,130,'R','new','deshace AB']],e:[[1,2],[2,3],[3,4],[4,5]],l:[[5,'HEAD → main · origin/main',-32,'h']]},
+  nota:'No se borra ningún commit: R deshace AB (Añade banner) y conserva AM (Añade menú) y AF (Añade footer).'}]},
+'e-clone':{cmd:'git clone → git commit → git push',
+  antes:{n:[[1,60,130,'IC']],e:[],l:[[1,'main (en GitHub)',34,'r']]},
+  despues:{n:[[1,60,130,'IC'],[2,160,130,'T1','new']],e:[[1,2]],l:[[2,'HEAD → main · origin/main',34,'h']]},
+  nota:'El clon trae <i>Initial commit</i> (IC) con el remoto ya configurado; por eso, tras tu commit (T1 = Añade tema 1), basta <code>git push</code>.'},
+'e-copiar':{cmd:'git remote rename origin upstream → git remote add origin … → git push -u origin main',
+  antes:{n:[[1,60,130,'IC'],[2,190,130,'AT']],e:[[1,2]],l:[[2,'HEAD → main',34,'h'],[2,'origin/master',-32,'r']]},
+  despues:{n:[[1,60,130,'IC'],[2,190,130,'AT']],e:[[1,2]],l:[[2,'HEAD → main · origin/main',34,'h'],[2,'upstream/master',-32,'r']]},
+  nota:'Los commits no cambian, solo los nombres: el original pasa a ser <code>upstream</code> y <code>origin</code> es ahora tu repo.'},
+'e-fork':{pasos:[
+ {cmd:'git switch -c corrige-mascara → git commit → git push -u origin corrige-mascara',
+  antes:{n:[[1,60,130,'T1'],[2,160,130,'T3']],e:[[1,2]],l:[[2,'HEAD → main · origin/main',34,'h']]},
+  despues:{n:[[1,60,130,'T1'],[2,160,130,'T3'],[3,270,55,'CM','new']],e:[[1,2],[2,3]],l:[[2,'main · origin/main',34,'b'],[3,'HEAD → corrige-mascara',-32,'h']]},
+  nota:'Tu corrección (CM) va en una rama aparte de tu fork. El Pull Request propone llevarla al <code>main</code> del original.'},
+ {cmd:'git switch main → git fetch upstream → git merge upstream/main → git push origin main',
+  antes:{n:[[1,60,130,'T1'],[2,160,130,'T3'],[4,270,130,'T4'],[3,270,55,'CM']],e:[[1,2],[2,3],[2,4]],l:[[2,'HEAD → main',34,'h'],[4,'upstream/main',34,'r'],[3,'corrige-mascara',-32,'b']]},
+  despues:{n:[[1,60,130,'T1'],[2,160,130,'T3'],[4,270,130,'T4'],[3,270,55,'CM']],e:[[1,2],[2,3],[2,4]],l:[[4,'HEAD → main · origin/main · upstream/main',34,'h'],[3,'corrige-mascara',-32,'b']]},
+  nota:'El original ha avanzado (T4). Con <code>upstream</code> traes ese commit y tu fork queda al día (fast-forward).'}]},
+'e-equipo':{pasos:[
+ {cmd:'git switch -c ana/pagina-ciclos → git commit → git push -u',
+  antes:{n:[[1,60,130,'EI']],e:[],l:[[1,'HEAD → main · origin/main',34,'h']]},
+  despues:{n:[[1,60,130,'EI'],[2,180,55,'PC','new']],e:[[1,2]],l:[[1,'main · origin/main',34,'b'],[2,'HEAD → ana/pagina-ciclos',-32,'h']]},
+  nota:'Tu tarea (PC = Página de ciclos) va en su rama; <code>main</code> no se toca. EI = Estructura inicial.'},
+ {cmd:'Si el PR tiene conflicto: git fetch → git merge origin/main → resolver → git push',
+  antes:{n:[[1,60,130,'EI'],[3,180,130,'Ot'],[2,180,55,'PC']],e:[[1,2],[1,3]],l:[[3,'origin/main',34,'r'],[2,'HEAD → ana/pagina-ciclos',-32,'h']]},
+  despues:{n:[[1,60,130,'EI'],[3,180,130,'Ot'],[2,180,55,'PC'],[4,310,55,'M','m']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[3,'origin/main',34,'r'],[4,'HEAD → ana/pagina-ciclos',-32,'h']]},
+  nota:'Alguien ha cambiado lo mismo en <code>main</code> (Ot). Traes <code>main</code> <b>a tu rama</b>, resuelves ahí y el PR se actualiza solo.'},
+ {cmd:'Merge pull request (en GitHub) → git switch main && git pull',
+  antes:{n:[[1,60,130,'EI'],[2,180,55,'PC']],e:[[1,2]],l:[[1,'HEAD → main · origin/main',34,'h'],[2,'ana/pagina-ciclos',-32,'b']]},
+  despues:{n:[[1,60,130,'EI'],[2,180,55,'PC'],[4,300,130,'M','m']],e:[[1,2],[1,4],[2,4]],l:[[4,'HEAD → main · origin/main',34,'h'],[2,'ana/pagina-ciclos',-32,'b']]},
+  nota:'El supervisor acepta el PR: GitHub crea el commit de merge M en <code>main</code>. Ya puedes borrar la rama.'}]},
+'e-gh':{cmd:'gh pr merge 2 --merge --delete-branch → git pull',
+  antes:{n:[[1,60,130,'CI'],[2,180,55,'AA']],e:[[1,2]],l:[[1,'main · origin/main',34,'b'],[2,'HEAD → autoria',-32,'h']]},
+  despues:{n:[[1,60,130,'CI'],[2,180,55,'AA'],[3,300,130,'M','m']],e:[[1,2],[1,3],[2,3]],l:[[3,'HEAD → main · origin/main',34,'h']]},
+  nota:'Fusionar el PR crea en GitHub el commit de merge M, borra la rama <code>autoria</code> y cierra la incidencia #1. AA = Añade autoría.'},
+'e-grande':{cmd:'git rm --cached docs/demo.mp4 → git commit --amend --no-edit → git push',
+  antes:{n:[[1,60,130,'In'],[2,190,130,'AD','','con el vídeo']],e:[[1,2]],l:[[1,'origin/main',-32,'r'],[2,'HEAD → main',-32,'h']]},
+  despues:{n:[[1,60,130,'In'],[3,190,130,'AD′','new','sin el vídeo'],[2,190,55,'AD','g']],e:[[1,3],[1,2]],l:[[3,'HEAD → main · origin/main',64,'h']]},
+  nota:'GitHub rechaza AD (Añade documentación) porque lleva el vídeo. <code>--amend</code> lo sustituye por AD′, sin él; el vídeo sigue en tu disco.'},
+'e-lfs':{cmd:'git add debian.iso → git commit → git push',
+  za:[['Carpeta de trabajo',[['debian.iso','mod','650 MB']]],['Repositorio',[]],['Almacén LFS',[]]],
+  zd:[['Carpeta de trabajo',[['debian.iso','','650 MB']]],['Repositorio',[['debian.iso','stg','puntero']]],['Almacén LFS',[['debian.iso','','650 MB']]]],
+  nota:'En el repositorio solo entra un puntero de texto; el archivo real se guarda en el almacén LFS.'},
+'e-init':{pasos:[
+ {cmd:'git add index.html',
+  za:[['Carpeta de trabajo',[['index.html','mod','??'],['estilos.css','mod','??']]],['Staging',[]],['Repositorio',[]]],
+  zd:[['Carpeta de trabajo',[['estilos.css','mod','??']]],['Staging',[['index.html','stg','A']]],['Repositorio',[]]],
+  nota:'<code>git add</code> prepara el archivo: pasa a staging. <code>estilos.css</code> sigue sin seguimiento.'},
+ {cmd:'git add . → git commit -m "Primera versión de la web"',
+  za:[['Carpeta de trabajo',[['estilos.css','mod','??']]],['Staging',[['index.html','stg','A']]],['Repositorio',[]]],
+  zd:[['Carpeta de trabajo',[]],['Staging',[]],['Repositorio',[['Primera versión de la web','','HEAD']]]],
+  nota:'El commit guarda en el repositorio todo lo que había en staging. No queda nada pendiente.'}]},
+'e-ciclo':{pasos:[
+ {cmd:'git add index.html → git commit -m "Cambia el título"',
+  za:[['Carpeta de trabajo',[['index.html','mod','M'],['estilos.css','mod','M']]],['Staging',[]],['Repositorio',[['Primera versión','','HEAD']]]],
+  zd:[['Carpeta de trabajo',[['estilos.css','mod','M']]],['Staging',[]],['Repositorio',[['Primera versión','',''],['Cambia el título','','HEAD']]]],
+  nota:'Solo entra en el commit lo que has preparado: el CSS sigue pendiente.'},
+ {cmd:'git commit -am "Fondo gris claro"',
+  za:[['Carpeta de trabajo',[['estilos.css','mod','M']]],['Staging',[]],['Repositorio',[['Cambia el título','','HEAD']]]],
+  zd:[['Carpeta de trabajo',[]],['Staging',[]],['Repositorio',[['Cambia el título','',''],['Fondo gris claro','','HEAD']]]],
+  nota:'<code>-a</code> hace el <code>add</code> de los archivos ya rastreados y el commit a la vez.'}]},
+'e-ignore':{cmd:'git rm --cached debug.log → git commit',
+  za:[['Carpeta de trabajo',[['debug.log','mod','M']]],['Staging',[]],['Repositorio',[['debug.log','stg','rastreado']]]],
+  zd:[['Carpeta de trabajo',[['debug.log','','ignorado']]],['Staging',[]],['Repositorio',[]]],
+  nota:'<code>--cached</code> saca el archivo del repositorio sin tocar tu disco. A partir de ahí, la regla <code>*.log</code> ya lo ignora.'},
 'e-rama-ff':{cmd:'git merge tema5',
   antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'T5']],e:[[1,2],[2,3]],l:[[2,'HEAD → main',34,'h'],[3,'tema5',-32,'b']]},
   despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'T5']],e:[[1,2],[2,3]],l:[[3,'HEAD → main',34,'h'],[3,'tema5',-32,'b']]},
@@ -3617,11 +3667,18 @@ const BA={
   antes:{n:[[1,60,130,'T1'],[2,160,130,'T2'],[3,260,55,'Er'],[4,360,55,'Ns']],e:[[1,2],[2,3],[3,4]],l:[[2,'HEAD → main',34,'h'],[4,'desarrollo',-32,'b']]},
   despues:{n:[[1,60,130,'T1'],[2,160,130,'T2'],[3,260,55,'Er'],[4,360,55,'Ns'],[5,260,130,'Er′','new']],e:[[1,2],[2,3],[3,4],[2,5]],l:[[5,'HEAD → main',34,'h'],[4,'desarrollo',-32,'b']]},
   nota:'Solo <i>Corrige error tipográfico</i> (Er) se <b>copia</b> en <code>main</code> como Er′, con otro hash. <i>Nueva sección a medias</i> (Ns) se queda en <code>desarrollo</code>.'},
-'e-conf-ramas':{cmd:'git merge color → resolver → git add + git commit',
+'e-conf-ramas':{pasos:[
+ {cmd:'git merge color',
+  cajas:[['Cada rama tiene','# en main\ncolor: rojo\n# en color\ncolor: azul'],['Git deja en estilo.txt','<<<<<<< HEAD\ncolor: rojo\n=======\ncolor: azul\n>>>>>>> color'],['Tú lo resuelves','color: morado']],
+  nota:'Entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> y <code>=======</code> está lo tuyo; entre <code>=======</code> y <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; color</code>, lo que llega. Dejas el resultado y borras las tres marcas.'},
+ {cmd:'git add estilo.txt → git commit --no-edit',
   antes:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'color',-32,'b']]},
   despues:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az'],[4,310,130,'M','m','morado']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main',-32,'h'],[3,'color',-32,'b']]},
-  nota:'Rojo (Ro) y Azul (Az) cambian la misma línea: el merge se para, lo resuelves a mano (<code>color: morado</code>) y el commit de merge M lo cierra.'},
+  nota:'Rojo (Ro) y Azul (Az) cambian la misma línea: el merge se para, lo resuelves a mano (<code>color: morado</code>) y el commit de merge M lo cierra.'}]},
 'e-conf-version':{pasos:[
+ {cmd:'El conflicto y las dos formas de elegir',
+  cajas:[['Git deja en estilo.txt','<<<<<<< HEAD\ncolor: rojo\n=======\ncolor: azul\n>>>>>>> color'],['Con --ours','color: rojo'],['Con --theirs','color: azul']],
+  nota:'Las dos opciones quitan las marcas sin editar nada: <code>--ours</code> deja lo de tu rama (<code>main</code>) y <code>--theirs</code> lo de la que llega (<code>color</code>).'},
  {cmd:'git merge color → git restore --theirs estilo.txt → git add estilo.txt && git commit --no-edit',
   antes:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'color',-32,'b']]},
   despues:{n:[[1,60,130,'In'],[2,180,130,'Ro'],[3,180,55,'Az'],[5,300,130,'M1','m','azul']],e:[[1,2],[1,3],[2,5],[3,5]],l:[[5,'HEAD → main',-32,'h'],[3,'color',-32,'b']]},
@@ -3630,30 +3687,51 @@ const BA={
   antes:{n:[[1,60,130,'In'],[2,160,130,'Ro'],[3,160,55,'Az'],[5,260,130,'M1','m'],[4,160,205,'Ve']],e:[[1,2],[1,3],[2,5],[3,5],[1,4]],l:[[5,'HEAD → main',-32,'h'],[3,'color',-32,'b'],[4,'verde',34,'b']]},
   despues:{n:[[1,60,130,'In'],[2,160,130,'Ro'],[3,160,55,'Az'],[5,260,130,'M1','m'],[4,160,205,'Ve'],[6,370,130,'M2','m','azul']],e:[[1,2],[1,3],[2,5],[3,5],[1,4],[5,6],[4,6]],l:[[6,'HEAD → main',-32,'h'],[3,'color',-32,'b'],[4,'verde',34,'b']]},
   nota:'Con <code>-X ours</code>, en las líneas en conflicto gana <code>main</code> (sigue <code>color: azul</code>) y lo que no choca entra igual: <code>verde.txt</code>. El commit de merge M2 une <code>main</code> y <code>verde</code>.'}]},
-'e-conf-pull':{cmd:'git pull → resolver → git commit → git push',
+'e-conf-pull':{pasos:[
+ {cmd:'git pull',
+  cajas:[['Cada uno tiene','# Beñat (local)\n- pan de molde\n# Ana (servidor)\n- pan integral'],['Git deja en lista.txt','<<<<<<< HEAD\n- pan de molde\n=======\n- pan integral\n>>>>>>> ec329d6…'],['Tú lo resuelves','- pan integral\n- pan de molde']],
+  nota:'En un <code>pull</code> con merge, <code>HEAD</code> es lo tuyo y abajo está lo que llega del servidor.'},
+ {cmd:'git add lista.txt → git commit → git push',
   antes:{n:[[1,60,130,'LI'],[2,180,130,'Bñ'],[3,180,55,'An']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
   despues:{n:[[1,60,130,'LI'],[2,180,130,'Bñ'],[3,180,55,'An'],[4,310,130,'M','m','2 padres']],e:[[1,2],[1,3],[2,4],[3,4]],l:[[4,'HEAD → main · origin/main',-32,'h']]},
-  nota:'En el PC de Beñat: su commit (Bñ, pan de molde) y el de Ana (An, pan integral) se unen en un commit de merge, que ya se puede subir.'},
-'e-conf-rebase':{cmd:'git pull --rebase → resolver → git rebase --continue',
+  nota:'En el PC de Beñat: su commit (Bñ, pan de molde) y el de Ana (An, pan integral) se unen en un commit de merge, que ya se puede subir.'}]},
+'e-conf-rebase':{pasos:[
+ {cmd:'git pull --rebase',
+  cajas:[['Cada uno añade','# Ana (servidor)\n- leche\n# Beñat (local)\n- huevos'],['Git deja en lista.txt','<<<<<<< HEAD\n- leche\n=======\n- huevos\n>>>>>>> 56d0900 (Beñat: huevos)'],['Tú lo resuelves','- leche\n- huevos']],
+  nota:'<b>Ojo, al revés que en un merge:</b> el rebase parte de lo del servidor, así que <code>HEAD</code> es lo de Ana y abajo está <b>tu</b> commit.'},
+ {cmd:'git add lista.txt → git rebase --continue',
   antes:{n:[[1,60,130,'LI'],[2,180,130,'Hu'],[3,180,55,'Le']],e:[[1,2],[1,3]],l:[[2,'HEAD → main',34,'h'],[3,'origin/main',-32,'r']]},
   despues:{n:[[1,60,130,'LI'],[3,180,130,'Le'],[4,300,130,'Hu′','new'],[2,180,205,'Hu','g']],e:[[1,3],[3,4],[1,2]],l:[[4,'HEAD → main',-32,'h'],[3,'origin/main',-32,'r']]},
-  nota:'El commit de Beñat (Hu, huevos) se <b>re-aplica</b> encima del de Ana (Le, leche) como Hu′. Historial en línea recta y sin commit de merge; el original queda solo en el reflog.'},
-'e-conf-ganar':{cmd:'git fetch && git reset --hard origin/main',
+  nota:'El commit de Beñat (Hu, huevos) se <b>re-aplica</b> encima del de Ana (Le, leche) como Hu′. Historial en línea recta y sin commit de merge; el original queda solo en el reflog.'}]},
+'e-conf-ganar/A':{cmd:'git fetch && git reset --hard origin/main',
   antes:{n:[[1,60,130,'LI'],[2,180,130,'Ds'],[3,180,55,'An'],[4,300,55,'Ca']],e:[[1,2],[1,3],[3,4]],l:[[2,'HEAD → main',34,'h'],[4,'origin/main',-32,'r']]},
   despues:{n:[[1,60,130,'LI'],[3,180,130,'An'],[4,300,130,'Ca'],[2,180,205,'Ds','g']],e:[[1,3],[3,4],[1,2]],l:[[4,'HEAD → main · origin/main',-32,'h']]},
   nota:'Gana el remoto: <code>main</code> pasa a ser una copia de <code>origin/main</code> y el commit local <i>Desastre</i> (Ds) se descarta (solo queda en el reflog).'},
-'e-rebase':{cmd:'git switch contacto && git rebase main',
+'e-rebase':{pasos:[
+ {cmd:'git switch contacto && git rebase main',
   antes:{n:[[1,60,130,'In'],[2,180,130,'Po'],[3,180,55,'Pc'],[4,300,55,'Fo']],e:[[1,2],[1,3],[3,4]],l:[[2,'main',34,'b'],[4,'HEAD → contacto',-32,'h']]},
   despues:{n:[[1,60,130,'In'],[2,180,130,'Po'],[5,300,130,'Pc′','new'],[6,420,130,'Fo′','new'],[3,180,55,'Pc','g'],[4,300,55,'Fo','g']],e:[[1,2],[2,5],[5,6],[1,3],[3,4]],l:[[2,'main',34,'b'],[6,'HEAD → contacto',34,'h']]},
-  nota:'Página de contacto (Pc) y Formulario (Fo) se re-aplican encima de Portada (Po) como commits nuevos. Después, <code>git merge contacto</code> en <code>main</code> es un fast-forward.'},
-'e-rebase-i':{cmd:'git rebase -i HEAD~4  (pick · squash · fixup · drop)',
+  nota:'Página de contacto (Pc) y Formulario (Fo) se re-aplican encima de Portada (Po) como commits nuevos.'},
+ {cmd:'git switch main → git merge contacto',
+  antes:{n:[[1,60,130,'In'],[2,160,130,'Po'],[5,260,130,'Pc′'],[6,360,130,'Fo′']],e:[[1,2],[2,5],[5,6]],l:[[2,'HEAD → main',34,'h'],[6,'contacto',-32,'b']]},
+  despues:{n:[[1,60,130,'In'],[2,160,130,'Po'],[5,260,130,'Pc′'],[6,360,130,'Fo′']],e:[[1,2],[2,5],[5,6]],l:[[6,'HEAD → main',34,'h'],[6,'contacto',-32,'b']]},
+  nota:'Como <code>contacto</code> ya está delante de <code>main</code>, el merge es un <b>fast-forward</b>: <code>main</code> avanza y no hay commit de merge.'}]},
+'e-rebase-i':{pasos:[
+ {cmd:'La lista del editor (el commit más antiguo, arriba)',
+  cajas:[['Lo que ves','pick 4a930fd FAQ\npick 2bc4db2 wip\npick cdbe435 arreglo typo\npick 7c6c871 prueba temporal'],['Lo que escribes','pick   4a930fd FAQ\nsquash 2bc4db2 wip\nfixup  cdbe435 arreglo typo\ndrop   7c6c871 prueba temporal']],
+  nota:'Git lee la lista de arriba abajo: <code>squash</code> y <code>fixup</code> unen su commit con el de la línea anterior.'},
+ {cmd:'git rebase -i HEAD~4',
   antes:{n:[[1,60,130,'In'],[2,160,130,'FAQ'],[3,260,130,'wip'],[4,360,130,'typo'],[5,460,130,'tmp']],e:[[1,2],[2,3],[3,4],[4,5]],l:[[1,'origin/main',34,'r'],[5,'HEAD → main',34,'h']]},
   despues:{n:[[1,60,130,'In'],[6,160,130,'FAQ′','new','FAQ completa'],[2,160,55,'FAQ','g'],[3,260,55,'wip','g'],[4,360,55,'typo','g'],[5,460,55,'tmp','g']],e:[[1,6],[1,2],[2,3],[3,4],[4,5]],l:[[1,'origin/main',34,'r'],[6,'HEAD → main',-32,'h']]},
-  nota:'<code>squash</code> une <i>wip</i> a FAQ (y pide mensaje), <code>fixup</code> une <i>arreglo typo</i> sin mensaje y <code>drop</code> elimina <i>prueba temporal</i>: cuatro commits pasan a ser uno.'},
-'e-rebase-i2':{cmd:'git rebase -i HEAD~3  (reordenar · reword)',
+  nota:'<code>squash</code> une <i>wip</i> a FAQ (y pide mensaje), <code>fixup</code> une <i>arreglo typo</i> sin mensaje y <code>drop</code> elimina <i>prueba temporal</i>: cuatro commits pasan a ser uno.'}]},
+'e-rebase-i2':{pasos:[
+ {cmd:'La lista del editor (el commit más antiguo, arriba)',
+  cajas:[['Lo que ves','pick a7b8c9d Página de precios\npick c4d5e6f cosas\npick e1f2a3b Estilos'],['Lo que escribes','pick   e1f2a3b Estilos\nreword c4d5e6f cosas\npick   a7b8c9d Página de precios']],
+  nota:'Para reordenar, mueves las líneas. Con <code>reword</code> Git vuelve a abrir el editor para que escribas el mensaje nuevo.'},
+ {cmd:'git rebase -i HEAD~3',
   antes:{n:[[1,60,130,'In'],[2,160,130,'Pr'],[3,260,130,'co'],[4,360,130,'Es']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main',34,'h']]},
   despues:{n:[[1,60,130,'In'],[5,160,130,'Es′','new'],[6,260,130,'Ta′','new'],[7,360,130,'Pr′','new']],e:[[1,5],[5,6],[6,7]],l:[[7,'HEAD → main',34,'h']]},
-  nota:'Se reordenan los commits (Estilos primero, Página de precios al final) y <i>cosas</i> se renombra con <code>reword</code> como <i>Añade tabla de tarifas</i> (Ta′). Todos son commits nuevos.'},
+  nota:'Se reordenan los commits (Estilos primero, Página de precios al final) y <i>cosas</i> se renombra con <code>reword</code> como <i>Añade tabla de tarifas</i> (Ta′). Todos son commits nuevos.'}]},
 'e-subir':{cmd:'git remote add origin git@github.com:usuario/web-tienda.git → git push -u origin main',
   antes:{n:[[1,60,130,'PV'],[2,160,130,'AE'],[3,260,130,'AC']],e:[[1,2],[2,3]],l:[[3,'HEAD → main',34,'h']]},
   despues:{n:[[1,60,130,'PV'],[2,160,130,'AE'],[3,260,130,'AC']],e:[[1,2],[2,3]],l:[[3,'HEAD → main · origin/main',34,'h']]},
@@ -3722,10 +3800,10 @@ const BA={
   antes:{n:[[1,60,130,'T3'],[4,160,130,'T4'],[5,260,130,'Pr']],e:[[1,4],[4,5]],l:[[5,'HEAD → main',34,'h']]},
   despues:{n:[[1,60,130,'T3'],[4,160,130,'T4'],[5,260,55,'Pr','g']],e:[[1,4],[4,5]],l:[[4,'HEAD → main',34,'h']]},
   nota:'Sin opción (<code>--mixed</code>) el commit Prueba (Pr) también desaparece, y <code>prueba.md</code> vuelve a la carpeta sin preparar.'}]},
-'e-resethard':{cmd:'git reset --hard HEAD~2',
+'e-resethard/A':{cmd:'git reset --hard HEAD~2',
   antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'E1'],[4,360,130,'E2']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main',34,'h']]},
   despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,55,'E1','g'],[4,360,55,'E2','g']],e:[[1,2],[2,3],[3,4]],l:[[2,'HEAD → main',34,'h']]},
-  nota:'<code>--hard</code> lleva <code>main</code> dos commits atrás y además borra de la carpeta los cambios de los experimentos (E1, E2). Solo el reflog los recupera (ejercicio siguiente). Si ya estaban subidos, hace falta <code>git push --force-with-lease</code>.'},
+  nota:'<code>--hard</code> lleva <code>main</code> dos commits atrás y además borra de la carpeta los cambios de los experimentos (E1, E2). Solo el reflog los recupera (ejercicio siguiente).'},
 'e-reflog':{cmd:'git reflog → git reset --hard HEAD@{1}',
   antes:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,55,'E1','g'],[4,360,55,'E2','g']],e:[[1,2],[2,3],[3,4]],l:[[2,'HEAD → main',34,'h']]},
   despues:{n:[[1,60,130,'T3'],[2,160,130,'T4'],[3,260,130,'E1'],[4,360,130,'E2']],e:[[1,2],[2,3],[3,4]],l:[[4,'HEAD → main',34,'h']]},
@@ -3752,15 +3830,15 @@ function baView(states){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const grow=(a,b,c,d)
   states.forEach(st=>{ const N={}; st.n.forEach(([id,x,y,,,sub])=>{ N[id]={x,y}; grow(x-22,x+22,y-22,y+(sub?44:22)); });
     st.l.forEach(([id,t,dy])=>{ const n=N[id], w=t.length*7.2+14; grow(n.x-w/2,n.x+w/2,n.y+dy-12,n.y+dy+10); }); });
   return [x0-6,y0-6,x1-x0+12,y1-y0+12].map(Math.round).join(' '); }
-function gBA(){ EX.forEach(s=>{ const d=BA[s.id]; if(!d) return;
+function gBA(){ Object.entries(BA).forEach(([k,d])=>{ const [id,p]=k.split('/'), s=$('#'+id+(p?` .parte[data-pane="${p}"]`:''));
   let host=s.querySelector('.ba'); if(!host){ host=document.createElement('div'); host.className='ba'; const slot=s.querySelector('[data-ba]'); if(slot) slot.replaceWith(host); else s.querySelector('.cols').after(host); }
   const rows=d.pasos||[d], fmt=c=>esc(c).replace(/ → /g,'\n→ ').replace(/ &amp;&amp; /g,' &amp;&amp;\n').replace(/  \(/g,'\n(');
-  host.innerHTML=rows.map((r,i)=>{ const vb=r.za?'':baView([r.antes,r.despues]), w=+vb.split(' ')[2],
+  host.innerHTML=rows.map((r,i)=>{ const vb=r.antes?baView([r.antes,r.despues]):'', w=+vb.split(' ')[2],
       zonas=zs=>'<div class="ba-z">'+zs.map(([t,fs])=>`<div><h4>${t}</h4>${fs.length?fs.map(([f,c,v])=>`<span class="file ${c}">${esc(f)}${v?`<span class="v">${v}</span>`:''}</span>`).join(''):'<em>vacío</em>'}</div>`).join('')+'</div>',
       fig=(t,lab)=>r.za?`<figure class="zf"><figcaption>${t}</figcaption>${zonas(t==='Antes'?r.za:r.zd)}</figure>`
         :`<figure style="flex:1 1 ${Math.round(w*.75)}px;max-width:${Math.round(w*1.2)}px"><figcaption>${t}</figcaption><div class="graphbox"><svg viewBox="${vb}" role="img" aria-label="${lab}"></svg></div></figure>`;
-    return (d.pasos?`<p class="ba-step"><b>Paso ${i+1}</b><code>${fmt(r.cmd)}</code></p>`:'')+`<div class="ba-row">`+fig('Antes','Grafo de commits antes de '+esc(r.cmd))
-      +`<div class="ba-cmd"><span aria-hidden="true">→</span>${d.pasos?'':`<code>${fmt(r.cmd)}</code>`}</div>`+fig('Después','Grafo de commits después de '+esc(r.cmd))+(r.nota?`<p class="ba-note">${r.nota}</p>`:'')+'</div>'; }).join('');
+    return (d.pasos?`<p class="ba-step"><b>Paso ${i+1}</b><code>${fmt(r.cmd)}</code></p>`:'')+`<div class="ba-row">`+(r.cajas?r.cajas.map(([t,x])=>`<figure class="cj"><figcaption>${t}</figcaption><pre class="txt"><code>${txtHtml(x)}</code></pre></figure>`).join('<div class="ba-cmd"><span aria-hidden="true">→</span></div>'):fig('Antes','Grafo de commits antes de '+esc(r.cmd))
+      +`<div class="ba-cmd"><span aria-hidden="true">→</span>${d.pasos?'':`<code>${fmt(r.cmd)}</code>`}</div>`+fig('Después','Grafo de commits después de '+esc(r.cmd)))+(r.nota?`<p class="ba-note">${r.nota}</p>`:'')+'</div>'; }).join('');
   const rs=host.querySelectorAll('.ba-row');
   rows.forEach((r,i)=>r.antes&&[r.antes,r.despues].map((st,j)=>[rs[i].querySelectorAll('svg')[j],st]).forEach(([svg,st])=>graph(svg,st.n.map(([id,x,y,label,k,sub])=>({id,x,y,label,sub,kind:k==='m'?'m':k==='new'?'new':undefined,ghost:k==='g'})),st.e,st.l))); }); }
 

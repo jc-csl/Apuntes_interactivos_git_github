@@ -1,17 +1,20 @@
 #!/bin/sh
-# Regenera editor/apuntes-datos.js con los .md tal como van en este commit y lo añade.
+# Ejecuta los tests y regenera editor/apuntes-datos.js con los .md tal como van en este commit.
 # Activar una vez en cada copia del repositorio:  git config core.hooksPath .githooks
 
-# Solo si el commit toca algún .md de apuntes/ o el README.md
-if ! git diff --cached --name-only -- README.md apuntes | grep -qi '\.md$'; then
-  exit 0
-fi
-
 if ! command -v node >/dev/null 2>&1; then
-  echo "Aviso: no se encuentra Node.js; editor/apuntes-datos.js no se ha regenerado." >&2
-  echo "       Instálalo o ejecuta luego: node editor/generar-apuntes.mjs" >&2
+  echo "Aviso: no se encuentra Node.js; no se han ejecutado los tests ni se ha regenerado editor/apuntes-datos.js." >&2
   exit 0
 fi
 
-node editor/generar-apuntes.mjs --indice || exit 1
-git add editor/apuntes-datos.js
+salida=$(node laboratorio/lab.test.js --sin-apuntes 2>&1) || {
+  echo "Commit cancelado: fallan los tests (node laboratorio/lab.test.js)." >&2
+  echo "$salida" | grep -v '^✓' >&2
+  exit 1
+}
+
+# Solo si el commit toca algún .md de apuntes/ o el README.md
+if git diff --cached --name-only -- README.md apuntes | grep -qi '\.md$'; then
+  node editor/generar-apuntes.mjs --indice || exit 1
+  git add editor/apuntes-datos.js
+fi

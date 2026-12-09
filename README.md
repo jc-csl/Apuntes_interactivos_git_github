@@ -10,7 +10,7 @@ Un único repositorio práctico para aprender Git y GitHub, con tres partes inde
 
 | Parte | Qué es | Abrir |
 |---|---|---|
-| 🧪 [laboratorio/](laboratorio/) | Web de **52 ejercicios por situaciones** en 12 unidades, con **terminal Git simulada** en el navegador, botón *Comprobar* y **soluciones** con la salida esperada. Modo presentación para el aula. | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) |
+| 🧪 [laboratorio/](laboratorio/) | Web de **52 ejercicios por situaciones** en 12 unidades, con **terminal Git simulada** en el navegador, apartado *Comprobación* y **soluciones** con la salida esperada. Modo presentación para el aula. | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/) |
 | 📚 [apuntes/](apuntes/README.md) | **Apuntes en Markdown**: chuleta de bolsillo, resumen completo de comandos, **18 ejercicios guiados** para la terminal real con soluciones desplegables, y retos finales. Cada ejercicio enlaza con su laboratorio. | [Itinerario](apuntes/README.md) |
 | ✎ [editor/](editor/) | **Editor Markdown** de vista dividida para escribir apuntes y README (abrir y descargar `.md`, imágenes relativas, tablas, índice). | [Web](https://jc-csl.github.io/Apuntes_interactivos_git_github/editor/) |
 
@@ -21,7 +21,7 @@ Portada publicada: **<https://jc-csl.github.io/Apuntes_interactivos_git_github/>
 1. **Teoría:** la sección correspondiente de la [chuleta](apuntes/GIT_acciones_habituales.md) o del [resumen completo](apuntes/GIT_Resumen_comandos_de_interes.md).
 2. **Práctica sin riesgo:** el ejercicio del [laboratorio](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/). Si algo se rompe, *Reiniciar*.
 3. **Práctica real:** el ejercicio guiado de los [apuntes](apuntes/README.md), en Git Bash o en Linux.
-4. **Comprobación:** *Comprobar* en el laboratorio y las soluciones desplegables de los apuntes. Al final, los [retos finales](apuntes/ejercicio_17_retos_finales.md).
+4. **Comprobación:** *Comprobación* en el laboratorio y las soluciones desplegables de los apuntes. Al final, los [retos finales](apuntes/ejercicio_17_retos_finales.md).
 
 ## Estructura
 
@@ -58,7 +58,7 @@ Apuntes_interactivos_git_github/
 
   Ejecuta una solución modelo por ejercicio, exige que pasen todas las comprobaciones, que ningún ejercicio se apruebe sin hacer nada, que los comandos erróneos den `fatal:` como en Git real, que `editor/apuntes-datos.js` esté al día y que los scripts del ejercicio de configuración persistente coincidan con los de `apuntes/recursos/scripts/`.
 - **Apuntes en el editor:** el editor lee los apuntes de `editor/apuntes-datos.js` para abrirlos sin la ventana de archivos del navegador, también en local, donde una página no puede ver qué archivos hay en el disco. Ese archivo se genera con Node.js a partir de los `.md` de `apuntes/` y del `README.md`:
-  - **Al hacer commit se regenera solo** con el hook `.githooks/pre-commit`, usando los `.md` tal como van en el commit. Hay que activarlo **una vez en cada copia** del repositorio:
+  - **Al hacer commit se regenera solo** con el hook `.githooks/pre-commit`, usando los `.md` tal como van en el commit. El hook también ejecuta los tests del laboratorio y cancela el commit si fallan. Hay que activarlo **una vez en cada copia** del repositorio:
 
     ```bash
     git config core.hooksPath .githooks

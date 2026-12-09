@@ -16,7 +16,7 @@ Provocar un conflicto al fusionar una rama, leer los marcadores de conflicto y r
 
 **Teoría de apoyo:** [10. Ramas y merge](GIT_Resumen_comandos_de_interes.md#10-ramas-y-merge) · **Requisito:** [Ejercicio 1](ejercicio_1_git_merge_vs_rebase.md)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Conflicto entre dos ramas](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-ramas)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Conflicto entre dos ramas](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-ramas)
 
 ---
 

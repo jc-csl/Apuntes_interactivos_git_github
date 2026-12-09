@@ -14,7 +14,7 @@ Comprobar en la práctica la diferencia entre **fusionar** (`merge`) y **rebasar
 
 **Teoría de apoyo:** [10. Ramas y merge](GIT_Resumen_comandos_de_interes.md#10-ramas-y-merge) · [15.1 Rebase](GIT_Resumen_comandos_de_interes.md#151-rebase)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Merge con commit de fusión](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rama-merge) · [Recolocar una rama con rebase](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Merge con commit de fusión](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rama-merge) · [Recolocar una rama con rebase](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase)
 
 **Requisito:** [Ejercicio 9. Flujo básico con ramas](ejercicio_9_flujo_basico_con_ramas.md) (crear, fusionar y borrar una rama cuando `main` no ha avanzado).
 

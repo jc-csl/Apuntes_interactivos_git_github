@@ -1183,6 +1183,7 @@
     (function () {
       const STORAGE_KEY_CONTENT = 'md_editor_content_v3';
       const STORAGE_KEY_FILENAME = 'md_editor_filename_v3';
+      const STORAGE_KEY_UNSAVED = 'md_editor_unsaved_v1';
       const STORAGE_KEY_THEME = 'md_editor_theme_v4';  // v4: el claro pasa a ser el tema por defecto
 
       const DEFAULT_MARKDOWN = `# Bienvenido a tu Editor Markdown ✨
@@ -1317,19 +1318,9 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
 
       // Generación de slugs compatibles con GitHub Flavored Markdown
       function createUniqueSlug(rawHeading, slugCounts) {
-        const plain = String(rawHeading || '')
-          .replace(/<[^>]*>/g, '')
-          .replace(/[`*_~]/g, '')
-          .trim()
-          .toLowerCase();
-
-        let baseSlug = plain
-          .replace(/[^\p{L}\p{N}\s-]/gu, '')
-          .replace(/\s+/g, '-')
-          .replace(/-+/g, '-')
-          .replace(/^-+|-+$/g, '');
-
-        if (!baseSlug) baseSlug = 'seccion';
+        const baseSlug = String(rawHeading || '').trim().toLowerCase()
+          .replace(/[^\p{L}\p{M}\p{N}_\s-]/gu, '')
+          .replace(/\s/g, '-') || 'seccion';
 
         if (!slugCounts.has(baseSlug)) {
           slugCounts.set(baseSlug, 0);
@@ -1383,17 +1374,7 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
 
       // Marked + DOMPurify, servidos desde editor/vendor/: sin internet también funciona y nunca se muestra HTML sin limpiar
       function renderMarkdown(rawText) {
-        const slugCounts = new Map();
         const renderer = new window.marked.Renderer();
-
-        renderer.heading = function (tokenOrText, levelArg) {
-          const isObj = typeof tokenOrText === 'object' && tokenOrText !== null;
-          const text = isObj ? (tokenOrText.text || '') : String(tokenOrText || '');
-          const level = isObj ? tokenOrText.depth : levelArg;
-          const innerHtml = (isObj && this.parser) ? this.parser.parseInline(tokenOrText.tokens) : text;
-          const id = createUniqueSlug(text, slugCounts);
-          return `<h${level} id="${id}">${innerHtml}</h${level}>\n`;
-        };
 
         renderer.image = function (tokenOrHref, titleArg, textArg) {
           const isObj = typeof tokenOrHref === 'object' && tokenOrHref !== null;
@@ -1429,9 +1410,16 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         });
       }
 
+      // false si el navegador no puede guardar (sin espacio, unos 5 MB, o almacenamiento bloqueado)
+      function store(key, value) {
+        try { localStorage.setItem(key, value); return true; } catch { return false; }
+      }
+
       function updateStatsAndPreview() {
         const text = markdownInput.value;
         previewOutput.innerHTML = renderMarkdown(text);
+        const slugCounts = new Map();
+        previewOutput.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h => { if (!h.id) h.id = createUniqueSlug(h.textContent, slugCounts); });
         previewOutput.querySelectorAll('img[src]').forEach(img => {
           const src = img.getAttribute('src');
           const resolved = resolvePreviewImageSrc(src);
@@ -1447,13 +1435,14 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         statChars.textContent = `${chars} caracteres`;
         statReadTime.textContent = `${minutes} min lectura`;
 
-        localStorage.setItem(STORAGE_KEY_CONTENT, text);
-        autosaveStatus.textContent = 'Autoguardado en navegador';
+        const saved = store(STORAGE_KEY_CONTENT, text);
+        autosaveStatus.textContent = saved ? 'Autoguardado en navegador' : '⚠ No se ha podido guardar: descarga el archivo';
       }
 
       function updateFileStatusUI() {
         activeFileNameEl.textContent = activeFileName;
-        localStorage.setItem(STORAGE_KEY_FILENAME, activeFileName);
+        store(STORAGE_KEY_FILENAME, activeFileName);
+        store(STORAGE_KEY_UNSAVED, hasUnsavedDiskChanges ? '1' : '0');
         unsavedDotEl.classList.toggle('visible', hasUnsavedDiskChanges);
         btnUnlinkFile.style.display = (activeFileName !== 'documento.md') ? 'inline-block' : 'none';
       }
@@ -1572,28 +1561,13 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
 
       // Generador automático de Tabla de Contenidos (Índice)
       document.getElementById('btnGenerateToc').addEventListener('click', () => {
-        const lines = markdownInput.value.split('\n');
-        const slugCounts = new Map();
         const tocLines = [];
-        let inCodeFence = false;
-
-        for (const line of lines) {
-          if (/^```/.test(line.trim())) {
-            inCodeFence = !inCodeFence;
-            continue;
-          }
-          if (inCodeFence) continue;
-
-          const match = line.match(/^(#{1,4})\s+(.+)$/);
-          if (match) {
-            const level = match[1].length;
-            const rawTitle = match[2].trim();
-            const slug = createUniqueSlug(rawTitle, slugCounts);
-            if (level === 1 && tocLines.length === 0) continue; // Omitir H1 principal si es portada
-            const indent = '  '.repeat(Math.max(0, level - 2));
-            tocLines.push(`${indent}- [${rawTitle}](#${slug})`);
-          }
-        }
+        previewOutput.querySelectorAll('h1,h2,h3,h4').forEach(h => {
+          const level = Number(h.tagName[1]);
+          if (level === 1 && tocLines.length === 0) return; // Omitir H1 principal si es portada
+          const title = h.textContent.trim().replace(/[\\`*_[\]<>]/g, '\\$&');
+          tocLines.push(`${'  '.repeat(Math.max(0, level - 2))}- [${title}](#${h.id})`);
+        });
 
         if (tocLines.length === 0) {
           showToast('Añade encabezados (## Sección) para generar el índice');
@@ -1632,7 +1606,7 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
           sel.innerHTML = bundleKeysSorted().map(k => `<option value="${escapeHtml(k)}"${k === cur ? ' selected' : ''}>${escapeHtml(k)}</option>`).join('');
           sel.hidden = false;
         } else sel.hidden = true;
-        if (docBase && docBase.type === 'url') localStorage.setItem(STORAGE_KEY_DOCURL, docBase.url); else localStorage.removeItem(STORAGE_KEY_DOCURL);
+        if (docBase && docBase.type === 'url') store(STORAGE_KEY_DOCURL, docBase.url); else localStorage.removeItem(STORAGE_KEY_DOCURL);
       }
       function setDocument(text, name, base, anchor, pushHistory) {
         if (pushHistory && docBase) docHistory.push({ ...docBase, scroll: previewPane.scrollTop });
@@ -1658,8 +1632,14 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
           else showToast(`No se encontró la sección "${id}"`);
         }
       }
+      function okToDiscard() {
+        return !hasUnsavedDiskChanges || !markdownInput.value.trim()
+          || confirm(`Tienes cambios sin descargar en "${activeFileName}". Si abres otro documento, se pierden.\n\n¿Abrirlo de todos modos?`);
+      }
       async function loadDocFromUrl(url, anchor, pushHistory) {
         const k = bundleKey(url);
+        if (!k && new URL(url).origin !== location.origin) { showToast('Solo se abren documentos de esta misma web'); return false; }
+        if (!okToDiscard()) { refreshDocNav(); return false; }
         if (k) {
           setDocument(APUNTES[k], k.split('/').pop(), { type: 'url', url: url.split('#')[0] }, anchor, pushHistory);
           return true;
@@ -1720,6 +1700,7 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
         if (!prev) return;
         const ok = await loadDocFromUrl(prev.url, null, false);
         if (ok) previewPane.scrollTo({ top: prev.scroll || 0, behavior: 'instant' });
+        else docHistory.push(prev);
         refreshDocNav();
       });
       // Índice de apuntes a la izquierda (todos los .md de apuntes-datos.js, agrupados)
@@ -1775,7 +1756,7 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
 
       fallbackFileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
-        if (!file) return;
+        if (!file || !okToDiscard()) return;
         const reader = new FileReader();
         reader.onload = () => {
           detachDocBase();
@@ -1821,7 +1802,6 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
 
       btnUnlinkFile.addEventListener('click', () => {
         activeFileName = 'documento.md';
-        hasUnsavedDiskChanges = false;
         updateFileStatusUI();
         showToast('Archivo desvinculado');
       });
@@ -2189,7 +2169,8 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
       const storedDocUrl = localStorage.getItem(STORAGE_KEY_DOCURL);
       if (storedDocUrl && (/^https?:$/.test(location.protocol) || bundleKey(storedDocUrl))) docBase = { type: 'url', url: storedDocUrl, original: bundleKey(storedDocUrl) ? APUNTES[bundleKey(storedDocUrl)] : null };
       // lo recuperado del navegador cuenta como no descargado, salvo que sea el ejemplo o el apunte sin tocar
-      hasUnsavedDiskChanges = storedContent !== null && storedContent !== DEFAULT_MARKDOWN && storedContent !== (docBase && docBase.original);
+      const storedUnsaved = localStorage.getItem(STORAGE_KEY_UNSAVED);
+      hasUnsavedDiskChanges = storedUnsaved !== null ? storedUnsaved === '1' : storedContent !== null && storedContent !== DEFAULT_MARKDOWN && storedContent !== (docBase && docBase.original);
       updateFileStatusUI();
       updateStatsAndPreview();
       refreshDocNav();

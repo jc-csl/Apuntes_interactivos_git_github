@@ -16,7 +16,7 @@ No hace falta GitHub: el "remoto" será un repositorio *bare* en una carpeta (co
 
 **Teoría de apoyo:** [8. Inspeccionar](GIT_Resumen_comandos_de_interes.md#8-inspeccionar-status-log-diff) · [11. Sincronizar con el remoto](GIT_Resumen_comandos_de_interes.md#11-sincronizar-con-el-remoto-y-resolver-divergencias)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Actualizar antes de trabajar](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-actualizar) · [Push rechazado: pull con conflicto](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-pull) · [Push rechazado: pull --rebase](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-rebase)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Actualizar antes de trabajar](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-actualizar) · [Push rechazado: pull con conflicto](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-pull) · [Push rechazado: pull --rebase](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-rebase)
 
 ```text
              remoto.git  (hace de GitHub)

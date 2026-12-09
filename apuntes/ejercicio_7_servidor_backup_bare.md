@@ -14,7 +14,7 @@ Montar tu propio "GitHub privado" para copias de seguridad: un repositorio **bar
 
 **Teoría de apoyo:** [17. Servidor propio de copias de seguridad](GIT_Resumen_comandos_de_interes.md#17-servidor-propio-de-copias-de-seguridad-repositorio-bare) · [6. Gestión de remotos](GIT_Resumen_comandos_de_interes.md#6-gestión-de-remotos)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Servidor propio con --bare](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-bare)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Servidor propio con --bare](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-bare)
 
 ```text
   Tu equipo                         Servidor (o carpeta / USB)

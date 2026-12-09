@@ -68,11 +68,6 @@ function tokenize(line){ const T=[]; let i=0, cur=null; const push=()=>{ if(cur)
     cur.v+=ch; i++; }
   push(); return T; }
 const textOf=toks=>toks.filter(t=>!t.op).map(t=>t.q?`"${t.v}"`:t.v).join(' ');
-const shapeOf=toks=>toks.filter(t=>!t.op).map(t=>t.q?'"…"':t.v.replace(/^[0-9a-f]{7,40}$/,'<h>').replace(/^HEAD@\{\d+\}$/,'<h>')).join(' ');
-// "a && b; c" → [{cmd, shape}] (para comparar con la solución)
-function splitCmds(line){ const T=tokenize(line), out=[]; let cur=[];
-  const flush=()=>{ if(cur.length) out.push({cmd:textOf(cur),shape:shapeOf(cur)}); cur=[]; };
-  for(const t of T){ if(t.op==='&&'||t.op==='||'||t.op===';') flush(); else cur.push(t); } flush(); return out; }
 
 /* ════════════════════════ entorno: FS + Git ════════════════════════ */
 function Env(){
@@ -156,10 +151,11 @@ const badRev=x=>`fatal: ambiguous argument '${x}': unknown revision or path not 
 
 /* ── .gitignore ── */
 function ignRules(R){ return (E.files[R.root+'/.gitignore']||'').split('\n').map((l,i)=>({l:l.trim(),n:i+1})).filter(r=>r.l&&!r.l.startsWith('#')); }
-function globIgn(pat,p){ const dirOnly=pat.endsWith('/'); pat=pat.replace(/\/$/,'').replace(/^\//,''); const re=globRe(pat), segs=p.split('/');
-  if(pat.includes('/')){ for(let i=1;i<=segs.length;i++) if(re.test(segs.slice(0,i).join('/'))&&(!dirOnly||i<segs.length)) return true; return false; }
-  for(let i=0;i<segs.length;i++) if(re.test(segs[i])&&(!dirOnly||i<segs.length-1)) return true; return false; }
-function ignored(R,p){ let hit=null; for(const r of ignRules(R)){ if(r.l.startsWith('!')){ if(globIgn(r.l.slice(1),p)) hit=null; } else if(globIgn(r.l,p)) hit=r; } return hit; }
+function globIgn(pat,p,dir){ if(pat.endsWith('/')&&!dir) return false; pat=pat.replace(/\/$/,''); return globRe(pat.replace(/^\//,'')).test(pat.includes('/')?p:basename(p)); }
+// como Git: se mira cada carpeta de la ruta; si una está ignorada, un "!" no puede rescatar lo de dentro
+function ignored(R,p){ const segs=p.split('/'), rules=ignRules(R);
+  for(let i=1;i<=segs.length;i++){ let hit=null; for(const r of rules){ const neg=r.l.startsWith('!'); if(globIgn(neg?r.l.slice(1):r.l,segs.slice(0,i).join('/'),i<segs.length)) hit=neg?null:r; } if(hit) return hit; }
+  return null; }
 function lfsPats(t){ return (t['.gitattributes']||'').split('\n').filter(l=>/filter=lfs/.test(l)).map(l=>l.trim().split(/\s+/)[0]); }
 const lfsMatch=(pats,p)=>pats.some(g=>g.includes('/')?globRe(g).test(p):globRe(g).test(basename(p)));
 
@@ -611,7 +607,8 @@ const G={
  revert(a){ const R=needWT(); const {f,args}=P(a,'m');
   if(f.continue) return opContinue(R,'revert'); if(f.abort) return opAbort(R,'revert');
   if(R.op) die('error: a cherry-pick or revert is already in progress\nhint: try "git revert (--continue | --abort)"');
-  if(!args.length) die('usage: git revert [<options>] <commit-ish>...'); const h=rev(R,args[0]); if(!h) die(`fatal: bad revision '${args[0]}'`); const c=E.C[h];
+  if(!args.length) die('usage: git revert [<options>] <commit-ish>...'); if(args.length>1) die('(simulador) revierte los commits de uno en uno, empezando por el más reciente');
+  const h=rev(R,args[0]); if(!h) die(`fatal: bad revision '${args[0]}'`); const c=E.C[h];
   if(c.parents.length>1&&!f.m) die(`error: commit ${h} is a merge but no -m option was given.\nfatal: revert failed`);
   if(!c.parents.length) die('error: cannot revert a root commit in this simulator');
   pick(R,{type:'revert',base:c.tree,theirs:tree(c.parents[+f.m?+f.m-1:0]),label:`parent of ${h} (${first(c.msg)})`,msg:`Revert "${first(c.msg)}"\n\nThis reverts commit ${h}.`,src:h,subject:c.msg,edit:!f['no-edit']}); },
@@ -702,6 +699,14 @@ const G={
   for(const s of args){ const p=relArg(R,s); if(p in R.index) continue; const r=ignored(R,p); if(r){ any=true; say(f.v?`.gitignore:${r.n}:${r.l}\t${s}`:s); } }
   if(!any) die(''); },
  'ls-files'(){ const R=needWT(); say(Object.keys(R.index).sort().join('\n')); },
+ 'ls-tree'(a){ const R=needRepo(); const {f,args,pp}=P(a), [x,...ps]=[...args,...pp];
+  if(!x) die('usage: git ls-tree [-r] [--name-only] <tree-ish> [<path>...]');
+  const h=rev(R,x); if(!h) die(`fatal: Not a valid object name ${x}`);
+  const T=tree(h), dir=R.bare?'':relTo(R,E.cwd), pre=dir?dir+'/':'', out={};   // como Git: lista desde la carpeta actual
+  for(const p of Object.keys(T).sort()){ if(!p.startsWith(pre)) continue; const q=p.slice(pre.length);
+    const hit=ps.length?ps.find(s=>q===s||q.startsWith(s.replace(/\/$/,'')+'/')):''; if(hit===undefined) continue;
+    const k=f.r?-1:q.indexOf('/',hit.length), n=k<0?q:q.slice(0,k), o=out[n]=out[n]||{dir:k>=0,txt:''}; o.txt+=o.dir?p+T[p]:T[p]; }
+  say(Object.entries(out).map(([n,o])=>f['name-only']?n:`${o.dir?'040000 tree':'100644 blob'} ${objHash(o.txt)}\t${n}`).join('\n')); },
  lfs(a){ const R=a[0]==='install'?null:needWT(); const [cmd,...r]=a;
   if(cmd==='install'){ E.lfs=true; return say('Updated Git hooks.\nGit LFS initialized.'); }
   if(cmd==='track'){ const at=R.root+'/.gitattributes';
@@ -712,12 +717,16 @@ const G={
   die(`Error: unknown command "${cmd}" for "git-lfs"`); }
 };
 G['--version']=G.version;
+// hash de 40 cifras simulado: el mismo contenido da siempre el mismo (no es el SHA-1 real)
+function objHash(s){ return [1,2,3,4,5].map(k=>{ let x=0x811c9dc5^k; for(const c of s) x=Math.imul(x^c.codePointAt(0),0x01000193+k*2); return (x>>>0).toString(16).padStart(8,'0'); }).join(''); }
 // --ours / --theirs en un conflicto (git restore y git checkout)
 function pickSide(R,f,specs){ for(const s of specs){ const p=relArg(R,s); if(!R.conf[p]) die(`error: path '${p}' does not have ${f.ours?'our':'their'} version`);
     const op=R.op, oursH=headHash(R), theirsH=op&&op.type==='merge'?op.theirs:op&&op.type==='rebase'&&op.cur?op.cur.h:null;
     // en un rebase, "ours" es la base nueva y "theirs" tu commit
     const t=f.ours?tree(oursH):tree(theirsH); if(p in t) wfile(R,p,t[p]); else rfile(R,p); } }
-function moveTo(R,h,branch,create){ const oldT=tree(headHash(R)), newT=tree(h); guardLocal(R,oldT,newT,'checkout');
+const OPING={merge:'merging',rebase:'rebasing','cherry-pick':'cherry-picking',revert:'reverting'};
+function moveTo(R,h,branch,create){ if(R.op) die(`fatal: cannot switch branch while ${OPING[R.op.type]}\n(termínalo primero, o cancélalo con: git ${R.op.type} --abort)`);
+  const oldT=tree(headHash(R)), newT=tree(h); guardLocal(R,oldT,newT,'checkout');
   checkoutTree(R,newT,oldT); const from=R.head||headHash(R); if(create) R.heads[branch]=h;
   R.head=branch; R.detached=branch?null:h; R.reflog.unshift({h,msg:`checkout: moving from ${from} to ${branch||h}`}); }
 function edit(text,cb,title){ E.edit={text,cb,title}; }
@@ -984,7 +993,7 @@ const HELP=`Terminal simulada (Git 2.43 en memoria; nada sale de tu navegador).
   Archivos: ls, cd, pwd, mkdir, touch, cat, echo, printf, rm, mv, cp, sed -i 's/a/b/', nano (editor), file, dos2unix
   Git:      init, config, status, add, commit, log, show, diff, restore, rm, mv, clean, reset, revert,
             branch, switch, checkout, merge, rebase (-i), cherry-pick, stash, tag, reflog, blame,
-            remote, clone, fetch, pull, push, check-ignore, ls-files, lfs
+            remote, clone, fetch, pull, push, check-ignore, ls-files, ls-tree, lfs
   Otros:    ssh-keygen, ssh-agent, ssh-add, ssh -T, bash script.sh, history, clear
   Servidor: ssh alumno@192.168.1.50 (entra), exit (vuelve a tu PC), ssh-copy-id alumno@192.168.1.50
   GitHub:   gh (auth, repo, issue, pr, release, api…; "gh help")
@@ -1013,7 +1022,7 @@ function runLine(line){ const T=tokenize(line); const segs=[[]], ops=[];
   for(const t of T){ if(t.op==='&&'||t.op==='||'||t.op===';'){ segs.push([]); ops.push(t.op); } else segs[segs.length-1].push(t); }
   let ok=true;
   segs.forEach((s,k)=>{ if(k>0&&((ops[k-1]==='&&'&&!ok)||(ops[k-1]==='||'&&ok))) return; if(!s.length) return;
-    const entry={cmd:textOf(s),shape:shapeOf(s),ok:true};
+    const entry={cmd:textOf(s),ok:true};
     try{ runSimple(s); ok=true; }
     catch(e){ ok=false; entry.ok=false; if(e instanceof Fail){ E.lastErr=e.message; if(e.message) say(e.message,'e'); } else { say('error interno del simulador: '+e.message,'e'); if(typeof console!=='undefined') console.error(e); } }
     cfgSync();
@@ -1200,21 +1209,18 @@ const SPECS={
   ['El último commit es un merge con README.md y tus archivos',A=>{ const c=A.head('proyecto'); return c.parents.length===2&&'README.md' in c.tree&&'index.html' in c.tree; }],
   ['GitHub tiene tu main',A=>A.gh('usuario','proyecto').heads.main===A.br('proyecto','main')],
   ['main vinculada a origin/main',A=>!!A.repo('proyecto').upstream.main]]},
-'e-bare':{ pane:'all', parts:[['PC (WSL)',null,'aula'],['Servidor 192.168.1.50',null,'servidor']], note:'Tu PC (WSL) y el servidor <code>192.168.1.50</code> con el usuario <code>alumno</code>. Cambia de máquina con las pestañas de la terminal: la del servidor hace el <code>ssh</code> por ti y la del PC, el <code>exit</code>. Las pestañas del enunciado (1 a 4) se hacen en orden.',
+'e-bare':{ parts:[['PC (WSL)',null,'aula'],['Servidor 192.168.1.50',null,'servidor']], note:'Tu PC (WSL) y el servidor <code>192.168.1.50</code> con el usuario <code>alumno</code>. Cambia de máquina con las pestañas de la terminal: la del servidor hace el <code>ssh</code> por ti y la del PC, el <code>exit</code>. Las tres partes del enunciado se hacen en orden.',
  setup:T=>{ T.base(); T.sh('cd ~'); },
  checks:[
-  ['Repo bare en el servidor: ~/backups/mis_datos.git',A=>A.repo(SRVBAK).bare],
-  ['~/mis_datos tiene origin → el servidor (…/backups/mis_datos.git)',A=>/^(alumno@192\.168\.1\.50|[\w-]+):.*backups\/mis_datos\.git$/.test(A.repo('../mis_datos').remotes.origin)],
-  ['El servidor tiene la actualización (documentos/tareas.txt)',A=>'documentos/tareas.txt' in A.treeOf(A.repo(SRVBAK).heads.main)],
-  ['main de ~/mis_datos sincronizada con el servidor',A=>A.br('../mis_datos','main')===A.repo(SRVBAK).heads.main],
-  ['Copia restaurada en ~/mis_datos_restaurados',A=>A.isAnc(A.br('../mis_datos_restaurados','main'),A.repo(SRVBAK).heads.main)&&'documentos/tareas.txt' in A.tree('../mis_datos_restaurados')],
-  ['notas.txt de la copia inicial con git restore --source=<hash>',A=>A.used(/^git restore (--source[= ]|-s ?)(?!origin)\S+ .*notas\.txt/)],
-  ['config.ini borrado en local y recuperado con git restore --source=origin/main',A=>A.tried(/^rm .*config\.ini/)&&A.used(/^git restore (--source[= ]|-s ?)origin\/main .*config\.ini/)&&A.file('../mis_datos/documentos/config.ini')!=null],
-  ['Entras sin contraseña: clave copiada con ssh-copy-id',A=>!!A.env.srvKey],
-  ['Alias en ~/.ssh/config (HostName 192.168.1.50) y origin con el alias',A=>/HostName\s+192\.168\.1\.50/i.test(A.file('~/.ssh/config')||'')&&A.used(/^ssh [a-z][\w-]*$/)&&/^[\w-]+:/.test(A.repo('../mis_datos').remotes.origin)],
-  ['.gitignore en el servidor con *.tmp y .env, y sin .env subido',A=>{ const t=A.treeOf(A.repo(SRVBAK).heads.main); return /\*\.tmp/.test(t['.gitignore']||'')&&/\.env/.test(t['.gitignore']||'')&&!('.env' in t); }],
-  ['Conflicto resuelto con merge: commit de unión en el servidor y notas.txt sin marcas',A=>{ const h=A.repo(SRVBAK).heads.main; return A.logOf(h).some(c=>c.parents.length===2)&&noMarks(A.treeOf(h)['notas.txt']); }],
-  ['Conflicto resuelto con git rebase -i: historial lineal y subido',A=>{ const h=A.repo(SRVBAK).heads.main; return A.tried(/^git rebase -i/)&&A.used(/^git rebase --continue/)&&A.C(h).parents.length===1&&noMarks(A.treeOf(h)['documentos/tareas.txt']); }]]},
+  ['Backup: repo bare en el servidor, ~/backups/mis_datos.git',A=>A.repo(SRVBAK).bare],
+  ['Backup: ~/mis_datos tiene origin → el servidor (…/backups/mis_datos.git)',A=>/^(alumno@192\.168\.1\.50|[\w-]+):.*backups\/mis_datos\.git$/.test(A.repo('../mis_datos').remotes.origin)],
+  ['Backup: el servidor tiene al menos dos copias (commits)',A=>A.logOf(A.repo(SRVBAK).heads.main).length>=2],
+  ['Recuperar: copia en ~/mis_datos_restaurados',A=>'notas.txt' in A.tree('../mis_datos_restaurados')&&A.isAnc(A.br('../mis_datos_restaurados','main'),A.repo(SRVBAK).heads.main)],
+  ['Recuperar: config.ini borrado y recuperado con git restore --source=origin/main',A=>A.tried(/^rm .*config\.ini/)&&A.used(/^git restore (--source[= ]|-s ?)origin\/main .*config\.ini/)&&A.file('../mis_datos/config.ini')!=null],
+  ['Rebase: el portátil ha subido su commit',A=>A.log('../mis_datos_restaurados').length>=3&&A.isAnc(A.br('../mis_datos_restaurados','main'),A.repo(SRVBAK).heads.main)],
+  ['Rebase: hecho con git rebase -i origin/main',A=>A.tried(/^git rebase (-i|--interactive) origin\/main/)],
+  ['Rebase: conflicto resuelto, sin marcas en notas.txt',A=>A.used(/^git rebase --continue/)&&noMarks(A.tree('../mis_datos')['notas.txt'])],
+  ['Rebase: un solo commit tuyo, detrás del del portátil, y subido',A=>{ const h=A.repo(SRVBAK).heads.main, c=A.C(h); return h===A.br('../mis_datos','main')&&c.parents.length===1&&c.parents[0]===A.br('../mis_datos_restaurados','main'); }]]},
 'e-copiar':{ note:'GitHub (simulado): el original <code>https://github.com/robertovormittag/phonetic-website.git</code> (rama master) y tu repo vacía <code>git@github.com:usuario/phonetic-website.git</code>.',
  setup:T=>{ T.base(); T.gh('robertovormittag','phonetic-website',[['Initial commit',{'index.html':'<h1>Phonetic alphabet</h1>\n'}],['Add alphabet table',{'alphabet.html':'<p>Alfa Bravo Charlie</p>\n'}]],{b:'master'}); T.gh('usuario','phonetic-website'); },
  checks:[
@@ -1595,7 +1601,7 @@ function startGraph(env){ const E=env.E; let R=null;
   n.forEach(o=>grow(o.x-22,o.x+22,o.y-22,o.y+22)); l.forEach(([h,txt,dy])=>{ const o=n.find(z=>z.id===h), w=txt.length*7.2+14; grow(o.x-w/2,o.x+w/2,o.y+dy-12,o.y+dy+10); });
   return {n,e,l,vb:[x0-6,y0-6,x1-x0+12,y1-y0+12].map(Math.round).join(' ')}; }
 
-if(typeof module!=='undefined'&&module.exports) module.exports={Env,SPECS,splitCmds,startGraph,SCRIPT_GUARDAR,SCRIPT_RESTAURAR,README_TIENDA};
+if(typeof module!=='undefined'&&module.exports) module.exports={Env,SPECS,startGraph,SCRIPT_GUARDAR,SCRIPT_RESTAURAR,README_TIENDA};
 if(typeof document!=='undefined') initUI();
 
 /* ════════════════ interfaz ════════════════ */
@@ -1612,13 +1618,11 @@ document.body.insertAdjacentHTML('beforeend',`
   <button class="btn small" id="labPrev" type="button" aria-label="Ejercicio anterior">←</button>
   <div class="lab-title" id="labTitle"></div>
   <button class="btn small" id="labNext" type="button" aria-label="Ejercicio siguiente">→</button>
+  <button class="btn small primary" id="labClose" type="button" title="Volver a la página de ejercicios (Esc)">✕ Salir del lab</button>
   <span class="sp"></span>
   <button class="btn small" id="labReset" type="button" title="Vuelve al punto de partida">↺ <span class="hide-s">Reiniciar</span></button>
-  <button class="btn small" id="labCheck" type="button" title="Corrige sin enseñar la solución">✔ Comprobar</button>
-  <button class="btn small primary" id="labSol" type="button">Solución</button>
   <a class="btn small" href="../editor/index.html?doc=../apuntes/README.md" title="Apuntes en Markdown">📚 <span class="hide-s">Apuntes</span></a>
   <a class="btn small" href="../index.html" title="Portada del curso">⌂ <span class="hide-s">Inicio</span></a>
-  <button class="btn small" id="labClose" type="button" aria-label="Cerrar el laboratorio (Esc)">✕</button>
  </div>
  <div class="lab-body">
   <nav class="lab-idx" id="labIdx" aria-label="Ejercicios" hidden></nav>
@@ -1633,12 +1637,12 @@ document.body.insertAdjacentHTML('beforeend',`
 </div>`);
 const In=$('#labIn'), Out=$('#labOut'), Term=$('#labTerm'), Tabs=$('#labTabs');
 
-EX.forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn lab-open'; b.innerHTML='🧪 Practicar en el laboratorio'; b.addEventListener('click',()=>open(i)); s.insertBefore(b,s.querySelector('details.sol')); });
+EX.forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn lab-open'; b.innerHTML='🧪 Practicar en el laboratorio'; b.addEventListener('click',()=>open(i)); s.insertBefore(b,s.querySelector(':scope > details.sol, :scope > .tabs')); });
 const tb=document.createElement('button'); tb.type='button'; tb.className='btn'; tb.title='Un ejercicio por página con terminal para practicar'; tb.innerHTML='🧪 <span class="hide-s">Laboratorio</span>';
 tb.addEventListener('click',()=>{ let k=0, bd=1e9; EX.forEach((s,i)=>{ const d=Math.abs(s.getBoundingClientRect().top); if(d<bd){ bd=d; k=i; } }); open(k); });
 $('#solBtn').before(tb);
 
-function fresh(id){ const e=Env(); const err=e.setup(SPECS[id]); e.html=''; e.ih=[]; e.res='';
+function fresh(id){ const e=Env(); const err=e.setup(SPECS[id]); e.html=''; e.ih=[];
   const w=`<span class="m"># Laboratorio: escribe los comandos como en una terminal real. "help" muestra lo que hay disponible.\n</span>`;
   e.html=err?w+`<span class="e">Error al preparar el ejercicio: ${esc(err.message)}\n</span>`:w; if(err) console.error(err);
   e.g0=err?null:startGraph(e); e.g0path=e.prompt().path; return e; }
@@ -1656,23 +1660,32 @@ function open(i){ cur=(i+EX.length)%EX.length; const s=EX[cur], id=s.id, spec=SP
   env=envs[id]||(envs[id]=fresh(id)); here=null; hpos=env.ih.length;
   const lv=LV[s.dataset.level]||LV[1];
   $('#labTitle').innerHTML=`<b>Ejercicio ${s.dataset.n}</b> · ${esc((s.dataset.title||'').replace(/^Ej \d+ · /,''))} <span class="pill ${lv[1]}">${lv[0]}</span>`;
-  const c=s.cloneNode(true); c.querySelectorAll('details.sol,.lab-open,.kicker,.copy').forEach(x=>x.remove()); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-  const st=document.createElement('div'); st.className='ex lab-st'; st.append(...c.childNodes);
-  const res=document.createElement('div'); res.id='labRes'; res.innerHTML=env.res;
-  $('#labEx').replaceChildren(st,res); wireTabs(st); wireTabs(res); $('#labEx').scrollTop=0;
-  const g=s.querySelector('.ba')&&window.labGraph?env.g0:null;  // grafo solo en los ejercicios de ramas y fusiones
+  const c=s.cloneNode(true); c.querySelectorAll('.lab-open,.kicker,.copy').forEach(x=>x.remove()); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  const g=window.labGraph&&env.g0&&env.g0.n.length>1?env.g0:null;  // con un solo commit el grafo no aporta nada
   $('#labNote').innerHTML=spec.note?'<b>Punto de partida.</b> '+spec.note:''; setTabs(spec.parts);
   if(g){ const d=document.createElement('div'); d.className='lab-graph';  // en la columna izquierda: la terminal gana altura
     d.innerHTML=`<h4>Punto de partida en <code>${esc(env.g0path)}</code></h4><svg viewBox="${g.vb}" style="max-width:${Math.round(g.vb.split(' ')[2]*1.1)}px" role="img" aria-label="Grafo de commits del punto de partida"></svg><p>${g.n.map(o=>`<b>${esc(o.label)}</b> ${esc(o.msg)}`).join(' · ')}</p>`;
-    const ba=st.querySelector('.ba'); ba?ba.before(d):st.append(d); window.labGraph(d.querySelector('svg'),g.n,g.e,g.l); }
+    const ba=c.querySelector('.ba'); if(ba) ba.before(d); else c.querySelector('details.sol').before(d); window.labGraph(d.querySelector('svg'),g.n,g.e,g.l); }
+  // panel izquierdo: título y cuatro apartados desplegables (por pestaña, si el ejercicio tiene varias partes)
+  const acc=(t,nodes,on)=>{ const d=document.createElement('details'); d.className='lab-acc'; d.open=!!on; d.innerHTML=`<summary>${t}</summary>`; d.append(...nodes); return d; };
+  const apartados=r=>{ const take=q=>{ const x=r.querySelector(q); x.remove(); return x; }, sol=take('details.sol'); sol.querySelector('summary').remove();
+    const solBox=acc('Solución',sol.childNodes); solBox.classList.add('sol');
+    const chk=acc('Comprobación',[document.createElement('div')]); chk.dataset.chk=r.dataset.pane||''; chk.addEventListener('toggle',check);
+    return [acc('Tareas',[take('.prose')],true),acc('Información',r.childNodes),chk,solBox]; };
+  const st=document.createElement('div'), partes=[...c.querySelectorAll('.parte')]; st.className='ex'; st.append(c.querySelector('h2'));
+  if(partes.length){ const bar=c.querySelector('.tabs'); partes.forEach(p=>p.replaceChildren(...apartados(p))); st.append(bar,...partes);
+    // si la terminal tiene una pestaña con la misma letra (A · …), la cambia también
+    bar.addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'), t=b&&[...Tabs.children].find(x=>x.textContent.startsWith(b.dataset.tab+' ·')); if(t&&t.getAttribute('aria-pressed')!=='true') t.click(); }); }
+  else st.append(...apartados(c));
+  $('#labEx').replaceChildren(st); wireTabs(st); $('#labEx').scrollTop=0;
   flush(); setPs();
   document.body.classList.add('lab-on'); $('#lab').hidden=false; history.replaceState(null,'','#lab-'+id);
   markIdx();
   if(env.E.edit) showEd(); else In.focus(); }
 function close(){ if(cur<0) return; $('#lab').hidden=true; document.body.classList.remove('lab-on'); const s=EX[cur]; history.replaceState(null,'','#'+s.id); s.scrollIntoView({block:'start'}); }
-function exec(line,body){ env.run(line,body); flush(); setPs(); if(env.E.edit) showEd(); }
+function exec(line,body){ env.run(line,body); flush(); setPs(); check(); if(env.E.edit) showEd(); }
 function showEd(){ const ed=env.E.edit; $('#labEdT').textContent=ed.title; $('#labEdTa').value=ed.text; $('#labEd').hidden=false; In.disabled=true; $('#labEdTa').focus(); $('#labEdTa').setSelectionRange(0,0); $('#labEdTa').scrollTop=0; }
-function closeEd(save){ const v=$('#labEdTa').value; $('#labEd').hidden=true; In.disabled=false; if(save) env.saveEdit(v); else env.cancelEdit(); flush(); setPs(); if(env.E.edit) showEd(); else In.focus(); }
+function closeEd(save){ const v=$('#labEdTa').value; $('#labEd').hidden=true; In.disabled=false; if(save) env.saveEdit(v); else env.cancelEdit(); flush(); setPs(); check(); if(env.E.edit) showEd(); else In.focus(); }
 In.addEventListener('keydown',e=>{
   if(e.key==='Enter'){ const v=In.value; In.value='';
     if(here){ env.html+=`<span class="ps">&gt;</span> ${esc(v)}\n`; if(v.trim()===here.tag){ const h=here; here=null; exec(h.line,h.lines.join('\n')+(h.lines.length?'\n':'')); } else { here.lines.push(v); flush(); } setPs(); return; }
@@ -1700,32 +1713,27 @@ const idxShow=on=>{ $('#labIdx').hidden=!on; $('.lab-body').classList.toggle('id
 idxShow((()=>{ try{ return !!localStorage.getItem('labIdx'); }catch(e){ return false; } })());
 $('#labIdxBtn').addEventListener('click',()=>idxShow($('#labIdx').hidden));
 $('#labIdx').addEventListener('click',e=>{ const a=e.target.closest('a[data-i]'); if(!a) return; e.preventDefault(); open(+a.dataset.i); });
+// un enlace a otro ejercicio lo abre aquí (si no, la página se mueve detrás del laboratorio y no se ve)
+$('#labEx').addEventListener('click',e=>{ const a=e.target.closest('a[href^="#e-"]'); if(!a) return; const k=EX.findIndex(s=>s.id===a.getAttribute('href').slice(1)); if(k>=0){ e.preventDefault(); open(k); } });
 $('#labPrev').addEventListener('click',()=>open(cur-1)); $('#labNext').addEventListener('click',()=>open(cur+1)); $('#labClose').addEventListener('click',close);
 // confirm() está bloqueado en la web publicada: se confirma pulsando dos veces
 const rb=$('#labReset'), rbHtml=rb.innerHTML; let rbArm=0;
 rb.addEventListener('click',()=>{ if(env.ih.length&&Date.now()-rbArm>4000){ rbArm=Date.now(); rb.textContent='¿Seguro? Pulsa otra vez'; setTimeout(()=>rb.innerHTML=rbHtml,4000); return; } rbArm=0; rb.innerHTML=rbHtml; delete envs[EX[cur].id]; open(cur); });
-$('#labCheck').addEventListener('click',()=>evaluate(false)); $('#labSol').addEventListener('click',()=>evaluate(true));
 document.addEventListener('keydown',e=>{ if($('#lab').hidden||e.target===In||e.target.tagName==='TEXTAREA') return; if(e.key==='Escape') close(); },true);
 
 function wireTabs(root){ root.querySelectorAll('[data-tabgroup]').forEach(g=>{ const btns=[...g.querySelectorAll('button')], panes=[...g.parentElement.querySelectorAll(':scope > [data-pane]')];
   btns.forEach(b=>b.addEventListener('click',()=>{ btns.forEach(x=>x.setAttribute('aria-selected',x===b)); panes.forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab); })); }); }
-function solCmds(sol,pane){ let codes=[...sol.querySelectorAll('pre.sh code')]; const pn=pane&&pane!=='all'&&sol.querySelector(`[data-pane="${pane}"]`); if(pane==='all');
-  else if(pn) codes=[...pn.querySelectorAll('pre.sh code')];
-  else { const tabs=sol.querySelector('[data-pane]'); if(tabs) codes=[...tabs.querySelectorAll('pre.sh code')]; }
-  const out=[]; for(const c of codes) for(const l of (c.dataset.raw||c.textContent).split('\n')){ if(/^│/.test(l)||/^\s*#/.test(l)||!l.trim()) continue;
-    for(const p of splitCmds(l.replace(/\s{2,}#\s.*$/,''))) if(/^git /.test(p.cmd)&&!out.some(o=>o.shape===p.shape)) out.push(p); }
-  return out; }
-function evaluate(showSol){ const s=EX[cur], spec=SPECS[s.id]||{}, A=env.A;
-  const rs=(spec.checks||[]).map(([t,fn,h])=>{ let ok=false; try{ ok=!!fn(A); }catch(e){} return {t,ok,h}; });
+// se corrige al desplegar «Comprobación» y, mientras siga abierto, tras cada comando
+function check(){ $$('#labEx [data-chk][open]').forEach(corrige); }
+// en un ejercicio con pestañas, cada una corrige las comprobaciones que empiezan por su nombre ("A: …")
+function corrige(box){ const spec=SPECS[EX[cur].id]||{}, A=env.A, pre=box.dataset.chk?box.dataset.chk+': ':'';
+  const rs=(spec.checks||[]).filter(([t])=>t.startsWith(pre)).map(([t,fn,h])=>{ let ok=false; try{ ok=!!fn(A); }catch(e){} return {t:t.slice(pre.length),ok,h}; });
   const n=rs.filter(r=>r.ok).length, errs=env.E.hist.filter(h=>!h.ok);
   let h=`<div class="lab-res${n===rs.length?' all':''}"><h3>${n===rs.length?'✓ ¡Todo correcto!':`${n} de ${rs.length} comprobaciones`}</h3>
-   <ul class="lab-chk">${rs.map(r=>`<li class="${r.ok?'ok':'bad'}"><span aria-hidden="true">${r.ok?'✓':'✗'}</span><div>${esc(r.t)}${!r.ok&&r.h&&showSol?`<small>${esc(r.h)}</small>`:''}</div><span class="sr">${r.ok?'correcto':'pendiente'}</span></li>`).join('')}</ul>`;
+   <ul class="lab-chk">${rs.map(r=>`<li class="${r.ok?'ok':'bad'}"><span aria-hidden="true">${r.ok?'✓':'✗'}</span><div>${esc(r.t)}${!r.ok&&r.h?`<small>${esc(r.h)}</small>`:''}</div><span class="sr">${r.ok?'correcto':'pendiente'}</span></li>`).join('')}</ul>`;
   if(errs.length) h+=`<h4>Comandos que Git rechazó o dejó a medias (${errs.length})</h4><p class="mut">Algunos son parte del ejercicio (un conflicto, un push rechazado). Si no, lee el mensaje en la terminal: casi siempre dice qué falta.</p><div class="lab-cmds">${errs.slice(-12).map(e=>`<code class="err">${esc(e.cmd)}</code>`).join('')}</div>`;
-  if(showSol){ const sol=s.querySelector('details.sol'), sc=solCmds(sol,spec.pane), mine=new Set(env.E.hist.map(x=>x.shape)), used=sc.filter(c=>mine.has(c.shape)).length;
-    if(sc.length) h+=`<h4>Comandos de Git de la solución: has usado ${used} de ${sc.length}</h4><p class="mut">Verde = lo has usado (el mensaje o el hash pueden ser otros). No todos son obligatorios: algunos son comprobaciones o alternativas.</p><div class="lab-cmds">${sc.map(c=>`<code class="${mine.has(c.shape)?'ok':''}">${esc(c.cmd)}</code>`).join('')}</div>`;
-    h+='</div>'; const d=sol.cloneNode(true); d.open=true; d.querySelectorAll('.copy').forEach(x=>x.remove()); d.querySelector('summary').innerHTML='Solución'; h+=d.outerHTML; }
-  else h+=(n<rs.length?`<p class="mut" style="margin:.6em 0 0">¿Atascado? <b>Solución</b> muestra los comandos y qué te falta.</p>`:'')+'</div>';
-  env.res=h; const res=$('#labRes'); res.innerHTML=h; wireTabs(res); res.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
+  h+=(n<rs.length?`<p class="mut" style="margin:.6em 0 0">¿Atascado? <b>Solución</b> muestra los comandos.</p>`:'')+'</div>';
+  box.lastChild.innerHTML=h; }
 const m=location.hash.match(/^#lab-(e-.+)$/); if(m){ const k=EX.findIndex(s=>s.id===m[1]); if(k>=0) open(k); }
 }
 })();

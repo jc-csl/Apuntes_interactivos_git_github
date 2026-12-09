@@ -15,7 +15,7 @@
 
 **Teoría de apoyo:** [15.2 Rebase interactivo](GIT_Resumen_comandos_de_interes.md#152-rebase-interactivo) · [15.3 Cherry-pick](GIT_Resumen_comandos_de_interes.md#153-cherry-pick)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Cherry-pick](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-cherry) · [Commit en la rama equivocada](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rama-equivocada) · [Rebase interactivo: squash, fixup y drop](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase-i) · [Rebase interactivo: reword y reordenar](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase-i2)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Cherry-pick](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-cherry) · [Commit en la rama equivocada](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rama-equivocada) · [Rebase interactivo: squash, fixup y drop](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase-i) · [Rebase interactivo: reword y reordenar](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase-i2)
 
 **Antes de empezar:** configura un editor que sepas usar, porque el rebase interactivo lo abre. Por ejemplo `git config --global core.editor nano` (o `"code --wait"` para VS Code).
 

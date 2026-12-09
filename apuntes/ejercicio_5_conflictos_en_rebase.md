@@ -16,7 +16,7 @@ Provocar un conflicto al rebasar una rama sobre `main` y terminar el proceso con
 
 **Teoría de apoyo:** [15.1 Rebase](GIT_Resumen_comandos_de_interes.md#151-rebase) · **Requisito:** [Ejercicio 4](ejercicio_4_conflictos_en_merge.md)
 
-🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobar* y solución): [Recolocar una rama con rebase](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase) · [Push rechazado: pull --rebase](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-rebase)
+🧪 **Laboratorio** (terminal simulada en el navegador, con *Comprobación* y solución): [Recolocar una rama con rebase](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-rebase) · [Push rechazado: pull --rebase](https://jc-csl.github.io/Apuntes_interactivos_git_github/laboratorio/#lab-e-conf-rebase)
 
 ---
 

@@ -15,13 +15,8 @@ const S={
 'e-subir':['git remote -v','git log --oneline','git remote add origin git@github.com:usuario/web-tienda.git','git branch -M main','git push -u origin main','git status -sb','git branch -vv'],
 'e-clone':['git clone git@github.com:usuario/apuntes-asir.git','cd apuntes-asir','git remote -v','echo "# Tema 1: redes" > tema1.md','git add tema1.md','git commit -m "Añade tema 1"','git status -sb','git push','git status -sb'],
 'e-unrelated':['git remote add origin git@github.com:usuario/proyecto.git','git push -u origin main','git pull origin main','git pull origin main --allow-unrelated-histories --no-edit','git log --oneline --graph','git push -u origin main','git status -sb'],
-'e-bare':['mkdir -p ~/mis_datos && cd ~/mis_datos','mkdir -p documentos','echo "Copia 1" > notas.txt','echo "IP=192.168.1.50" > documentos/config.ini','echo "ID;Nombre" > documentos/registro.csv','ls -laR','git init -b main','git status','git add .','git commit -m "Copia de seguridad inicial"','git log --oneline','ssh alumno@192.168.1.50','mkdir -p ~/backups/mis_datos.git','cd ~/backups/mis_datos.git','git init --bare -b main','exit','git remote add origin alumno@192.168.1.50:/home/alumno/backups/mis_datos.git','git remote -v','git push -u origin main','echo "Copia 2" >> notas.txt','echo "Revisar copias" > documentos/tareas.txt','git status -s','git diff','git add .','git commit -m "Actualización de backup: notas y tareas"','git status -sb','git log origin/main..main --oneline','git diff origin/main..main','git push','git status -sb',
-  'cd ~','git clone alumno@192.168.1.50:/home/alumno/backups/mis_datos.git mis_datos_restaurados','cd mis_datos_restaurados','git log --oneline','cd ~/mis_datos','git restore --source=HEAD~1 notas.txt','cat notas.txt','git status -s','git restore notas.txt','rm documentos/config.ini','git status -s','git fetch','git restore --source=origin/main documentos/config.ini','ls documentos','git status -s',
-  'ssh-keygen -t ed25519 -C "backup_local_wsl"','ssh-copy-id alumno@192.168.1.50','ssh alumno@192.168.1.50','exit','ssh servidor','echo "Host servidor" >> ~/.ssh/config','echo "    HostName 192.168.1.50" >> ~/.ssh/config','echo "    User alumno" >> ~/.ssh/config','echo "    Port 22" >> ~/.ssh/config','chmod 600 ~/.ssh/config','ssh servidor','exit','cd ~/mis_datos','git remote set-url origin servidor:backups/mis_datos.git','git remote -v','git fetch',
-  'echo "*.tmp" > .gitignore','echo ".env" >> .gitignore','echo "borrador" > prueba.tmp','echo "CLAVE=1234" > .env','git status -s','git add .gitignore','git commit -m "Añade .gitignore"','git push','git status --ignored -s',
-  'cd ~','git clone servidor:backups/mis_datos.git equipo1','git clone servidor:backups/mis_datos.git equipo2','cd ~/equipo1',"sed -i 's/Copia 2/Copia 2 revisada por equipo1/' notas.txt",'git commit -am "equipo1: revisa notas"','git push','cd ~/equipo2',"sed -i 's/Copia 2/Copia 2 revisada por equipo2/' notas.txt",'git commit -am "equipo2: revisa notas"','git push','git pull --no-rebase','nano notas.txt',ed(()=> 'Copia 1\nCopia 2 revisada por equipo1 y equipo2\n'),'git add notas.txt','git commit -m "Une las notas de equipo1 y equipo2"','git push','git log --oneline --graph -4',
-  'cd ~/equipo1','git pull','cd ~/equipo2',"sed -i 's/Revisar copias/Revisar copias cada lunes/' documentos/tareas.txt",'git commit -am "equipo2: revisar copias los lunes"','git push','cd ~/equipo1',"sed -i 's/Revisar copias/Revisar copias a diario/' documentos/tareas.txt",'git commit -am "equipo1: revisar copias a diario"','echo "2;Servidor02" >> documentos/registro.csv','git commit -am "wip"','git fetch','git status -sb','git rebase -i origin/main',ed(t=>{ const L=t.split('\n'); L[1]=L[1].replace(/^pick/,'fixup'); return L.join('\n'); }),'nano documentos/tareas.txt',ed(()=> 'Revisar copias a diario y cada lunes\n'),'git add documentos/tareas.txt','git rebase --continue',ed(t=>t),'git log --oneline --graph -3','git push',
-  'cd ~/mis_datos','git pull','git status -sb'],
+'e-bare':['mkdir -p ~/mis_datos && cd ~/mis_datos','echo "Copia 1" > notas.txt','echo "IP=192.168.1.50" > config.ini','git init -b main','git add .','git commit -m "Copia de seguridad inicial"','ssh alumno@192.168.1.50','mkdir -p ~/backups/mis_datos.git','cd ~/backups/mis_datos.git','git init --bare -b main','exit','git remote add origin alumno@192.168.1.50:/home/alumno/backups/mis_datos.git','git push -u origin main','echo "Copia 2" >> notas.txt','git add .','git commit -m "Actualiza notas"','git push','git status -sb','cd ~','git clone alumno@192.168.1.50:/home/alumno/backups/mis_datos.git mis_datos_restaurados','ls mis_datos_restaurados','cd ~/mis_datos','rm config.ini','git restore --source=origin/main config.ini','ls',
+  'cd ~/mis_datos_restaurados',"sed -i 's/Copia 2/Copia 2 del portátil/' notas.txt",'git commit -am "Portátil: revisa notas"','git push','cd ~/mis_datos',"sed -i 's/Copia 2/Copia 2 del PC/' notas.txt",'git commit -am "Revisa notas"','echo "PUERTO=22" >> config.ini','git commit -am "wip"','git fetch','git status -sb','git rebase -i origin/main',ed(t=>{ const L=t.split('\n'); L[1]=L[1].replace(/^pick/,'fixup'); return L.join('\n'); }),'nano notas.txt',ed(()=> 'Copia 1\nCopia 2 del portátil y del PC\n'),'git add notas.txt','git rebase --continue',ed(t=>t),'git log --oneline --graph','git push'],
 'e-copiar':['git clone https://github.com/robertovormittag/phonetic-website.git','cd phonetic-website','git branch','git branch -m master main','git remote -v','git remote rename origin upstream','git remote add origin git@github.com:usuario/phonetic-website.git','git push -u origin main','git remote -v'],
 'e-subircambios':['git status -sb && git log --oneline','echo "- leche" >> lista.txt','echo "- huevos" >> lista.txt','echo "Comprar el sábado" > notas.txt','git add lista.txt && git commit -m "Añade leche y huevos"','git add notas.txt && git commit -m "Añade notas"','git status -sb','git log --oneline origin/main..main','git push','git status -sb'],
 'e-actualizar':['git status -sb','git fetch','git status -sb','git log --oneline main..origin/main','git diff main origin/main --stat','git pull','git log --oneline -3'],
@@ -68,7 +63,7 @@ const S={
 let bad=0;
 { const fs=require('fs'), path=require('path'), dir=path.join(__dirname,'..','apuntes','recursos','scripts');
   for(const [f,c] of [['guardar-config.sh',SCRIPT_GUARDAR],['restaurar-config.sh',SCRIPT_RESTAURAR]]){ const p=path.join(dir,f);
-    if(!fs.existsSync(p)) continue; if(fs.readFileSync(p,'utf8')!==c){ bad++; console.log(`✗ ${f}: el script del laboratorio no coincide con apuntes/recursos/scripts/${f}`); } else console.log(`✓ ${f} = apuntes/recursos/scripts/${f}`); } }
+    if(!fs.existsSync(p)||fs.readFileSync(p,'utf8')!==c){ bad++; console.log(`✗ ${f}: falta o no coincide con apuntes/recursos/scripts/${f}`); } else console.log(`✓ ${f} = apuntes/recursos/scripts/${f}`); } }
 for(const id of Object.keys(SPECS)){ const env=Env(), err=env.setup(SPECS[id]); const log=[];
   if(err){ console.log(`✗ ${id}: preparación → ${err.message}`); bad++; continue; }
   const dump=()=>env.takeOut().forEach(o=>log.push(o.s));
@@ -81,6 +76,10 @@ for(const id of Object.keys(SPECS)){ const env=Env(), err=env.setup(SPECS[id]); 
   const unexpected=env.E.hist.filter(h=>!h.ok).map(h=>h.cmd);
   if(fails.length||!S[id]){ bad++; console.log(`✗ ${id}: ${S[id]?fails.join(' | '):'sin solución modelo'}\n  errores: ${unexpected.join(' | ')}`); if(process.argv.includes('-v')) console.log(log.join('')); }
   else console.log(`✓ ${id}${unexpected.length?'   (errores esperados: '+unexpected.join(' | ')+')':''}`); }
+// ejercicios con pestañas: cada comprobación pertenece a una ("A: …") y ninguna pestaña se queda sin comprobaciones
+for(const [,id,html] of require('fs').readFileSync(require('path').join(__dirname,'index.html'),'utf8').matchAll(/<section class="slide ex" id="([\w-]+)"([\s\S]*?)<\/section>/g)){
+  const P=[...html.matchAll(/class="parte" data-pane="(\w+)"/g)].map(m=>m[1]+': '), C=SPECS[id].checks.map(c=>c[0]);
+  if(P.length&&!(C.every(t=>P.some(p=>t.startsWith(p)))&&P.every(p=>C.some(t=>t.startsWith(p))))){ bad++; console.log(`✗ ${id}: pestañas y comprobaciones no coinciden`); } }
 // check negativo: sin hacer nada, ningún ejercicio debe salir "todo correcto"
 for(const id of Object.keys(SPECS)){ const env=Env(); env.setup(SPECS[id]); if(SPECS[id].checks.every(([,fn])=>{ try{ return fn(env.A); }catch(e){ return false; } })){ bad++; console.log(`✗ ${id}: aprueba sin hacer nada`); } }
 // errores: donde Git real responde "fatal:", el simulador también (en un repo con un solo commit)
@@ -94,12 +93,30 @@ for(const c of ['git commit -m "Morado"','git commit --message "Morado"','git co
   const env=Env(); env.setup(SPECS['e-conf-ramas']);
   for(const x of ['git switch -c color','echo azul > e.txt && git add . && git commit -m A','git switch main','echo rojo > e.txt && git add . && git commit -m R','git merge color','echo morado > e.txt','git add e.txt',c]) env.run(x);
   if(env.E.edit){ bad++; console.log(`✗ abre el editor: ${c}`); } else console.log(`✓ sin editor: ${c}`); }
+// git ls-tree en una repo bare del servidor, antes y después del primer push
+{ const env=Env(); env.setup(SPECS['e-bare']); const out=c=>{ env.takeOut(); env.run(c); return env.takeOut().map(o=>o.s).join('').trim(); };
+  for(const c of ['mkdir -p ~/m/sub && cd ~/m','echo a > a.txt','echo b > sub/b.txt','git init -b main','git add .','git commit -m uno','ssh alumno@192.168.1.50','mkdir -p ~/m.git && cd ~/m.git','git init --bare -b main']) env.run(c);
+  const vacia=out('git ls-tree main'); for(const c of ['exit','git remote add origin alumno@192.168.1.50:/home/alumno/m.git','git push -u origin main','ssh alumno@192.168.1.50','cd ~/m.git']) env.run(c);
+  if(vacia==='fatal: Not a valid object name main'&&out('git ls-tree -r --name-only main')==='a.txt\nsub/b.txt'&&/^100644 blob [0-9a-f]{40}\ta\.txt\n040000 tree [0-9a-f]{40}\tsub$/.test(out('git ls-tree main'))&&out('git ls-tree --name-only main sub/')==='sub/b.txt') console.log('✓ git ls-tree');
+  else { bad++; console.log('✗ git ls-tree'); } }
+// .gitignore: "!" rescata un archivo de "logs/*", pero no de una carpeta ignorada entera ("logs/")
+for(const [regla,rescata] of [['logs/*',true],['logs/',false]]){ const env=Env(); env.setup(SPECS['e-init']);
+  for(const c of ['mkdir -p ign/logs && cd ign','git init','touch logs/.gitkeep logs/a.txt',`echo "${regla}" > .gitignore`,"echo '!logs/.gitkeep' >> .gitignore",'git add .']) env.run(c);
+  env.takeOut(); env.run('git ls-files'); const out=env.takeOut().map(o=>o.s).join('').trim();
+  if(out===(rescata?'.gitignore\nlogs/.gitkeep':'.gitignore')) console.log(`✓ .gitignore con ${regla}`); else { bad++; console.log(`✗ .gitignore con ${regla}: ${out}`); } }
+// no se cambia de rama con un merge a medias, y revert no ignora commits en silencio
+for(const [que,cmds] of [['switch con un merge a medias',['git switch -c color','echo azul > e.txt && git add . && git commit -m A','git switch main','echo rojo > e.txt && git add . && git commit -m R','git merge color','echo x > e.txt','git add .','git switch -c otra']],['revert de dos commits',['git revert --no-edit HEAD HEAD']]]){
+  const env=Env(); env.setup(SPECS['e-conf-ramas']); for(const c of cmds) env.run(c); const u=env.E.hist[env.E.hist.length-1];
+  if(!u.ok) console.log(`✓ rechaza: ${que}`); else { bad++; console.log(`✗ debería rechazar: ${que}`); } }
 // grafo del punto de partida en los ejercicios de ramas y fusiones: un carril por rama divergente
 { const {startGraph}=require('./lab.js');
   for(const [id,lanes] of [['e-rama-ff',1],['e-cherry',2],['e-conf-version',3],['e-conf-rebase',2],['e-rebase',2],['e-rebase-i',1]]){
     const env=Env(); env.setup(SPECS[id]); const g=startGraph(env), got=g?new Set(g.n.map(o=>o.y)).size:0;
     if(got!==lanes){ bad++; console.log(`✗ grafo de partida ${id}: ${got} carriles, se esperaban ${lanes}`); } else console.log(`✓ grafo de partida ${id}: ${g.n.length} commits, ${lanes} carril(es)`); } }
-// el editor lee los apuntes de editor/apuntes-datos.js: debe estar al día con los .md
-{ const r=require('child_process').spawnSync(process.execPath,[require('path').join(__dirname,'..','editor','generar-apuntes.mjs'),'--comprobar'],{encoding:'utf8'});
+// los scripts escritos dentro de las páginas se pueden leer (un </script> dentro de un texto los corta por la mitad)
+for(const f of ['index.html','laboratorio/index.html','editor/index.html']){ const html=require('fs').readFileSync(require('path').join(__dirname,'..',f),'utf8');
+  for(const [,js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) try{ new (require('vm').Script)(js); }catch(e){ bad++; console.log(`✗ ${f}: error en un <script>: ${e.message}`); } }
+// el editor lee los apuntes de editor/apuntes-datos.js: debe estar al día con los .md (el pre-commit lo regenera y usa --sin-apuntes)
+if(!process.argv.includes('--sin-apuntes')){ const r=require('child_process').spawnSync(process.execPath,[require('path').join(__dirname,'..','editor','generar-apuntes.mjs'),'--comprobar'],{encoding:'utf8'});
   if(r.status){ bad++; console.log('✗ '+(r.stderr||r.stdout).trim()); } else console.log('✓ '+r.stdout.trim()); }
 console.log(bad?`\n${bad} fallo(s)`:'\nTodo OK'); process.exit(bad?1:0);
