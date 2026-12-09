@@ -114,10 +114,10 @@ details[open] summary{margin-bottom:.4em}
 .cmds code{background:var(--surface);border:1px solid var(--line);color:var(--accent-dk);font-weight:600}
 details.sol{border:1px solid var(--line);background:var(--surface);padding:.6em 1em;margin-top:1em}
 details.sol>summary{color:var(--ok);font-family:var(--f-display);font-size:1rem}
-details.sol>summary,.lab-acc>summary{list-style:none;display:flex;align-items:center;gap:.5em}
-:is(details.sol,.lab-acc)>summary::-webkit-details-marker{display:none}
-:is(details.sol,.lab-acc)>summary::before{content:"▸";transition:transform .15s}
-:is(details.sol,.lab-acc)[open]>summary::before{transform:rotate(90deg)}
+:is(details.sol,.lab-acc,.lab-idx details)>summary{list-style:none;display:flex;align-items:center;gap:.5em}
+:is(details.sol,.lab-acc,.lab-idx details)>summary::-webkit-details-marker{display:none}
+:is(details.sol,.lab-acc,.lab-idx details)>summary::before{content:"▸";transition:transform .15s}
+:is(details.sol,.lab-acc,.lab-idx details)[open]>summary::before{transform:rotate(90deg)}
 details.sol>summary .hint{font:400 .85rem var(--f-body);color:var(--muted)}
 .steps-sol{counter-reset:st;display:grid;gap:10px}
 .steps-sol>h4{font:700 .95rem var(--f-display);margin:.6em 0 0;color:var(--ink)}
@@ -196,10 +196,8 @@ pre.txt .cf{color:var(--bad)}
 
 /* simulador */
 .widget{border:2px solid var(--indigo-soft);border-radius:16px;padding:16px;background:var(--surface);min-width:0}
-.widget .wt{font:800 .8rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--indigo);margin-bottom:.6em;display:flex;align-items:center;gap:.5em}
-.widget .wt::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--indigo)}
 .simgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.simz{border-radius:12px;border:2px solid var(--line);padding:10px;min-height:150px;background:var(--surface)}
+.simz{border-radius:12px;border:2px solid var(--line);padding:10px;min-height:120px;background:var(--surface)}
 .simz h4{font:800 .82rem var(--f-display);margin:0 0 .5em;text-transform:uppercase;letter-spacing:.05em}
 .simz.z1{border-color:var(--warn)} .simz.z2{border-color:var(--ok)} .simz.z3{border-color:var(--indigo)} .simz.z4{border-color:var(--accent)}
 .file{display:flex;justify-content:space-between;align-items:center;border-radius:8px;padding:.4em .6em;background:var(--surface-2);font:600 .85rem var(--f-mono);gap:6px}
@@ -207,37 +205,16 @@ pre.txt .cf{color:var(--bad)}
 .file.mod{background:var(--warn-soft)} .file.mod .v{background:var(--warn);color:var(--on-accent)}
 .file.stg{background:var(--ok-soft)} .file.stg .v{background:var(--ok);color:var(--on-accent)}
 .empty{color:var(--muted);font-size:.85rem;font-style:italic}
-.clist{display:grid;gap:4px;font:500 .8rem var(--f-mono)}
-.clist div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:.2em .4em;border-radius:6px}
-.clist div:first-child{background:var(--surface-2)}
-.clist .h{color:var(--accent);font-weight:600}
-.ref{font:700 .68rem var(--f-display);padding:.05em .45em;border-radius:999px;white-space:nowrap}
-.ref.head{background:var(--indigo);color:var(--on-accent)} .ref.rem{background:var(--accent);color:var(--on-accent)}
-.simbtns{display:flex;flex-wrap:wrap;gap:6px;margin:.7em 0 .3em}
-.simbtns .btn{font:600 .8rem var(--f-mono);padding:.3em .65em;border-radius:8px}
-.simbtns .btn.d{border-color:var(--bad);color:var(--bad)}
-.simbtns .grp{font:700 .7rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);width:100%;margin-top:.3em}
-.term{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:10px 12px;font:400 .8rem/1.5 var(--f-mono);height:13.75rem;overflow:auto;white-space:pre-wrap}
-.term .p{color:#ff9e64} .term .e{color:#ff7a90} .term .k{color:#9ece6a} .term .m{color:#8a93b8}
-.statusbar{font:600 .85rem var(--f-mono);background:var(--surface-2);border-radius:8px;padding:.45em .7em;margin:.5em 0;display:flex;gap:16px;flex-wrap:wrap}
-.simz small{display:block;color:var(--muted);font-size:.78rem;margin:-.3em 0 .5em;line-height:1.25}
 .simz{transition:box-shadow .2s}
+.simz .file+.file{margin-top:4px}
 .simz.chg{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 45%,transparent)}
 .simz.chg h4::after{content:" · cambia";color:var(--accent);text-transform:none;letter-spacing:0}
-.simcols{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start;margin-top:.6em}
-.simh{font:800 .78rem var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:.4em 0 .4em}
-.simsteps{margin:0;padding:0 0 0 1.6em;max-height:15.6rem;overflow:auto;font-size:.9rem;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 2.2em;background:var(--surface)}
-.simsteps li{margin:.2em 0;color:var(--muted)}
-.simsteps li code{white-space:normal}
-.simsteps li.done{opacity:.65}
-.simsteps li.done::marker{content:"✓  ";color:var(--ok)}
-.simsteps li.now{color:var(--ink);font-weight:600;background:var(--accent-soft);border-radius:6px;padding:.1em .4em}
 .simrow{display:flex;gap:8px;margin:.6em 0 .2em;flex-wrap:wrap}
-.simwhy{border-left:5px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 16px;min-height:110px}
-.simwhy>b{font-family:var(--f-display);display:block;margin-bottom:.3em}
-.sim .term{height:16.25rem}
-.sRefSel{font:500 .8rem var(--f-mono);padding:.3em;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-@media (max-width:980px){ .simcols{grid-template-columns:1fr} }
+.simwhy{border-left:5px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--r) var(--r) 0;padding:12px 16px;min-height:80px}
+.simmid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.simmid svg{margin:0 auto}
+@media (max-width:980px){ .simmid{grid-template-columns:1fr} }
+.simwhy>b:first-child{font-family:var(--f-display);display:block;margin-bottom:.3em}
 
 /* grafos */
 .graphbox{background:var(--surface-2);border-radius:12px;padding:10px}
@@ -311,7 +288,9 @@ body.lab-on{overflow:hidden}
 .lab-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);min-height:0}
 .lab-body.idx{grid-template-columns:15rem minmax(0,1fr) minmax(0,1.35fr)}
 .lab-idx{overflow:auto;padding:12px 10px 40px;border-right:1px solid var(--line);font-size:.82rem;background:var(--surface)}
-.lab-idx h4{margin:.9em 0 .3em;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.lab-idx details{border:0;background:none;padding:0;margin:0}
+.lab-idx summary{padding:.45em .3em;border-radius:4px;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.3;cursor:pointer}
+.lab-idx summary:hover{background:var(--surface-2)}
 .lab-idx a{display:flex;gap:.3em;padding:3px 6px;border-radius:4px;color:var(--ink);text-decoration:none;line-height:1.35}
 .lab-idx a b{color:var(--accent);flex:none;min-width:1.6em}
 .lab-idx a:hover{background:var(--surface-2)}
@@ -474,7 +453,7 @@ git status -sb                  # comando (lo que escribes)
     <span class="kicker">Unidad 1</span>
     <h2>Conceptos mínimos para entender Git</h2>
     <p class="lead">Casi todos los errores con Git vienen de no saber <b>en qué zona</b> está un cambio. Antes de los ejercicios, el mapa.</p>
-    <ul><li>Las cuatro zonas y los comandos que mueven cambios entre ellas</li><li>Estados de un archivo y cómo leer <code>git status -s</code></li><li>Commits, HEAD, ramas y <code>origin/main</code></li><li>Simulador: prueba los comandos sin miedo</li></ul>
+    <ul><li>Las cuatro zonas y los comandos que mueven cambios entre ellas</li><li>Estados de un archivo y cómo leer <code>git status -s</code></li><li>Commits, HEAD, ramas y <code>origin/main</code></li><li>Simulador: mira cómo pasa un cambio de una zona a otra</li></ul>
   </div>
 </section>
 
@@ -549,25 +528,23 @@ git status -sb                  # comando (lo que escribes)
   </div>
 </section>
 
-<section class="slide" id="sim" data-title="Simulador (1): trabajo normal">
+<section class="slide" id="sim" data-title="Simulador (1): guardar y subir">
   <span class="kicker">1.4 · Simulador de zonas (1/3)</span>
-  <h2>Del editor a GitHub: el viaje de un cambio</h2>
-  <p class="lead">Un proyecto con un único archivo, <code>index.html</code>. Pulsa <b>▶ Siguiente paso</b> y observa en cada paso <b>qué zona cambia</b> (se resalta), la explicación y el <b>comando real</b> que lo haría en la terminal. No hace falta escribir nada.</p>
-  <div class="callout copper"><b>Cómo leerlo.</b> Las cuatro cajas son las cuatro zonas de Git, de izquierda a derecha: lo que editas → lo preparado → lo guardado en tu PC → lo subido. Cada versión del archivo tiene un nombre (<code>v1</code>, <code>v2</code>…) para que veas dónde está cada una.</div>
+  <h2>Guardar y subir un cambio</h2>
+  <p class="lead">Elige un caso y pulsa <b>▶ Siguiente paso</b>. <code>v1</code> y <code>v2</code> son versiones del archivo; el dibujo muestra los commits y dónde están <code>HEAD</code> y las ramas.</p>
   <div class="widget sim" data-sim="trabajo"></div>
 </section>
 
 <section class="slide" id="sim2" data-title="Simulador (2): deshacer">
   <span class="kicker">1.4 · Simulador de zonas (2/3)</span>
-  <h2>Deshacer: cada comando actúa sobre una zona distinta</h2>
-  <p class="lead"><code>restore</code> toca la carpeta o staging; <code>reset</code> mueve la rama hacia atrás (y según la opción arrastra staging y carpeta); <code>revert</code> añade un commit nuevo. Sigue el recorrido y compara qué zonas se resaltan en cada caso.</p>
+  <h2>Deshacer: ¿hasta dónde ha llegado el cambio?</h2>
+  <p class="lead">El comando depende de eso. Elige tu caso.</p>
   <div class="widget sim" data-sim="deshacer"></div>
 </section>
 
-<section class="slide" id="sim3" data-title="Simulador (3): guardar y recuperar">
+<section class="slide" id="sim3" data-title="Simulador (3): apartar y recuperar">
   <span class="kicker">1.4 · Simulador de zonas (3/3)</span>
-  <h2>Guardar a medias, recuperar lo perdido y forzar con seguridad</h2>
-  <p class="lead"><code>stash</code> aparta cambios para poder actualizarte, <code>reflog</code> encuentra commits que ya no salen en el log y <code>--force-with-lease</code> sobrescribe el remoto solo si nadie ha subido nada que no hayas visto.</p>
+  <h2>Apartar un cambio y recuperar un commit</h2>
   <div class="widget sim" data-sim="guardar"></div>
 </section>
 
@@ -3500,10 +3477,10 @@ function graph(svg,nodes,edges,labels){
     h+=`<path d="${d}" fill="none" stroke="${ghost?line:mu}" stroke-width="3" ${ghost?'stroke-dasharray="6 5"':''}/>`; });
   nodes.forEach(n=>{ const col=n.ghost?line:n.kind==='new'?ok:n.kind==='m'?ac:ind;
     h+=`<circle cx="${n.x}" cy="${n.y}" r="17" fill="${n.ghost?sf:col}" stroke="${col}" stroke-width="3" ${n.ghost?'stroke-dasharray="4 3"':''}/>`;
-    h+=`<text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="600" fill="${n.ghost?mu:'#fff'}">${n.label}</text>`;
+    h+=`<text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="600" fill="${n.ghost?mu:css('--on-accent')}">${n.label}</text>`;
     if(n.sub) h+=`<text x="${n.x}" y="${n.y+36}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="12" fill="${mu}">${n.sub}</text>`; });
   labels.forEach(([id,txt,dy,kind])=>{ const n=N[id]; const w=txt.length*7.2+14, y=n.y+dy; const col=kind==='h'?ind:kind==='r'?ac:kind==='t'?css('--warn'):ink;
-    h+=`<rect x="${n.x-w/2}" y="${y-11}" width="${w}" height="20" rx="10" fill="${col}"/><text x="${n.x}" y="${y+3.5}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="11.5" font-weight="700" fill="${kind==='b'?css('--surface'):'#fff'}">${txt}</text>`; });
+    h+=`<rect x="${n.x-w/2}" y="${y-11}" width="${w}" height="20" rx="10" fill="${col}"/><text x="${n.x}" y="${y+3.5}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="11.5" font-weight="700" fill="${css(kind==='b'?'--surface':'--on-accent')}">${txt}</text>`; });
   svg.innerHTML=h;
 }
 window.labGraph=graph;  // lab.js dibuja con él el grafo del punto de partida
@@ -3843,166 +3820,67 @@ function gBA(){ Object.entries(BA).forEach(([k,d])=>{ const [id,p]=k.split('/'),
   rows.forEach((r,i)=>r.antes&&[r.antes,r.despues].map((st,j)=>[rs[i].querySelectorAll('svg')[j],st]).forEach(([svg,st])=>graph(svg,st.n.map(([id,x,y,label,k,sub])=>({id,x,y,label,sub,kind:k==='m'?'m':k==='new'?'new':undefined,ghost:k==='g'})),st.e,st.l))); }); }
 
 /* ══ simulador de zonas (3 diapositivas) ══
-   Un proyecto con un único archivo. Cada acción = un comando: se explica qué zona cambia y se muestra el comando real. */
-const SIM_B={edit:'✏️ editar index.html',add:'git add index.html',commit:'git commit -m "…"',push:'git push',mate:'👤 un compañero hace push',pull:'git pull',
- restore:'git restore index.html',unstage:'git restore --staged index.html',amend:'git commit --amend --no-edit',soft:'git reset --soft HEAD~1',mixed:'git reset HEAD~1',hard:'git reset --hard HEAD~1',
- revert:'git revert HEAD',force:'git push --force-with-lease',stash:'git stash',pop:'git stash pop',reflog:'git reflog',hardto:'git reset --hard <hash>'};
-const SIM_D=['restore','hard','force','hardto'];
+   Cada caso es una lista de pasos: [comando, qué ha pasado, carpeta, staging, commits en tu PC, commits en el remoto, stash].
+   Los commits van del más nuevo al más antiguo. El paso 0 es la situación de partida. */
 const SIMS={
- trabajo:{acts:['edit','add','commit','push','mate','pull'],tour:[
-  ['edit','Cambias el archivo en tu editor.'],['add','Preparas el cambio para el próximo commit.'],['commit','Guardas una versión en tu PC.'],['push','La subes al remoto.'],
-  ['mate','Mientras, un compañero sube un commit desde su PC.'],['edit','Tú sigues trabajando sin saberlo…'],['add',''],['commit',''],
-  ['push','Intentas subir…'],['pull','Traes lo del compañero.'],['push','Ahora sí.']]},
- deshacer:{acts:['edit','add','commit','push','restore','unstage','amend','soft','mixed','hard','revert'],tour:[
-  ['edit','Estropeas el archivo sin querer.'],['restore','Descartas ese cambio.'],['edit','Haces un cambio bueno…'],['add','…y lo preparas.'],
-  ['unstage','Mejor no incluirlo todavía: lo sacas de staging.'],['add','Lo vuelves a preparar.'],['commit','Lo guardas.'],
-  ['edit','Te faltaba algo en ese commit…'],['add',''],['amend','Lo metes en el mismo commit, sin crear otro.'],
-  ['soft','Quieres rehacer el commit conservando lo preparado.'],['commit','Lo vuelves a guardar.'],
-  ['mixed','Ahora lo deshaces dejando el cambio fuera de staging.'],['add',''],['commit',''],['push','Lo subes.'],
-  ['revert','Ese commit era malo y ya está subido: lo deshaces con un commit nuevo.'],['push','Push normal, sin forzar.'],
-  ['edit','Un experimento que nunca vas a subir…'],['add',''],['commit',''],['hard','…lo tiras entero.']]},
- guardar:{acts:['edit','add','commit','push','mate','pull','stash','pop','amend','hard','reflog','hardto','force'],tour:[
-  ['edit','Estás a medias con un cambio.'],['mate','Un compañero sube algo.'],['pull','Intentas actualizarte…'],
-  ['stash','Apartas tu trabajo a medias.'],['pull','Ahora el pull funciona.'],['pop','Recuperas tu trabajo.'],['add',''],['commit','Lo guardas.'],
-  ['hard','Por error: reset --hard. Tu commit desaparece del log.'],['reflog','Lo buscas en el reflog.'],['hardto','Vuelves al commit perdido.'],['push','Lo subes.'],
-  ['edit','Ves un fallo en lo que acabas de subir…'],['add',''],['amend','Corriges el último commit, que YA estaba subido.'],
-  ['push','Push normal…'],['force','La rama es solo tuya: fuerzas de forma segura.']]}};
-function makeSim(root,cfg){
-  const S={};
-  root.innerHTML=`<div class="wt">Proyecto con un archivo: index.html</div>
-   <div class="simgrid">
-    <div class="simz z1" data-z="ws"><h4>1 · Carpeta de trabajo</h4><small>lo que ves en el editor</small><div class="sWs"></div></div>
-    <div class="simz z2" data-z="idx"><h4>2 · Staging</h4><small>lo preparado para el próximo commit</small><div class="sIdx"></div></div>
-    <div class="simz z3" data-z="loc"><h4>3 · Repositorio local</h4><small>commits en tu PC (.git)</small><div class="sLoc clist"></div></div>
-    <div class="simz z4" data-z="rem"><h4>4 · Remoto (origin)</h4><small>GitHub o el servidor</small><div class="sRem clist"></div></div>
-   </div>
-   <div class="statusbar"><span class="sStatus"></span><span class="sStash" style="color:var(--muted)"></span></div>
-   <div class="simcols">
-    <div>
-     <h4 class="simh">Recorrido guiado <span class="sProg"></span></h4>
-     <ol class="simsteps sSteps"></ol>
-     <div class="simrow"><button type="button" class="btn primary sNext">▶ Siguiente paso</button><button type="button" class="btn sReset">↺ Reiniciar</button></div>
-     <h4 class="simh">Prueba libre</h4>
-     <div class="simbtns sBtns">${cfg.acts.map(a=>`<button type="button" class="btn${SIM_D.includes(a)?' d':''}" data-a="${a}">${esc(SIM_B[a])}</button>`).join('')}${cfg.acts.includes('hardto')?'<select class="sRefSel" aria-label="Commit del reflog para reset --hard"></select>':''}</div>
-    </div>
-    <div class="stack">
-     <div class="simwhy" aria-live="polite"><b>¿Qué ha pasado?</b><div class="sWhy"></div></div>
-     <div><div class="simh">Así sería en la terminal</div><div class="term sTerm"></div></div>
-    </div>
-   </div>`;
-  const q=s=>root.querySelector(s);
-  const hx=()=>{ let h; do{ h=Math.floor(Math.random()*0xfffffff).toString(16).padStart(7,'0'); }while(S.C[h]); return h; };
-  const mk=(msg,content,parents,mate)=>{ const h=hx(); S.C[h]={h,msg,content,parents,t:++S.t,mate:!!mate}; return h; };
-  const anc=h=>{ const s=new Set(), st=[h]; while(st.length){ const x=st.pop(); if(x==null||s.has(x)) continue; s.add(x); st.push(...S.C[x].parents); } return s; };
-  const logOf=(h,max)=>[...anc(h)].map(x=>S.C[x]).sort((a,b)=>b.t-a.t).slice(0,max||6);
-  const HC=()=>S.C[S.head].content, rlog=a=>S.reflog.unshift({h:S.head,a});
-  const out=(cmd,txt,cls)=>S.term.push({cmd,txt,cls}), why=h=>{ S.why=h; };
-  const dirty=()=>S.ws!==HC()||S.idx!==HC();
-  function reset(){ Object.assign(S,{C:{},t:0,ver:1,cn:1,mate:0,stash:[],term:[],reflog:[],step:0,why:'',lost:null,chg:[]});
-    const c1=mk('Primera versión','v1',[]); Object.assign(S,{head:c1,remote:c1,seen:c1,ws:'v1',idx:'v1',known:new Set([c1])});
-    rlog('clone: from origin'); out(null,'# Has clonado el proyecto: index.html (v1), igual en las cuatro zonas.','m');
-    why('Punto de partida: acabas de clonar el proyecto. Las cuatro zonas tienen la misma versión, <code>v1</code>. Pulsa <b>▶ Siguiente paso</b>.'); }
-  const ACT={
-   edit(){ S.ver++; S.ws='v'+S.ver; out(null,`# (en el editor) index.html pasa a ser ${S.ws}`,'m');
-     why(`Has cambiado <b>index.html</b> en tu editor: ahora es <code>${S.ws}</code>. Solo cambia la <b>carpeta de trabajo</b>. Git lo ve como modificado (<code> M</code> en rojo), pero todavía no está guardado en ninguna versión.`); },
-   add(){ if(S.ws===S.idx){ out('git add index.html','# nada nuevo que preparar','m'); return why('No había nada nuevo: staging ya tenía esta versión.'); }
-     S.idx=S.ws; out('git add index.html',''); why(`<code>${S.idx}</code> pasa a <b>staging</b>: es exactamente lo que entrará en el próximo commit. Si ahora volvieras a editar, tendrías que hacer <code>git add</code> otra vez.`); },
-   commit(){ const c='git commit -m "Cambio '+(S.cn+1)+'"';
-     if(S.idx===HC()){ out(c,S.ws!==S.idx?'no changes added to commit (use "git add" and/or "git commit -a")':'nothing to commit, working tree clean','e'); return why(S.ws!==S.idx?'Staging está vacío: el cambio sigue solo en tu carpeta. Primero <code>git add</code>.':'No hay nada que guardar.'); }
-     S.cn++; const h=mk('Cambio '+S.cn,S.idx,[S.head]); S.head=h; S.known.add(h); rlog('commit: Cambio '+S.cn);
-     out(c,`[main ${h}] Cambio ${S.cn}\n 1 file changed, 1 insertion(+), 1 deletion(-)`);
-     why(`Se crea el commit <code>${h}</code> con <code>${S.idx}</code> en tu <b>repositorio local</b> y HEAD avanza a él. El remoto todavía no lo tiene: <code>git status -sb</code> dice <i>ahead</i>.`); },
-   push(){ const c='git push';
-     if(S.head===S.remote){ out(c,'Everything up-to-date'); return why('No había nada que subir: el remoto ya tiene todos tus commits.'); }
-     if(anc(S.head).has(S.remote)){ out(c,`   ${S.remote}..${S.head}  main -> main`,'k'); S.remote=S.seen=S.head; return why('Tus commits viajan al <b>remoto</b> y <code>origin/main</code> se actualiza. Local y remoto vuelven a estar iguales.'); }
-     if(!S.known.has(S.remote)){ out(c,` ! [rejected]        main -> main (fetch first)\nhint: Updates were rejected because the remote contains work that you do\nhint: not have locally. Integrate the remote changes (git pull) first.`,'e');
-       return why('<b>Rechazado.</b> El remoto tiene commits que tú no tienes (los del compañero). Si Git aceptara tu push, los borraría. Primero tienes que traerlos con <code>git pull</code>.'); }
-     out(c,` ! [rejected]        main -> main (non-fast-forward)\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart.`,'e');
-     why('<b>Rechazado.</b> Has reescrito un commit que ya estaba subido (con amend o reset), así que tu rama ya no "continúa" la del remoto. O <code>git pull</code> para recuperar lo del remoto, o <code>git push --force-with-lease</code> si quieres sustituirlo.'); },
-   mate(){ S.mate++; const m=mk('Compañero: cambio '+S.mate,'c'+S.mate,[S.remote],true); S.remote=m; out(null,`# (en otro PC) un compañero sube el commit ${m} a origin`,'m');
-     why(`Un compañero ha subido el commit <code>${m}</code> al <b>remoto</b>. Fíjate: tu repositorio local <b>no se entera</b> (sigue marcando <code>origin/main</code> en el commit antiguo) hasta que hagas <code>git fetch</code> o <code>git pull</code>.`); },
-   pull(){ const c='git pull'; let o='';
-     if(S.remote!==S.seen){ o+=`From origin\n   ${S.seen}..${S.remote}  main -> origin/main\n`; anc(S.remote).forEach(x=>S.known.add(x)); S.seen=S.remote; }
-     const H=anc(S.head), R=anc(S.seen);
-     if(H.has(S.seen)){ out(c,o+'Already up to date.'); return why('Ya estabas al día: no había nada nuevo en el remoto.'); }
-     if(dirty()){ out(c,o+'error: Your local changes to the following files would be overwritten by merge:\n\tindex.html\nPlease commit your changes or stash them before you merge.\nAborting','e');
-       return why('<b>Bloqueado.</b> Tienes cambios sin commit en index.html y el pull los pisaría. Fíjate: sí ha descargado la información (<code>origin/main</code> ya se ha movido), pero no la ha aplicado. Haz commit o apártalos con <code>git stash</code>.'); }
-     if(R.has(S.head)){ o+=`Updating ${S.head}..${S.seen}\nFast-forward\n index.html | 2 +-`; S.head=S.seen; S.ws=S.idx=HC(); rlog('pull: Fast-forward'); out(c,o,'k');
-       return why('Te faltaban commits del remoto y tú no tenías nada nuevo: Git solo <b>adelanta</b> tu rama (<i>fast-forward</i>). Las zonas 1, 2 y 3 se ponen al día.'); }
-     const cont=S.C[S.head].content+'+'+S.C[S.seen].content, h=mk("Merge branch 'main' of origin",cont,[S.head,S.seen]); S.head=h; S.known.add(h); S.ws=S.idx=cont;
-     rlog("pull: Merge made by the 'ort' strategy."); out(c,o+"Auto-merging index.html\nMerge made by the 'ort' strategy.",'k');
-     why(`Los dos teníais commits distintos. Git descarga el del compañero y crea un <b>commit de merge</b> (<code>${h}</code>) que une los dos (<code>${cont}</code>). En este ejemplo tocasteis partes distintas del archivo, así que no hay conflicto. Ahora vas por delante: falta <code>git push</code>.`); },
-   restore(){ if(S.ws===S.idx){ out('git restore index.html','','m'); return why('No había cambios en la carpeta que descartar.'); }
-     const lost=S.ws; S.ws=S.idx; out('git restore index.html','');
-     why(`La carpeta vuelve a ser igual que staging (<code>${S.ws}</code>). ⚠️ <code>${lost}</code> no estaba en ningún commit ni en staging: <b>se ha perdido para siempre</b>.`); },
-   unstage(){ if(S.idx===HC()){ out('git restore --staged index.html','','m'); return why('Staging ya era igual que el último commit: no había nada que sacar.'); }
-     S.idx=HC(); out('git restore --staged index.html','');
-     why(`Staging vuelve a ser igual que el último commit. El cambio <b>no se pierde</b>: sigue en tu carpeta (<code>${S.ws}</code>), sin preparar.`); },
-   amend(){ const p=S.C[S.head], h=mk(p.msg,S.idx,p.parents); S.head=h; S.known.add(h); rlog('commit (amend): '+p.msg);
-     const up=anc(S.remote).has(p.h);
-     out('git commit --amend --no-edit',`[main ${h}] ${p.msg}`);
-     why(`El último commit se <b>sustituye</b> por otro nuevo (<code>${p.h}</code> → <code>${h}</code>) con lo que hay en staging. ${up?'⚠️ El original <b>ya estaba en el remoto</b>: has reescrito historia publicada y el próximo <code>git push</code> normal será rechazado.':'Como no estaba subido, no hay ningún problema.'}`); },
-   soft(){ resetTo('soft'); }, mixed(){ resetTo('mixed'); }, hard(){ resetTo('hard'); },
-   revert(){ const c='git revert HEAD', p=S.C[S.head];
-     if(dirty()){ out(c,'error: your local changes would be overwritten by revert.\nhint: commit your changes or stash them to proceed.','e'); return why('Tienes cambios sin commit: haz commit o stash antes de revertir.'); }
-     if(!p.parents.length){ out(c,'# No hay commit anterior','e'); return why('No hay un commit anterior al que volver.'); }
-     const prev=S.C[p.parents[0]].content, msg=`Revert "${p.msg}"`, h=mk(msg,prev,[S.head]); S.head=h; S.known.add(h); S.ws=S.idx=prev; rlog('revert: '+msg);
-     out(c,`[main ${h}] ${msg}\n 1 file changed, 1 insertion(+), 1 deletion(-)`);
-     why(`Se crea un commit <b>nuevo</b> (<code>${h}</code>) que deshace el anterior: el archivo vuelve a <code>${prev}</code>. No se borra nada del historial, por eso es la forma segura de deshacer algo que <b>ya está subido</b>: se sube con un push normal.`); },
-   force(){ const c='git push --force-with-lease';
-     if(S.head===S.remote){ out(c,'Everything up-to-date'); return why('No había nada que subir.'); }
-     if(S.remote!==S.seen){ out(c,` ! [rejected]        main -> main (stale info)`,'e'); return why('<b>Rechazado.</b> Alguien ha subido algo que tú no has visto. <code>--force-with-lease</code> se niega a borrarlo (un <code>--force</code> a secas lo habría borrado sin avisar). Haz <code>git pull</code> primero.'); }
-     out(c,` + ${S.remote}...${S.head} main -> main (forced update)`,'k'); S.remote=S.seen=S.head;
-     why('El remoto se <b>sobrescribe</b> con tu historia: el commit antiguo deja de estar en él. Úsalo solo en ramas en las que trabajes tú solo: si alguien ya lo tenía, le romperías su copia.'); },
-   stash(){ if(!dirty()){ out('git stash','No local changes to save'); return why('No había cambios sin commit que apartar.'); }
-     S.stash.unshift({ws:S.ws}); const p=S.C[S.head]; S.ws=S.idx=HC(); out('git stash',`Saved working directory and index state WIP on main: ${p.h} ${p.msg}`);
-     why('Tus cambios sin commit se guardan <b>aparte</b> (en el stash, bajo las zonas) y la carpeta queda <b>limpia</b>, igual que el último commit. Ya puedes hacer <code>pull</code> o cambiar de rama.'); },
-   pop(){ if(!S.stash.length){ out('git stash pop','No stash entries found.','e'); return why('El stash está vacío.'); }
-     if(dirty()){ out('git stash pop','error: Your local changes to the following files would be overwritten by merge:\n\tindex.html\nThe stash entry is kept in case you need it again.','e'); return why('Tienes cambios sin commit que chocarían con los del stash. El stash no se borra.'); }
-     const s=S.stash.shift(); S.ws=s.ws; S.idx=HC(); out('git stash pop',` M index.html\nDropped refs/stash@{0}`);
-     why(`Tu trabajo a medias (<code>${s.ws}</code>) vuelve a la carpeta, encima de lo que acabas de traer, y se borra del stash.`); },
-   reflog(){ out('git reflog',S.reflog.slice(0,10).map((r,i)=>`${r.h} HEAD@{${i}}: ${r.a}`).join('\n'));
-     why('El <b>reflog</b> es el diario de HEAD en tu PC: cada commit, reset, pull… Ahí siguen los commits que ya no salen en <code>git log</code>. Con su hash puedes volver a ellos con <code>git reset --hard &lt;hash&gt;</code> (en la prueba libre, elige uno en la lista).'); },
-   hardto(){ const sel=q('.sRefSel'), h=sel&&sel.value; if(!h) return; S.head=h; S.ws=S.idx=HC(); rlog('reset: moving to '+h); out('git reset --hard '+h,`HEAD is now at ${h} ${S.C[h].msg}`,'k');
-     why(`HEAD vuelve al commit <code>${h}</code> ("${esc(S.C[h].msg)}"): lo que parecía perdido vuelve a estar en tu rama y en las zonas 1 y 2.`); }
-  };
-  function resetTo(m){ const c={soft:'git reset --soft HEAD~1',mixed:'git reset HEAD~1',hard:'git reset --hard HEAD~1'}[m], p=S.C[S.head];
-    if(!p.parents.length){ out(c,"fatal: ambiguous argument 'HEAD~1': unknown revision or path not in the working tree.",'e'); return why('No hay commit anterior.'); }
-    S.head=p.parents[0]; rlog('reset: moving to HEAD~1'); S.lost=p.h;
-    if(m==='soft'){ out(c,''); return why(`La rama retrocede un commit (<code>${p.h}</code> → <code>${S.head}</code>). Sus cambios (<code>${S.idx}</code>) <b>siguen en staging</b>, listos para otro commit. La carpeta no se toca.`); }
-    S.idx=HC();
-    if(m==='mixed'){ out(c,S.ws!==S.idx?'Unstaged changes after reset:\nM\tindex.html':''); return why(`La rama retrocede un commit y staging se iguala a él. Los cambios <b>siguen en tu carpeta</b> (<code>${S.ws}</code>), sin preparar. Es el reset por defecto.`); }
-    S.ws=HC(); out(c,`HEAD is now at ${S.head} ${S.C[S.head].msg}`,'k');
-    why(`La rama retrocede y <b>staging y carpeta</b> se igualan a <code>${S.head}</code>. El commit <code>${p.h}</code> ya no sale en <code>git log</code> (se puede recuperar con <code>git reflog</code>). ⚠️ Los cambios <b>sin commit</b> que tuvieras sí se habrían perdido.`); }
-  function render(){
-    const hc=HC(), mod=S.ws!==S.idx, stg=S.idx!==hc;
-    q('.sWs').innerHTML=`<div class="file ${mod?'mod':''}"><span>index.html</span><span class="v">${S.ws}</span></div><small class="empty" style="display:block;margin-top:.4em">${mod?'modificado, sin preparar':'igual que staging'}</small>`;
-    q('.sIdx').innerHTML=stg?`<div class="file stg"><span>index.html</span><span class="v">${S.idx}</span></div><small class="empty" style="display:block;margin-top:.4em">listo para commit</small>`:'<span class="empty">(nada preparado)</span>';
-    const L=logOf(S.head);
-    q('.sLoc').innerHTML=L.map(c=>`<div><span class="h">${c.h}</span>${c.h===S.head?'<span class="ref head">HEAD → main</span>':''}${c.h===S.seen?'<span class="ref rem">origin/main</span>':''}<span>${esc(c.msg)}</span><span style="color:var(--muted)">(${c.content})</span></div>`).join('')
-      +(L.some(c=>c.h===S.seen)?'':`<div style="color:var(--muted)"><span class="ref rem">origin/main</span> → ${S.seen}</div>`);
-    q('.sRem').innerHTML=logOf(S.remote).map(c=>`<div><span class="h">${c.h}</span>${c.h===S.remote?'<span class="ref rem">main</span>':''}<span>${esc(c.msg)}</span></div>`).join('');
-    const A=anc(S.head), R=anc(S.seen), ah=[...A].filter(x=>!R.has(x)).length, bh=[...R].filter(x=>!A.has(x)).length;
-    const ab=ah||bh?` [${[ah?'ahead '+ah:'',bh?'behind '+bh:''].filter(Boolean).join(', ')}]`:'', xy=(stg?'M':' ')+(mod?'M':' ');
-    q('.sStatus').textContent=`$ git status -sb  →  ## main...origin/main${ab}${xy.trim()?'   '+xy+' index.html':''}`;
-    q('.sStash').textContent=S.stash.length?`stash: ${S.stash.length} entrada(s) guardada(s)`:'';
-    const sel=q('.sRefSel'); if(sel){ const seen=new Set(); sel.innerHTML=S.reflog.filter(r=>!seen.has(r.h)&&seen.add(r.h)).map(r=>`<option value="${r.h}">${r.h} ${esc(S.C[r.h].msg)}</option>`).join(''); }
-    root.querySelectorAll('.simz').forEach(z=>z.classList.toggle('chg',S.chg.includes(z.dataset.z)));
-    q('.sWhy').innerHTML=S.why;
-    const T=q('.sTerm'); T.innerHTML=S.term.slice(-40).map(e=>(e.cmd?`<span class="p">$ ${esc(e.cmd)}</span>\n`:'')+(e.txt?`<span class="${e.cls||''}">${esc(e.txt)}</span>\n`:'')).join(''); T.scrollTop=T.scrollHeight;
-    const tour=cfg.tour;
-    q('.sSteps').innerHTML=tour.map(([a,t],i)=>`<li class="${i<S.step?'done':i===S.step?'now':''}"><code>${esc(SIM_B[a])}</code>${t?` <span>${esc(t)}</span>`:''}</li>`).join('');
-    q('.sProg').textContent=`· ${Math.min(S.step,tour.length)} / ${tour.length}`;
-    const nx=q('.sNext'); nx.disabled=S.step>=tour.length; nx.textContent=S.step>=tour.length?'✓ Recorrido completado':'▶ Siguiente paso';
-    const now=q('.sSteps .now'), ol=q('.sSteps'); if(now) ol.scrollTop=now.offsetTop-ol.offsetTop-ol.clientHeight/2; }
-  function act(a){ const snap=()=>({ws:S.ws,idx:S.idx,loc:S.head,rem:S.remote}), before=snap();
-    if(a==='hardto'&&S.lost&&q('.sRefSel')){ render(); q('.sRefSel').value=S.lost; }
-    ACT[a](); const after=snap(); S.chg=Object.keys(before).filter(k=>before[k]!==after[k]); render(); }
-  root.querySelectorAll('.sBtns [data-a]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
-  q('.sNext').addEventListener('click',()=>{ const st=cfg.tour[S.step]; if(!st) return; S.step++; act(st[0]); });
-  q('.sReset').addEventListener('click',()=>{ reset(); render(); });
-  reset(); render();
-}
+ trabajo:{
+  'Guardar y subir':[
+   ['','Acabas de clonar el proyecto: todo está en la versión <code>v1</code>.','v1','','v1','v1'],
+   ['✏️ editas index.html','El cambio (<code>v2</code>) solo está en tu carpeta.','v2','','v1','v1'],
+   ['git add index.html','Queda preparado para el próximo commit.','v2','v2','v1','v1'],
+   ['git commit -m "Cambio"','Se guarda en tu PC. Staging se vacía.','v2','','v2 v1','v1'],
+   ['git push','Se sube al remoto.','v2','','v2 v1','v2 v1']],
+  'Traer cambios':[
+   ['','Un compañero ha subido la <code>v2</code>. En tu PC sigues con la <code>v1</code>.','v1','','v1','v2 v1'],
+   ['git pull','La <code>v2</code> baja a tu PC y a tu carpeta.','v2','','v2 v1','v2 v1']]},
+ deshacer:{
+  'Sin add':[
+   ['','Has estropeado el archivo (<code>v2</code>).','v2','','v1','v1'],
+   ['git restore index.html','La carpeta vuelve a la <code>v1</code>. ⚠️ La <code>v2</code> se pierde para siempre.','v1','','v1','v1']],
+  'Con add':[
+   ['','Has preparado la <code>v2</code>, pero no la quieres en el próximo commit.','v2','v2','v1','v1'],
+   ['git restore --staged index.html','Sale de staging. La <code>v2</code> sigue en tu carpeta.','v2','','v1','v1']],
+  'Con commit':[
+   ['','Has hecho commit de la <code>v2</code>, pero no la has subido.','v2','','v2 v1','v1'],
+   ['git reset HEAD~1','<code>HEAD~1</code> es el commit <b>al que vuelves</b>: la <code>v1</code>. La <code>v2</code> sigue en tu carpeta.','v2','','v1','v1']],
+  'Con push':[
+   ['','La <code>v2</code> ya está en el remoto.','v2','','v2 v1','v2 v1'],
+   ['git revert HEAD','<code>HEAD</code> es el commit <b>que deshaces</b>: la <code>v2</code>. Se crea la <code>v3</code>, igual que la <code>v1</code>.','v3','','v3 v2 v1','v2 v1'],
+   ['git push','Se sube con un push normal.','v3','','v3 v2 v1','v3 v2 v1']]},
+ guardar:{
+  'Apartar un cambio':[
+   ['','Estás a medias con la <code>v2</code> y tienes que hacer otra cosa.','v2','','v1','v1'],
+   ['git stash','Aparta la <code>v2</code> y deja la carpeta limpia.','v1','','v1','v1','v2'],
+   ['git stash pop','La <code>v2</code> vuelve a tu carpeta.','v2','','v1','v1']],
+  'Recuperar un commit':[
+   ['','Tienes un commit con la <code>v2</code>, sin subir.','v2','','v2 v1','v1'],
+   ['git reset --hard HEAD~1','Por error: la <code>v2</code> desaparece de tu carpeta y del historial.','v1','','v1','v1'],
+   ['git reflog','Muestra por dónde has pasado. Ahí sigue la <code>v2</code>: es <code>HEAD@{1}</code>.','v1','','v1','v1'],
+   ['git reset --hard HEAD@{1}','La <code>v2</code> vuelve.','v2','','v2 v1','v1']]}};
+const SIM_Z=[['z1','1 · Tu carpeta'],['z2','2 · Staging'],['z3','3 · Repositorio local'],['z4','4 · Remoto']];
+const simDibujos=[];  // se repiten al cambiar de tema
+function makeSim(root,casos){ const T=Object.keys(casos); let caso=T[0], n=0;
+  root.innerHTML=`<div class="tabs" role="tablist">${T.map(t=>`<button type="button" role="tab">${t}</button>`).join('')}</div>
+   <div class="simgrid">${SIM_Z.map(([c,t])=>`<div class="simz ${c}"><h4>${t}</h4><div class="sZ"></div></div>`).join('')}</div>
+   <div class="simmid"><div class="graphbox"><svg role="img"></svg></div><div class="simwhy" aria-live="polite"></div></div>
+   <div class="simrow"><button type="button" class="btn primary sNext"></button><button type="button" class="btn sReset">↺ Empezar de nuevo</button></div>`;
+  const q=s=>root.querySelector(s), tabs=[...root.querySelectorAll('.tabs button')];
+  function render(){ const P=casos[caso], [cmd,txt,ws,idx,loc,rem,stash='']=P[n], prev=P[n-1];
+    const file=(t,v,c)=>`<div class="file ${c||''}"><span>${t}</span><span class="v">${v}</span></div>`, commits=l=>l.split(' ').map(v=>file('commit',v)).join('');
+    const Z=[file('index.html',ws,ws!==(idx||loc.split(' ')[0])?'mod':'')+(stash?file('apartado (stash)',stash):''),idx?file('index.html',idx,'stg'):'<span class="empty">vacío</span>',commits(loc),commits(rem)];
+    const chg=[0,1,2,3].map(i=>!!prev&&(prev[i+2]!==P[n][i+2]||(i===0&&(prev[6]||'')!==stash)));
+    root.querySelectorAll('.simz').forEach((z,i)=>{ z.querySelector('.sZ').innerHTML=Z[i]; z.classList.toggle('chg',chg[i]); });
+    q('.simwhy').innerHTML=`<b>${n?`<code>${esc(cmd)}</code>`:'Situación'}</b>${txt}`;
+    // dibujo: un círculo por versión; HEAD y main van en lo último de tu PC y origin/main, en lo último que tu PC sabe del remoto
+    const L=loc.split(' '), R=rem.split(' '), vs=[...new Set(P.slice(0,n+1).flatMap(p=>[...p[4].split(' '),...p[5].split(' ')]))].sort(), om=R.find(v=>L.includes(v)), w=Math.max(2,...P.map(p=>p[4].split(' ').length))*130+10, svg=q('svg');
+    svg.setAttribute('viewBox',`0 18 ${w} 102`); svg.style.maxWidth=w*1.2+'px'; svg.setAttribute('aria-label',`Commits en tu PC: ${loc}. HEAD y main en ${L[0]}; origin/main en ${om}`);
+    graph(svg,vs.map((v,i)=>({id:v,x:70+i*130,y:70,label:v,ghost:!L.includes(v),sub:L.includes(v)?'':R.includes(v)?'solo en el remoto':'fuera de main'})),vs.slice(1).map((v,i)=>[vs[i],v]),[[L[0],'HEAD → main',34,'h'],[om,'origin/main',-34,'r']]);
+    const fin=n===P.length-1; q('.sNext').disabled=fin; q('.sNext').textContent=fin?'✓ Fin':'▶ Siguiente paso';
+    tabs.forEach(b=>b.setAttribute('aria-selected',b.textContent===caso)); }
+  tabs.forEach(b=>b.addEventListener('click',()=>{ caso=b.textContent; n=0; render(); }));
+  q('.sNext').addEventListener('click',()=>{ n++; render(); });
+  q('.sReset').addEventListener('click',()=>{ n=0; render(); });
+  render(); simDibujos.push(render); }
 $$('[data-sim]').forEach(r=>makeSim(r,SIMS[r.dataset.sim]));
 
 /* ── mapa de comandos ── */
@@ -4083,7 +3961,7 @@ function glDraw(){ const q=$('#glQ').value.trim().toLowerCase(); const L=GL.filt
 $('#glQ').addEventListener('input',glDraw);
 
 /* ── arranque ── */
-function redrawAll(){ gConcept(); gRebase(); gBA(); }
+function redrawAll(){ gConcept(); gRebase(); gBA(); simDibujos.forEach(f=>f()); }
 redrawAll(); glDraw();
 if(location.hash){ const el=document.getElementById(location.hash.slice(1)); if(el) setTimeout(()=>el.scrollIntoView({block:'start'}),50); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);

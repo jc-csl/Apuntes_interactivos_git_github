@@ -22,7 +22,7 @@ Cada ejercicio tiene el botón **🧪 Practicar en el laboratorio** (y en la bar
 ## Unidades (52 ejercicios)
 | # | Unidad | Ejercicios |
 |---|---|---|
-| 1 | Conceptos | 4 zonas, códigos de `status -s`, HEAD/ramas/origin/main, **simulador de zonas** (edit, add, commit, push, compañero hace push, pull, restore, amend, reset soft/mixto/hard, revert, force-with-lease, stash, reflog) |
+| 1 | Conceptos | 4 zonas, códigos de `status -s`, HEAD/ramas/origin/main, **simulador de zonas** por casos cortos (guardar y subir, traer, deshacer, stash, reflog) |
 | 2 | Repositorio local | config · init · **README.md en Markdown** · ciclo con diff · .gitignore + rm --cached · mv/rm/clean |
 | 3 | Autenticación | SSH (Git Bash/Linux y PowerShell) · HTTPS con token + set-url · **configuración persistente en un aula que se reinicia** |
 | 4 | Remotos | local → GitHub vacío · crear en GitHub y clonar · historias no relacionadas · servidor `--bare` (red y laboratorio local pc-ana/pc-benat) · copiar proyecto ajeno (rename origin → upstream) |

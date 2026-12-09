@@ -1702,17 +1702,21 @@ Term.addEventListener('click',()=>{ if(!getSelection().toString()) In.focus(); }
 $('#labEdTa').addEventListener('keydown',e=>{ if(e.key==='s'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); closeEd(true); } else if(e.key==='Escape'){ e.preventDefault(); closeEd(false); }
   else if(e.key==='Tab'){ e.preventDefault(); const t=e.target, p=t.selectionStart; t.value=t.value.slice(0,p)+'    '+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=p+4; } });
 $('#labEdSave').addEventListener('click',()=>closeEd(true)); $('#labEdCancel').addEventListener('click',()=>closeEd(false));
-// índice de ejercicios a la izquierda, agrupado por unidades; se recuerda si estaba abierto
+// índice de ejercicios a la izquierda: un desplegable por unidad (se abre solo el de la actual); se recuerda si estaba abierto
 { let h='', grp=false;
-  $$('main > section').forEach(s=>{ if(s.dataset.unit){ h+=(grp?'</div>':'')+`<div class="grp"><h4>${s.dataset.unit} · ${esc(s.dataset.title.replace(/^Unidad \d+ · /,''))}</h4>`; grp=true; }
-    else if(s.classList.contains('ex')) h+=`<a href="#lab-${s.id}" data-i="${EX.indexOf(s)}"><b>${s.dataset.n}</b> ${esc(s.dataset.title.replace(/^Ej \d+ · /,''))}</a>`; });
-  $('#labIdx').innerHTML=h+(grp?'</div>':''); }
-function markIdx(){ $$('#labIdx a').forEach(a=>{ const on=+a.dataset.i===cur; a.classList.toggle('on',on); if(on){ a.setAttribute('aria-current','true'); a.scrollIntoView({block:'nearest'}); } else a.removeAttribute('aria-current'); }); }
+  $$('main > section').forEach(s=>{ if(s.dataset.unit){ h+=(grp?'</details>':'')+`<details><summary>${s.dataset.unit} · ${esc(s.dataset.title.replace(/^Unidad \d+ · /,''))}</summary>`; grp=true; }
+    else if(s.classList.contains('ex')) h+=`<a href="#lab-${s.id}" data-i="${EX.indexOf(s)}"><b>${s.dataset.n}</b> ${esc(s.dataset.title.replace(/^Ej \d+ · /,''))}</a>`;
+    else if(grp) h+=`<a href="#${s.id}"><b aria-hidden="true">›</b> ${esc(s.dataset.title)}</a>`; });
+  $('#labIdx').innerHTML=h+(grp?'</details>':'');
+  // la teoría solo se lista en las unidades sin ejercicios (1 y 12), para que no queden vacías
+  $$('#labIdx details').forEach(d=>{ if(d.querySelector('[data-i]')) d.querySelectorAll('a:not([data-i])').forEach(a=>a.remove()); }); }
+function markIdx(){ $$('#labIdx a').forEach(a=>{ const on=+a.dataset.i===cur; a.classList.toggle('on',on); if(on){ a.setAttribute('aria-current','true'); const d=a.closest('details'); if(d) d.open=true; a.scrollIntoView({block:'nearest'}); } else a.removeAttribute('aria-current'); }); }
 markIdx();
 const idxShow=on=>{ $('#labIdx').hidden=!on; $('.lab-body').classList.toggle('idx',on); $('#labIdxBtn').setAttribute('aria-pressed',on); if(on) markIdx(); try{ localStorage.setItem('labIdx',on?'1':''); }catch(e){} };
 idxShow((()=>{ try{ return !!localStorage.getItem('labIdx'); }catch(e){ return false; } })());
 $('#labIdxBtn').addEventListener('click',()=>idxShow($('#labIdx').hidden));
-$('#labIdx').addEventListener('click',e=>{ const a=e.target.closest('a[data-i]'); if(!a) return; e.preventDefault(); open(+a.dataset.i); });
+$('#labIdx').addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; if(!a.dataset.i) return close();  // teoría: sale del laboratorio y el enlace lleva a ella
+  e.preventDefault(); open(+a.dataset.i); });
 // un enlace a otro ejercicio lo abre aquí (si no, la página se mueve detrás del laboratorio y no se ve)
 $('#labEx').addEventListener('click',e=>{ const a=e.target.closest('a[href^="#e-"]'); if(!a) return; const k=EX.findIndex(s=>s.id===a.getAttribute('href').slice(1)); if(k>=0){ e.preventDefault(); open(k); } });
 $('#labPrev').addEventListener('click',()=>open(cur-1)); $('#labNext').addEventListener('click',()=>open(cur+1)); $('#labClose').addEventListener('click',close);
