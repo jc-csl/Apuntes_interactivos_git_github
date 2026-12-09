@@ -19,7 +19,7 @@ Cada ejercicio tiene el botón **🧪 Practicar en el laboratorio** (y en la bar
 - Las comprobaciones y escenarios están en `SPECS` dentro de `lab.js`. Tras cambiarlos: `node lab.test.js` (ejecuta una solución modelo por ejercicio y exige que todo pase; también que nada pase sin hacer nada).
 - Límites: no hay tuberías (`|`) ni `git lfs migrate`; los clics en la web de GitHub no se simulan (los PR y Pages se hacen con `gh`; en `e-fork` y `e-equipo` se comprueba que la rama está subida). `node lab.test.js` comprueba además que los scripts de `e-persist` sean idénticos a `../apuntes/recursos/scripts/`. El trabajo de cada ejercicio se pierde al recargar la página.
 
-## Unidades (50 ejercicios)
+## Unidades (52 ejercicios)
 | # | Unidad | Ejercicios |
 |---|---|---|
 | 1 | Conceptos | 4 zonas, códigos de `status -s`, HEAD/ramas/origin/main, **simulador de zonas** (edit, add, commit, push, compañero hace push, pull, restore, amend, reset soft/mixto/hard, revert, force-with-lease, stash, reflog) |

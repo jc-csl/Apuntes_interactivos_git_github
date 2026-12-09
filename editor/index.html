@@ -1376,21 +1376,13 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
       function renderMarkdown(rawText) {
         const renderer = new window.marked.Renderer();
 
-        renderer.image = function (tokenOrHref, titleArg, textArg) {
-          const isObj = typeof tokenOrHref === 'object' && tokenOrHref !== null;
-          const rawHref = isObj ? tokenOrHref.href : tokenOrHref;
-          const title = isObj ? tokenOrHref.title : titleArg;
-          const alt = isObj ? tokenOrHref.text : textArg;
+        renderer.image = function (rawHref, title, alt) {
           const resolvedHref = resolvePreviewImageSrc(rawHref);
           const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
           return `<img src="${escapeHtml(resolvedHref)}" alt="${escapeHtml(alt || '')}"${titleAttr} />`;
         };
 
-        renderer.link = function (tokenOrHref, titleArg, textArg) {
-          const isObj = typeof tokenOrHref === 'object' && tokenOrHref !== null;
-          const href = isObj ? tokenOrHref.href : tokenOrHref;
-          const title = isObj ? tokenOrHref.title : titleArg;
-          const text = (isObj && this.parser) ? this.parser.parseInline(tokenOrHref.tokens) : textArg;
+        renderer.link = function (href, title, text) {
           const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
           if (href && href.startsWith('#')) {
             return `<a href="${escapeHtml(href)}"${titleAttr}>${text}</a>`;
@@ -1916,6 +1908,10 @@ Al pulsar **Imagen** (o arrastrar/pegar una captura), el editor selecciona **Rut
 
       function closeImageModal() {
         imageModal.classList.remove('open');
+        imageAltInput.value = imageTitleInput.value = externalUrlInput.value = '';
+        selectedImageFile = null;
+        localPreviewBox.classList.remove('visible');
+        urlPreviewBox.classList.remove('visible');
       }
 
       function handleLocalImageSelection(file) {

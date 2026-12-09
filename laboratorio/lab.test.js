@@ -2,7 +2,6 @@
 // Para cada ejercicio: prepara el escenario, ejecuta una solución modelo y exige que pasen todas las comprobaciones.
 const {Env,SPECS,SCRIPT_GUARDAR,SCRIPT_RESTAURAR,README_TIENDA}=require('./lab.js');
 const ed=f=>({ed:f});                      // respuesta al editor (nano, commit, rebase -i)
-const put=(p,c)=>({put:[p,c]});            // escribir un archivo "a mano"
 const S={
 'e-alias':['git config --global user.name "Ana Pérez"','git config --global user.email "ana@ejemplo.com"','git config --global core.editor nano','git config --global --list','cat ~/.gitconfig','cd ~/practicas-git/precios','git config --global alias.superlog "git log --oneline --graph --all --decorate"','git superlog','git config --global alias.superlog "log --oneline --graph --all --decorate"','git superlog','git config --global alias.st "status -sb"','git st','git config --global --get-regexp alias'],
 'e-config':['git --version','git config --list','git config --global user.name "Ana Pérez"','git config --global user.email "ana@ejemplo.com"','git config --global init.defaultBranch main','git config --global core.editor "nano"','git config --global pull.rebase false','git config --list --show-origin'],
